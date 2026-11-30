@@ -728,9 +728,18 @@ function App() {
   }
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=Math.max(0,routeSeconds-elapsed);
-  const periodDays = Number(recordsPeriod);
-  const chartDays = Array.from({length:periodDays}, (_,i) => {
-    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(periodDays-1-i));
+  const weeklyMode = recordsPeriod === 'weekly';
+  const periodDays = weeklyMode ? 56 : Number(recordsPeriod);
+  const chartDays = Array.from({length:weeklyMode ? 8 : periodDays}, (_,i) => {
+    const d = new Date(); d.setHours(0,0,0,0);
+    if (weeklyMode) {
+      const mondayOffset = (d.getDay()+6)%7;
+      d.setDate(d.getDate()-mondayOffset-(7*(7-i)));
+      const next = new Date(d); next.setDate(next.getDate()+7);
+      const seconds = studyRecords.filter(r => { const t = new Date(r.endedAt); return t >= d && t < next; }).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
+      return { key:d.toLocaleDateString('sv-SE'), label:(d.getMonth()+1)+'/'+d.getDate(), seconds };
+    }
+    d.setDate(d.getDate()-(periodDays-1-i));
     const key = d.toLocaleDateString('sv-SE');
     const seconds = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
     return { key, label: periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate()), seconds };
@@ -826,9 +835,10 @@ function App() {
         </div>
         <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">📊</span><div><h2>勉強記録・分析</h2><p>ドライブごとの勉強時間を振り返ろう</p></div></div>
-          <div style={{display:'flex',gap:8,margin:'12px 0'}}>
-            <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff'}}>日別・7日間</button>
-            <button type="button" onClick={()=>setRecordsPeriod('30')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='30'?'#e9a15d':'#24364d',color:'#fff'}}>日別・30日間</button>
+          <div style={{display:'flex',gap:6,margin:'12px 0'}}>
+            <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・7日</button>
+            <button type="button" onClick={()=>setRecordsPeriod('30')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='30'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・30日</button>
+            <button type="button" onClick={()=>setRecordsPeriod('weekly')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='weekly'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>週別・8週</button>
           </div>
           <div style={{display:'flex',alignItems:'end',gap:5,height:118,padding:'8px 2px 0',borderBottom:'1px solid #526176'}}>
             {chartDays.map(day=><div key={day.key} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0}}>

@@ -298,6 +298,14 @@ function FlipCountdown({title,target}) {
   return <section className="countdown-board"><div className="countdown-board-head"><span className="countdown-lamp"/> <strong>{title}</strong><small>{new Date(target).toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'})}</small></div><div className="flip-countdown">{groups.map(group=><div className="flip-group" key={group.label}><div className="flip-digits">{group.value.split('').map((digit,index)=><span className="flip-digit" key={group.label+'-'+index+'-'+digit}>{digit}</span>)}</div><small>{group.label}</small></div>)}</div>{remaining===0&&<p className="countdown-finished">当日になりました！</p>}</section>;
 }
 
+const RECORD_COLORS = [
+  {name:'オレンジ',value:'#e9a15d'},
+  {name:'ブルー',value:'#55a9e8'},
+  {name:'グリーン',value:'#55b987'},
+  {name:'パープル',value:'#b68adf'},
+  {name:'ピンク',value:'#e879a8'}
+];
+
 function App() {
   const savedStateRef = useRef(null);
   const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
@@ -351,6 +359,8 @@ function App() {
   const [recordSubject, setRecordSubject] = useState('');
   const [recordLocation, setRecordLocation] = useState('');
   const [recordNote, setRecordNote] = useState('');
+  const [recordColor, setRecordColor] = useState(RECORD_COLORS[0].value);
+  const [recordColors, setRecordColors] = useState(() => { try { return JSON.parse(safeRead('sd_record_colors','{}')) || {}; } catch { return {}; } });
   const [recordSaving, setRecordSaving] = useState(false);
   const [recordMessage, setRecordMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
@@ -857,7 +867,8 @@ function App() {
       });
       if (!response.ok) throw new Error('保存できませんでした');
       const data = await response.json();
-      setStudyRecords(records=>[data.record,...records].slice(0,500));
+      setRecordColors(previous=>{ const next={...previous,[data.record.id]:recordColor}; try { localStorage.setItem('sd_record_colors',JSON.stringify(next)); } catch {} return next; });
+      setStudyRecords(records=>[{...data.record,color:recordColor},...records].slice(0,500));
       completePendingTrip();
     } catch {
       setRecordMessage('保存に失敗したよ。通信を確認して、もう一度試してね。');
@@ -910,13 +921,17 @@ function App() {
       const mondayOffset = (d.getDay()+6)%7;
       d.setDate(d.getDate()-mondayOffset-(7*(7-i)));
       const next = new Date(d); next.setDate(next.getDate()+7);
-      const seconds = studyRecords.filter(r => { const t = new Date(r.endedAt); return t >= d && t < next; }).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
-      return { key:d.toLocaleDateString('sv-SE'), label:(d.getMonth()+1)+'/'+d.getDate(), seconds };
+      const matching = studyRecords.filter(r => { const t = new Date(r.endedAt); return t >= d && t < next; });
+      const colorSeconds = RECORD_COLORS.map(color=>matching.filter(r=>(r.color||recordColors[r.id]||RECORD_COLORS[0].value)===color.value).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0));
+      const seconds = colorSeconds.reduce((sum,value)=>sum+value,0);
+      return { key:d.toLocaleDateString('sv-SE'), label:(d.getMonth()+1)+'/'+d.getDate(), seconds, colorSeconds };
     }
     d.setDate(d.getDate()-(periodDays-1-i));
     const key = d.toLocaleDateString('sv-SE');
-    const seconds = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
-    return { key, label: periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate()), seconds };
+    const matching = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key);
+    const colorSeconds = RECORD_COLORS.map(color=>matching.filter(r=>(r.color||recordColors[r.id]||RECORD_COLORS[0].value)===color.value).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0));
+    const seconds = colorSeconds.reduce((sum,value)=>sum+value,0);
+    return { key, label: periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate()), seconds, colorSeconds };
   });
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
@@ -1047,10 +1062,11 @@ function App() {
           </div>
           <div style={{display:'flex',alignItems:'end',gap:5,height:118,padding:'8px 2px 0',borderBottom:'1px solid #526176'}}>
             {chartDays.map(day=><div key={day.key} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0}}>
-              <div style={{width:'75%',height:Math.max(day.seconds?5:2,day.seconds/chartMax*88),background:day.seconds?'#e9a15d':'#34465c',borderRadius:'5px 5px 0 0'}}/>
+              <div style={{width:'75%',height:Math.max(day.seconds?5:2,day.seconds/chartMax*88),background:day.seconds?'transparent':'#34465c',borderRadius:'5px 5px 0 0',display:'flex',flexDirection:'column-reverse',overflow:'hidden'}}>{day.seconds>0&&day.colorSeconds.map((seconds,index)=>seconds>0?<div key={RECORD_COLORS[index].value} style={{height:(seconds/day.seconds*100)+'%',background:RECORD_COLORS[index].value,minHeight:1}}/>:null)}</div>
               <small style={{fontSize:10,color:'#aebdce'}}>{day.label}</small>
             </div>)}
           </div>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>{RECORD_COLORS.map(color=><span key={color.value} style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:11,color:'#c4d0dd'}}><i style={{width:9,height:9,borderRadius:3,background:color.value}}/>{color.name}</span>)}</div>
           <div style={{marginTop:12,display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <span style={{color:'#aebdce',fontSize:12}}>表示期間の合計</span><strong>{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)/3600)}時間{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)%3600/60)}分</strong>
           </div>
@@ -1059,7 +1075,7 @@ function App() {
           </div>
           <div style={{marginTop:16,borderTop:'1px solid #34465c',paddingTop:12}}>
             <strong>最近の勉強記録</strong>
-            {studyRecords.length===0?<p className="empty-history">ドライブを終了すると、ここに記録が表示されるよ。</p>:studyRecords.slice(0,8).map(record=><div key={record.id} style={{padding:'10px 0',borderBottom:'1px solid #34465c'}}>
+            {studyRecords.length===0?<p className="empty-history">ドライブを終了すると、ここに記録が表示されるよ。</p>:studyRecords.slice(0,8).map(record=><div key={record.id} style={{padding:'10px 0 10px 9px',borderBottom:'1px solid #34465c',borderLeft:'3px solid '+(record.color||recordColors[record.id]||RECORD_COLORS[0].value)}}>
               <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><strong style={{fontSize:13}}>{record.subject||'内容未入力'}</strong><b style={{fontSize:12,color:'#f2b477'}}>{Math.floor(record.durationSeconds/3600)}時間{Math.floor(record.durationSeconds%3600/60)}分</b></div>
               <small style={{display:'block',color:'#aebdce',marginTop:3}}>{new Date(record.endedAt).toLocaleDateString('ja-JP')}・{record.location||'場所未入力'}・{record.fromName} → {record.toName}</small>
               {record.note&&<small style={{display:'block',color:'#c4d0dd',marginTop:3}}>{record.note}</small>}
@@ -1078,6 +1094,7 @@ function App() {
         <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した内容（自由入力）
           <input value={recordSubject} onChange={e=>setRecordSubject(e.target.value)} maxLength={300} placeholder="例：数学の二次関数、英単語" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
         </label>
+        <div style={{marginBottom:14}}><div style={{fontSize:13,marginBottom:8}}>グラフの色</div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{RECORD_COLORS.map(color=><button key={color.value} type="button" aria-label={color.name} title={color.name} onClick={()=>setRecordColor(color.value)} style={{width:34,height:34,borderRadius:50,background:color.value,border:recordColor===color.value?'3px solid #fff':'2px solid #526176',outline:recordColor===color.value?'2px solid '+color.value:'none',cursor:'pointer'}}/>)}<span style={{alignSelf:'center',fontSize:12,color:'#b7c5d5'}}>{RECORD_COLORS.find(color=>color.value===recordColor)?.name}</span></div></div>
         <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した場所（自由入力）
           <input value={recordLocation} onChange={e=>setRecordLocation(e.target.value)} maxLength={200} placeholder="例：自宅、図書館、学校" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
         </label>

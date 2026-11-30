@@ -29,6 +29,37 @@ const places = [
   { name: '那覇', region: '沖縄県', lat: 26.2124, lon: 127.6809 }
 ];
 
+const destinationSpots = [
+  { name: '新千歳空港', region: '北海道・空港', lat: 42.7752, lon: 141.6923 },
+  { name: '札幌時計台', region: '北海道・観光', lat: 43.0625, lon: 141.3536 },
+  { name: '青森駅', region: '青森県・駅', lat: 40.8294, lon: 140.7347 },
+  { name: '仙台駅', region: '宮城県・駅', lat: 38.2601, lon: 140.8824 },
+  { name: '日光東照宮', region: '栃木県・観光', lat: 36.7580, lon: 139.5987 },
+  { name: '成田空港', region: '千葉県・空港', lat: 35.7720, lon: 140.3929 },
+  { name: '東京駅', region: '東京都・駅', lat: 35.6812, lon: 139.7671 },
+  { name: '東京スカイツリー', region: '東京都・観光', lat: 35.7101, lon: 139.8107 },
+  { name: '浅草寺', region: '東京都・観光', lat: 35.7148, lon: 139.7967 },
+  { name: '羽田空港', region: '東京都・空港', lat: 35.5494, lon: 139.7798 },
+  { name: '横浜赤レンガ倉庫', region: '神奈川県・観光', lat: 35.4527, lon: 139.6425 },
+  { name: '富士山五合目', region: '山梨県・観光', lat: 35.3606, lon: 138.7274 },
+  { name: '名古屋城', region: '愛知県・観光', lat: 35.1856, lon: 136.8991 },
+  { name: '金沢駅', region: '石川県・駅', lat: 36.5781, lon: 136.6481 },
+  { name: '金閣寺', region: '京都府・観光', lat: 35.0394, lon: 135.7292 },
+  { name: '清水寺', region: '京都府・観光', lat: 34.9949, lon: 135.7850 },
+  { name: '大阪城', region: '大阪府・観光', lat: 34.6873, lon: 135.5262 },
+  { name: '関西国際空港', region: '大阪府・空港', lat: 34.4347, lon: 135.2440 },
+  { name: '姫路城', region: '兵庫県・観光', lat: 34.8394, lon: 134.6939 },
+  { name: '岡山駅', region: '岡山県・駅', lat: 34.6660, lon: 133.9185 },
+  { name: '広島平和記念公園', region: '広島県・観光', lat: 34.3955, lon: 132.4536 },
+  { name: '厳島神社', region: '広島県・観光', lat: 34.2959, lon: 132.3198 },
+  { name: '高松駅', region: '香川県・駅', lat: 34.3508, lon: 134.0466 },
+  { name: '松山城', region: '愛媛県・観光', lat: 33.8456, lon: 132.7658 },
+  { name: '福岡タワー', region: '福岡県・観光', lat: 33.5932, lon: 130.3516 },
+  { name: '熊本城', region: '熊本県・観光', lat: 32.8062, lon: 130.7058 },
+  { name: '鹿児島中央駅', region: '鹿児島県・駅', lat: 31.5839, lon: 130.5412 },
+  { name: '那覇空港', region: '沖縄県・空港', lat: 26.1958, lon: 127.6459 }
+];
+
 const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const safeRead = (key, fallback) => {
@@ -87,7 +118,7 @@ function MapResize() {
 }
 function App() {
   const [from, setFrom] = useState('千葉');
-  const [to, setTo] = useState('京都');
+  const [to, setTo] = useState('金閣寺');
   const [route, setRoute] = useState([]);
   const [routeKm, setRouteKm] = useState(0);
   const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
@@ -101,7 +132,7 @@ function App() {
   const [history, setHistory] = useState(safeHistory);
   const tickRef = useRef(null);
   const start = places.find(p => p.name === from) || places[6];
-  const goal = places.find(p => p.name === to) || places[11];
+  const goal = destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const earnedKm = elapsed / 3600 * kmPerHour;
   const progress = routeKm ? Math.min(100, earnedKm / routeKm * 100) : 0;
   const currentPoint = useMemo(() => {
@@ -187,7 +218,7 @@ function App() {
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
           <label>出発地<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
-          <label>目的地<select value={to} onChange={e=>setTo(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          <label>目的地スポット<select value={to} onChange={e=>setTo(e.target.value)}>{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
           {error&&<p className="error">{error}</p>}
           {routeKm>0&&<div className="route-summary"><span>{from}</span><strong>{routeKm.toFixed(0)} km</strong><span>{to}</span></div>}

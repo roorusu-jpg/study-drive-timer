@@ -290,19 +290,94 @@ function App() {
   }
   async function searchIC(which) {
     const query = (which === 'entry' ? entryQuery : exitQuery).trim();
-    if (!query) { setIcMessage('IC名を入力してね（例：幕張IC）'); return; }
-    setIcBusy(true); setIcMessage('ICを検索中…');
+    if (!query) { setIcMessage('IC名や地名を入力してね（例：幕張IC）'); return; }
+    setIcBusy(true);
+    setIcMessage('ICを検索中…');
+    if (which === 'entry') setEntryResults([]); else setExitResults([]);
     try {
-      const params = new URLSearchParams({q: query + ' インターチェンジ', format:'jsonv2', limit:'6', countrycodes:'jp', 'accept-language':'ja'});
-      const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
-      if (!response.ok) throw new Error('IC検索に接続できませんでした');
-      const found = await response.json();
-      const results = found.map(item => ({id:String(item.place_id),name:item.name || item.display_name.split(',')[0],address:item.display_name,lat:Number(item.lat),lon:Number(item.lon)}))
-        .filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+      // First search OpenStreetMap motorway-junction features directly.
+      // This avoids appending words to the user's IC name and missing its registered name.
+      const photonParams = new URLSearchParams({
+        q: query,
+        lang: 'ja',
+        limit: '8',
+        lat: '36.2',
+        lon: '138.2',
+        osm_tag: 'highway:motorway_junction'
+      });
+      let results = [];
+      try {
+        const photonResponse = await fetch('https://photon.komoot.io/api/?' + photonParams.toString());
+        if (photonResponse.ok) {
+          const photonData = await photonResponse.json();
+          results = (photonData.features || []).map((feature, index) => {
+            const props = feature.properties || {};
+            const coords = feature.geometry?.coordinates || [];
+            const address = [props.name, props.city, props.state, props.country].filter(Boolean).join('・');
+            return {
+              id: String(props.osm_id || props.osm_type || index) + '-' + index,
+              name: props.name || query,
+              address: address || '道路IC',
+              lat: Number(coords[1]),
+              lon: Number(coords[0])
+            };
+          }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+        }
+      } catch (photonError) {
+        // Continue with Nominatim as a fallback.
+      }
+
+      // Nominatim fallback: try the exact input first, then a common expanded form.
+      if (!results.length) {
+        const queries = [query];
+        const withoutSuffix = query.replace(/インターチェンジ|インター|ＩＣ|IC/gi, '').trim();
+        if (withoutSuffix && withoutSuffix !== query) queries.push(withoutSuffix + ' インターチェンジ');
+        for (const searchQuery of queries) {
+          const cacheKey = 'sd_ic_' + searchQuery.toLowerCase();
+          let found = null;
+          try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
+          if (!Array.isArray(found)) {
+            const wait = Math.max(0, 1100 - (Date.now() - lastGeocodeRequestAt));
+            if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+            lastGeocodeRequestAt = Date.now();
+            const params = new URLSearchParams({
+              q: searchQuery,
+              format: 'jsonv2',
+              limit: '8',
+              countrycodes: 'jp',
+              'accept-language': 'ja'
+            });
+            const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
+            if (!response.ok) throw new Error('地図検索サービスに接続できませんでした（' + response.status + '）');
+            found = await response.json();
+            try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
+          }
+          results = found.map(item => ({
+            id: String(item.place_id),
+            name: item.name || item.display_name.split(',')[0],
+            address: item.display_name,
+            lat: Number(item.lat),
+            lon: Number(item.lon)
+          })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+          if (results.length) break;
+        }
+      }
+
+      // Remove duplicate coordinates and keep the list compact.
+      const seen = new Set();
+      results = results.filter(item => {
+        const key = item.lat.toFixed(5) + ',' + item.lon.toFixed(5);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, 8);
       if (which === 'entry') setEntryResults(results); else setExitResults(results);
-      setIcMessage(results.length ? '候補からICを選んでね' : '見つからなかったよ。IC名や地名を変えて試してね。');
-    } catch(e) { setIcMessage('ICを検索できなかったよ。少し時間をおいて試してね。'); }
-    finally { setIcBusy(false); }
+      setIcMessage(results.length ? '候補からICを選んでね' : '見つからなかったよ。IC名だけでなく、近くの地名も付けて試してね。');
+    } catch (e) {
+      setIcMessage('ICを検索できなかったよ。通信状況を確認して、少し時間をおいて試してね。');
+    } finally {
+      setIcBusy(false);
+    }
   }
   function chooseIC(which, item) {
     const selected = {name:item.name, address:item.address, lat:item.lat, lon:item.lon};

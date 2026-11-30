@@ -960,7 +960,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="countdown-stack"><FlipCountdown title="私立入試まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="公立入試まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
@@ -1073,6 +1073,39 @@ function App() {
         <div className="gacha-footer-note">ポイント・アイテム・装備はこのブラウザに保存されるよ。別の端末とは共有されないので注意してね。</div>
       </div>
     </main>}
+
+    {page === 'garage' && <main className="gacha-page"><div className="gacha-content">
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">MY GARAGE</div><h1>🚘 マイガレージ</h1><p>自分の車の色や、装備中のネームフレーム・オーラ・足跡をまとめて確認しよう。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <section className="gacha-panel" style={{display:'grid',gap:18}}>
+        <div style={{textAlign:'center',padding:'20px 12px',borderRadius:16,background:'radial-gradient(circle at 50% 40%,#38516d 0,#17283d 65%)',border:'1px solid #526176'}}>
+          <div style={{fontSize:12,letterSpacing:2,color:'#e8bd83'}}>YOUR CUSTOM CAR</div>
+          <div style={{position:'relative',display:'inline-grid',placeItems:'center',width:150,height:100,margin:'12px auto'}}>
+            {equippedAura&&<span style={{position:'absolute',width:92,height:92,borderRadius:'50%',border:'3px solid '+equippedAura.color,boxShadow:'0 0 22px '+equippedAura.color,opacity:.85}}/>}
+            <svg viewBox="0 0 42 72" width="48" height="82" style={{position:'relative',filter:'drop-shadow(0 5px 7px #0008)'}}>
+              <path d="M12 3 Q21 -1 30 3 L36 14 L39 57 Q38 67 30 69 L12 69 Q4 67 3 57 L6 14Z" fill={carColor} stroke="#e8eef5" strokeWidth="1.8"/>
+              <path d="M10 17 Q21 12 32 17 L34 30 L8 30Z" fill="#b9d8e5" stroke="#172636" strokeWidth="1.4"/>
+              <path d="M8 42 L34 42 L31 55 Q21 60 11 55Z" fill="#7894a7" stroke="#172636" strokeWidth="1.2"/>
+              <path d="M3 17h5v10H3M34 17h5v10h-5M3 47h5v10H3M34 47h5v10h-5" fill="#101b29"/>
+            </svg>
+          </div>
+          <div style={{margin:'4px auto 0',maxWidth:340}}>
+            <span className={'nameplate-frame '+(equippedFrame?'rarity-'+equippedFrame.rarity.toLowerCase()+' '+equippedFrame.id:'')} style={{'--frame-color':equippedFrame?.color||'#aeb8c2',display:'inline-flex',alignItems:'center',gap:10,padding:'7px 18px',border:'2px solid '+(equippedFrame?.color||'#aeb8c2'),borderRadius:10,background:'#101c2beF',color:'#fff',fontWeight:800,boxShadow:equippedFrame?'0 0 14px '+equippedFrame.color:'none'}}>
+              <i>{equippedFrame?.mark||'◆'}</i><b>{nickname.trim()||'あなた'}</b><i>{equippedFrame?.mark||'◆'}</i>
+            </span>
+          </div>
+          <p style={{margin:'12px 0 0',fontSize:12,color:'#c2cfdd'}}>車体カラー：<b style={{color:carColor}}>{carColor.toUpperCase()}</b></p>
+        </div>
+        <div><h2>🎨 車体カラー</h2><p style={{color:'#aebdce',fontSize:13}}>好きな色を選ぶと、マップと友達の画面にも反映されるよ。</p>
+          <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車体カラーを選択" style={{width:58,height:42,border:0,background:'transparent',cursor:'pointer'}}/><strong>{carColor.toUpperCase()}</strong></div>
+          <div className="car-color-options" style={{marginTop:10}}>{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div>
+        </div>
+        <div><h2>🏷️ ネームフレーム</h2>{equippedFrame?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedFrame.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedFrame.rarity].color}}>{equippedFrame.rarity}</span><ItemArtwork item={equippedFrame}/><strong>{equippedFrame.name}</strong><small>{equippedFrame.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">ネームフレームは未装備だよ。コレクションから選んで装備できるよ。</div>}</div>
+        <div><h2>✨ オーラ</h2>{equippedAura?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedAura.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedAura.rarity].color}}>{equippedAura.rarity}</span><ItemArtwork item={equippedAura}/><strong>{equippedAura.name}</strong><small>{equippedAura.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">オーラは未装備だよ。</div>}</div>
+        <div><h2>👣 足跡</h2>{equippedTrail?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedTrail.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedTrail.rarity].color}}>{equippedTrail.rarity}</span><ItemArtwork item={equippedTrail}/><strong>{equippedTrail.name}</strong><small>{equippedTrail.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">足跡アイテムは未装備だよ。</div>}</div>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button type="button" className="primary-btn" onClick={()=>{setPage('gacha');setGachaTab('collection');}}>🏆 コレクションで装備を変更</button><button type="button" className="gacha-back" onClick={()=>setPage('gacha')}>🎁 ガチャ・交換ショップへ</button></div>
+        <p className="gacha-footer-note">装備や車の色はこのブラウザに保存されるよ。ガチャの所持品・装備は別の端末とは共有されないので注意してね。</p>
+      </section>
+    </div></main>}
 
     {page === 'help' && <main className="gacha-page"><div className="gacha-content">
       <div className="gacha-heading"><div><div className="gacha-eyebrow">HOW TO USE</div><h1>❔ STUDY DRIVE 使い方ガイド</h1><p>勉強タイマーからドライブ、記録、友達との共有、カスタマイズまで詳しく解説。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>

@@ -151,12 +151,16 @@ const kmBetween = (a,b) => {
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 };
-function MapBounds({ route, start, goal }) {
+function MapBounds({ route, start, goal, running, mapView, currentPoint }) {
   const map = useMap();
   useEffect(() => {
+    if (running && mapView === 'follow') {
+      map.setView(currentPoint, Math.max(map.getZoom(), 13), { animate: true, duration: 0.7 });
+      return;
+    }
     const pts = route.length ? route : [[start.lat,start.lon],[goal.lat,goal.lon]];
-    if (pts.length) map.fitBounds(pts, { padding: [30,30], maxZoom: 8 });
-  }, [map, route, start, goal]);
+    if (pts.length) map.fitBounds(pts, { padding: [40,40], maxZoom: 9, animate: true, duration: 0.7 });
+  }, [map, route, start, goal, running, mapView, currentPoint]);
   return null;
 }
 function MapResize() {
@@ -205,6 +209,7 @@ function App() {
   const [error, setError] = useState('');
   const [tileProvider, setTileProvider] = useState('osm');
   const [tileError, setTileError] = useState(false);
+  const [mapView, setMapView] = useState('overview');
   
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(safeHistory);
@@ -403,7 +408,7 @@ function App() {
   }
   async function makeRoute() {
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
-    setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setMapView('overview');setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     try {
       const costingOptions={auto:{}};
       if(routeMode==='general') {
@@ -561,8 +566,12 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}
+              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}
             </MapContainer>
+            {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">
+              <button type="button" className={mapView==='follow'?'active':''} onClick={()=>setMapView('follow')} aria-pressed={mapView==='follow'}>🚙 車を追う</button>
+              <button type="button" className={mapView==='overview'?'active':''} onClick={()=>setMapView('overview')} aria-pressed={mapView==='overview'}>🗺️ 全体表示</button>
+            </div>}
             {tileError && <div className="map-hint"><span>📡</span><strong>地図を読み込めませんでした</strong><small>通信状態を確認して、ページを再読み込みしてね</small></div>}
             {route.length===0 && !tileError && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}
           </div>
@@ -609,7 +618,7 @@ function App() {
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>
-          <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
+          <div className="timer-actions"><button className="start-btn" onClick={()=>{setMapView('follow');setRunning(true);}} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
           <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}

@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
+
+const places = [
+  { name: '札幌', region: '北海道', lat: 43.0618, lon: 141.3545 },
+  { name: '函館', region: '北海道', lat: 41.7687, lon: 140.7291 },
+  { name: '青森', region: '青森県', lat: 40.8222, lon: 140.7474 },
+  { name: '仙台', region: '宮城県', lat: 38.2682, lon: 140.8694 },
+  { name: '新潟', region: '新潟県', lat: 37.9161, lon: 139.0364 },
+  { name: '東京', region: '東京都', lat: 35.6812, lon: 139.7671 },
+  { name: '千葉', region: '千葉県', lat: 35.6074, lon: 140.1065 },
+  { name: '横浜', region: '神奈川県', lat: 35.4437, lon: 139.638 },
+  { name: '静岡', region: '静岡県', lat: 34.9756, lon: 138.3828 },
+  { name: '名古屋', region: '愛知県', lat: 35.1815, lon: 136.9066 },
+  { name: '金沢', region: '石川県', lat: 36.5613, lon: 136.6562 },
+  { name: '京都', region: '京都府', lat: 35.0116, lon: 135.7681 },
+  { name: '大阪', region: '大阪府', lat: 34.7025, lon: 135.4959 },
+  { name: '神戸', region: '兵庫県', lat: 34.6901, lon: 135.1955 },
+  { name: '岡山', region: '岡山県', lat: 34.6618, lon: 133.9344 },
+  { name: '広島', region: '広島県', lat: 34.3853, lon: 132.4553 },
+  { name: '高松', region: '香川県', lat: 34.3428, lon: 134.0466 },
+  { name: '松山', region: '愛媛県', lat: 33.8416, lon: 132.7657 },
+  { name: '高知', region: '高知県', lat: 33.5597, lon: 133.5311 },
+  { name: '福岡', region: '福岡県', lat: 33.5902, lon: 130.4017 },
+  { name: '熊本', region: '熊本県', lat: 32.8031, lon: 130.7079 },
+  { name: '鹿児島', region: '鹿児島県', lat: 31.5966, lon: 130.5571 },
+  { name: '那覇', region: '沖縄県', lat: 26.2124, lon: 127.6809 }
+];
+
+const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
+const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
+const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2,'0')}:${String(Math.floor((s % 3600) / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+const kmBetween = (a,b) => {
+  const r = Math.PI / 180, dLat=(b.lat-a.lat)*r, dLon=(b.lon-a.lon)*r;
+  const x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+};
+function MapBounds({ route, start, goal }) {
+  const map = useMap();
+  useEffect(() => {
+    const pts = route.length ? route : [[start.lat,start.lon],[goal.lat,goal.lon]];
+    if (pts.length) map.fitBounds(pts, { padding: [30,30], maxZoom: 8 });
+  }, [map, route, start, goal]);
+  return null;
+}
+function App() {
+  const [from, setFrom] = useState('千葉');
+  const [to, setTo] = useState('京都');
+  const [route, setRoute] = useState([]);
+  const [routeKm, setRouteKm] = useState(0);
+  const [elapsed, setElapsed] = useState(() => Number(localStorage.getItem('sd_elapsed') || 0));
+  const [running, setRunning] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [kmPerHour, setKmPerHour] = useState(60);
+  const [tab, setTab] = useState('drive');
+  const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem('sd_history') || '[]'));
+  const tickRef = useRef(null);
+  const start = places.find(p => p.name === from) || places[6];
+  const goal = places.find(p => p.name === to) || places[11];
+  const earnedKm = elapsed / 3600 * kmPerHour;
+  const progress = routeKm ? Math.min(100, earnedKm / routeKm * 100) : 0;
+  const currentPoint = useMemo(() => {
+    if (!route.length) return [start.lat,start.lon];
+    const lengths = [];
+    let total = 0;
+    for(let i=1;i<route.length;i++){ total += kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]}); lengths.push(total); }
+    const target = Math.min(earnedKm,total);
+    let prev=0;
+    for(let i=0;i<lengths.length;i++){
+      if(target <= lengths[i]){
+        const t=(target-prev)/Math.max(0.0001,lengths[i]-prev);
+        return [route[i][0]+(route[i+1][0]-route[i][0])*t, route[i][1]+(route[i+1][1]-route[i][1])*t];
+      }
+      prev=lengths[i];
+    }
+    return route[route.length-1];
+  },[route,earnedKm,start]);
+  useEffect(() => { localStorage.setItem('sd_elapsed', String(elapsed)); }, [elapsed]);
+  useEffect(() => { localStorage.setItem('sd_history', JSON.stringify(history)); }, [history]);
+  useEffect(() => {
+    if (!running) return;
+    tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
+    return () => clearInterval(tickRef.current);
+  }, [running]);
+  async function makeRoute() {
+    if(from===to){setError('出発地と目的地を別々に選んでね');return;}
+    setBusy(true);setError('');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);
+    try {
+      const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${goal.lon},${goal.lat}?overview=full&geometries=geojson&steps=false`;
+      const res=await fetch(url);
+      if(!res.ok) throw new Error('ルート検索に失敗しました');
+      const data=await res.json();
+      if(data.code!=='Ok'||!data.routes?.length) throw new Error('この区間のルートが見つかりませんでした');
+      setRoute(data.routes[0].geometry.coordinates.map(([lon,lat])=>[lat,lon]));
+      setRouteKm(data.routes[0].distance/1000);
+    } catch(e) {
+      setError('道路ルートを取得できませんでした。通信を確認して、もう一度試してね。');
+    } finally { setBusy(false); }
+  }
+  function finishTrip() {
+    setRunning(false);
+    setHistory(h=>[{from,to,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
+    setElapsed(0);setRoute([]);setRouteKm(0);
+  }
+  const remaining=Math.max(0,routeKm-earnedKm);
+  const eta=kmPerHour ? remaining/kmPerHour*3600 : 0;
+  return <div className="app-shell">
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div></header>
+    <main className="layout">
+      <section className="main-column">
+        <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">集中した時間だけ、車が日本の道を進んでいく。</p></div><div className="road-art">🛣️</div></div>
+        <div className="map-card">
+          <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
+          <div className="map-wrap">
+            <MapContainer center={[36.2,138.2]} zoom={5} scrollWheelZoom={true}>
+              <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker><Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}
+            </MapContainer>
+            {route.length===0 && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}
+          </div>
+          <div className="map-legend"><span><i className="legend-dot start"></i>出発地</span><span><i className="legend-dot car"></i>あなたの車</span><span><i className="legend-line"></i>走行ルート</span><span><i className="legend-dot goal"></i>目的地</span></div>
+        </div>
+        <div className="stats-grid"><div className="stat-card"><span>走行した距離</span><strong>{earnedKm.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>目的地まで</span><strong>{remaining.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>勉強した時間</span><strong>{Math.floor(elapsed/3600)}<small>時間</small> {Math.floor(elapsed%3600/60)}<small>分</small></strong></div></div>
+      </section>
+      <aside className="side-column">
+        <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
+          <label>出発地<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          <div className="route-connector"><span></span><small>TO</small><span></span></div>
+          <label>目的地<select value={to} onChange={e=>setTo(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
+          {error&&<p className="error">{error}</p>}
+          {routeKm>0&&<div className="route-summary"><span>{from}</span><strong>{routeKm.toFixed(0)} km</strong><span>{to}</span></div>}
+        </div>
+        <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">⏱️</span><div><h2>集中タイマー</h2><p>勉強した分だけ前進！</p></div></div>
+          <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'集中中・安全運転で進行中':'準備ができたらスタート'}</div>
+          <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>▶ スタート</button><button className="pause-btn" onClick={()=>setRunning(false)} disabled={!running}>Ⅱ 一時停止</button></div>
+          <button className="reset-btn" onClick={()=>{setRunning(false);setElapsed(0)}} disabled={!route.length}>タイマーをリセット</button>
+          <div className="rate-control"><label htmlFor="rate">勉強1時間あたりの走行距離</label><div><input id="rate" type="range" min="10" max="200" step="5" value={kmPerHour} onChange={e=>setKmPerHour(Number(e.target.value))}/><strong>{kmPerHour} km</strong></div></div>
+          {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{to} 到着予定</span></div></div>}
+          {routeKm>0&&earnedKm>=routeKm&&<button className="primary-btn arrival-btn" onClick={finishTrip}>🎉 到着！旅を記録する</button>}
+        </div>
+        <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
+        <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
+      </aside>
+    </main>
+    <footer>STUDY DRIVE <span>小さな一歩が、遠くの景色につながる。</span><span>VERSION 1.0.0</span></footer>
+  </div>;
+}
+export default App;

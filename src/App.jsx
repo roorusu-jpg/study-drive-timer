@@ -312,14 +312,18 @@ function App() {
         const photonResponse = await fetch('https://photon.komoot.io/api/?' + photonParams.toString());
         if (photonResponse.ok) {
           const photonData = await photonResponse.json();
-          results = (photonData.features || []).map((feature, index) => {
+          results = (photonData.features || []).filter(feature => {
+            const props = feature.properties || {};
+            // Only accept OSM objects explicitly tagged as motorway junctions.
+            return props.osm_key === 'highway' && props.osm_value === 'motorway_junction';
+          }).map((feature, index) => {
             const props = feature.properties || {};
             const coords = feature.geometry?.coordinates || [];
-            const address = [props.name, props.city, props.state, props.country].filter(Boolean).join('・');
+            const address = [props.city, props.state, props.country].filter(Boolean).join('・');
             return {
               id: String(props.osm_id || props.osm_type || index) + '-' + index,
               name: props.name || query,
-              address: address || '道路IC',
+              address: address || '高速道路IC',
               lat: Number(coords[1]),
               lon: Number(coords[0])
             };
@@ -335,7 +339,7 @@ function App() {
         const withoutSuffix = query.replace(/インターチェンジ|インター|ＩＣ|IC/gi, '').trim();
         if (withoutSuffix && withoutSuffix !== query) queries.push(withoutSuffix + ' インターチェンジ');
         for (const searchQuery of queries) {
-          const cacheKey = 'sd_ic_' + searchQuery.toLowerCase();
+          const cacheKey = 'sd_ic_v2_' + searchQuery.toLowerCase();
           let found = null;
           try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
           if (!Array.isArray(found)) {
@@ -347,14 +351,18 @@ function App() {
               format: 'jsonv2',
               limit: '8',
               countrycodes: 'jp',
-              'accept-language': 'ja'
+              'accept-language': 'ja',
+              extratags: '1'
             });
             const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
             if (!response.ok) throw new Error('地図検索サービスに接続できませんでした（' + response.status + '）');
             found = await response.json();
             try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
           }
-          results = found.map(item => ({
+          results = found.filter(item =>
+            item.class === 'highway' &&
+            item.type === 'motorway_junction'
+          ).map(item => ({
             id: String(item.place_id),
             name: item.name || item.display_name.split(',')[0],
             address: item.display_name,
@@ -374,7 +382,7 @@ function App() {
         return true;
       }).slice(0, 8);
       if (which === 'entry') setEntryResults(results); else setExitResults(results);
-      setIcMessage(results.length ? '候補からICを選んでね' : '見つからなかったよ。IC名だけでなく、近くの地名も付けて試してね。');
+      setIcMessage(results.length ? '高速道路のICだけ表示しているよ。候補から選んでね' : '高速道路のICが見つからなかったよ。IC名や近くの地名を変えて試してね。');
     } catch (e) {
       setIcMessage('ICを検索できなかったよ。通信状況を確認して、少し時間をおいて試してね。');
     } finally {

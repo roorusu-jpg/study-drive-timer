@@ -97,8 +97,8 @@ function buildRoadProfile(candidate) {
     const distance = (step.distance || 0) / 1000;
     const label = ((step.name || '') + ' ' + (step.ref || '')).toLowerCase();
     let type = 'local';
-    if (/高速|自動車道|motorway|trunk|\\b[ec][0-9]+[a-z]?\\b/.test(label)) type = 'highway';
-    else if (/国道|県道|primary|secondary|tertiary|\\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
+    if (/高速|自動車道|motorway|trunk|\b[ec][0-9]+[a-z]?\b/.test(label)) type = 'highway';
+    else if (/国道|県道|primary|secondary|tertiary|\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
     totals[type] += distance;
     if (distance > 0) segments.push({distanceKm:distance,speed:SPEEDS[type],type});
   }

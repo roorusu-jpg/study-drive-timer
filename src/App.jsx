@@ -88,6 +88,22 @@ const safeHistory = () => {
     return [];
   }
 };
+const SPEEDS = { highway: 80, main: 60, local: 45 };
+const routeModes = [{value:'recommended',label:'推奨ルート'},{value:'highway',label:'高速優先'},{value:'distance',label:'距離優先'},{value:'general',label:'一般優先'}];
+function buildRoadProfile(candidate) {
+  const totals = { highway:0, main:0, local:0 };
+  const segments = [];
+  for (const leg of candidate.legs || []) for (const step of leg.steps || []) {
+    const distance = (step.distance || 0) / 1000;
+    const label = ((step.name || '') + ' ' + (step.ref || '')).toLowerCase();
+    let type = 'local';
+    if (/高速|自動車道|motorway|trunk|\\b[ec][0-9]+[a-z]?\\b/.test(label)) type = 'highway';
+    else if (/国道|県道|primary|secondary|tertiary|\\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
+    totals[type] += distance;
+    if (distance > 0) segments.push({distanceKm:distance,speed:SPEEDS[type],type});
+  }
+  return { totals, segments, seconds:segments.reduce((sum,x)=>sum+x.distanceKm/x.speed*3600,0) };
+}
 const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2,'0')}:${String(Math.floor((s % 3600) / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
 const kmBetween = (a,b) => {
   const r = Math.PI / 180, dLat=(b.lat-a.lat)*r, dLon=(b.lon-a.lon)*r;
@@ -130,20 +146,24 @@ function App() {
   const [addressMessage, setAddressMessage] = useState('');
   const [route, setRoute] = useState([]);
   const [routeKm, setRouteKm] = useState(0);
+  const [routeMode, setRouteMode] = useState('recommended');
+  const [roadProfile, setRoadProfile] = useState(null);
+  const [routeInfoMessage, setRouteInfoMessage] = useState('');
   const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [tileProvider, setTileProvider] = useState('osm');
   const [tileError, setTileError] = useState(false);
-  const [kmPerHour, setKmPerHour] = useState(60);
+  
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(safeHistory);
   const tickRef = useRef(null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
-  const earnedKm = elapsed / 3600 * kmPerHour;
-  const progress = routeKm ? Math.min(100, earnedKm / routeKm * 100) : 0;
+  const routeSeconds = roadProfile?.seconds || (routeKm / 45 * 3600);
+  const progress = routeSeconds ? Math.min(100, elapsed / routeSeconds * 100) : 0;
+  const earnedKm = roadProfile ? (() => { let time=elapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
   const currentPoint = useMemo(() => {
     if (!route.length) return [start.lat,start.lon];
     const lengths = [];
@@ -219,18 +239,22 @@ function App() {
   }
   async function makeRoute() {
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
-    setBusy(true);setError('');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);
+    setBusy(true);setError('');setRouteInfoMessage('複数のルートを比較中…');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     try {
-      const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${goal.lon},${goal.lat}?overview=full&geometries=geojson&steps=false`;
-      const res=await fetch(url);
-      if(!res.ok) throw new Error('ルート検索に失敗しました');
-      const data=await res.json();
-      if(data.code!=='Ok'||!data.routes?.length) throw new Error('この区間のルートが見つかりませんでした');
-      setRoute(data.routes[0].geometry.coordinates.map(([lon,lat])=>[lat,lon]));
-      setRouteKm(data.routes[0].distance/1000);
-    } catch(e) {
-      setError('道路ルートを取得できませんでした。通信を確認して、もう一度試してね。');
-    } finally { setBusy(false); }
+      const url='https://router.project-osrm.org/route/v1/driving/'+start.lon+','+start.lat+';'+goal.lon+','+goal.lat+'?overview=full&geometries=geojson&steps=true&alternatives=3';
+      const res=await fetch(url); if(!res.ok) throw new Error('ルート検索に失敗しました');
+      const data=await res.json(); if(data.code!=='Ok'||!data.routes?.length) throw new Error('この区間のルートが見つかりませんでした');
+      const candidates=data.routes.map((candidate,index)=>({candidate,index,profile:buildRoadProfile(candidate)}));
+      let chosen=candidates[0];
+      if(routeMode==='distance') chosen=candidates.reduce((a,b)=>a.candidate.distance<=b.candidate.distance?a:b);
+      else if(routeMode==='highway') chosen=candidates.reduce((a,b)=>a.profile.totals.highway>=b.profile.totals.highway?a:b);
+      else if(routeMode==='general') chosen=candidates.reduce((a,b)=>a.profile.totals.main>=b.profile.totals.main?a:b);
+      else chosen=candidates.reduce((a,b)=>a.profile.seconds<=b.profile.seconds?a:b);
+      setRoute(chosen.candidate.geometry.coordinates.map(([lon,lat])=>[lat,lon]));
+      setRouteKm(chosen.candidate.distance/1000); setRoadProfile(chosen.profile);
+      setRouteInfoMessage('道路の種類ごとに80・60・45 km/hで所要時間を計算したよ。');
+    } catch(e) { setError('道路ルートを取得できませんでした。通信を確認して、もう一度試してね。'); setRouteInfoMessage(''); }
+    finally { setBusy(false); }
   }
   function finishTrip() {
     setRunning(false);
@@ -246,7 +270,7 @@ function App() {
     setCurrentLocation(null); setFrom('千葉');
   }
   const remaining=Math.max(0,routeKm-earnedKm);
-  const eta=kmPerHour ? remaining/kmPerHour*3600 : 0;
+  const eta=Math.max(0,routeSeconds-elapsed);
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div></header>
     <main className="layout">
@@ -283,6 +307,8 @@ function App() {
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
           {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
+          <label>ルートの決め方<select value={routeMode} onChange={e=>setRouteMode(e.target.value)}>{routeModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
+          <div className="speed-rules"><strong>走行速度</strong><span>高速道路　80 km/h</span><span>国道・県道　60 km/h</span><span>その他　45 km/h</span></div>
           <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="address-search">
             <label htmlFor="destination-address">または住所・スポット名で検索</label>
@@ -293,14 +319,14 @@ function App() {
             {customGoal&&<p className="address-selected">選択中：{customGoal.address}</p>}
           </div>
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
-          {error&&<p className="error">{error}</p>}
-          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km</strong><span>{goal.name}</span></div>}
+          {error&&<p className="error">{error}</p>}{routeInfoMessage&&<p className="address-message">{routeInfoMessage}</p>}
+          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">⏱️</span><div><h2>集中タイマー</h2><p>勉強した分だけ前進！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'集中中・安全運転で進行中':'準備ができたらスタート'}</div>
           <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>▶ スタート</button><button className="pause-btn" onClick={()=>setRunning(false)} disabled={!running}>Ⅱ 一時停止</button></div>
           <button className="reset-btn" onClick={()=>{setRunning(false);setElapsed(0)}} disabled={!route.length}>タイマーをリセット</button>
-          <div className="rate-control"><label htmlFor="rate">勉強1時間あたりの走行距離</label><div><input id="rate" type="range" min="10" max="200" step="5" value={kmPerHour} onChange={e=>setKmPerHour(Number(e.target.value))}/><strong>{kmPerHour} km</strong></div></div>
+          <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&earnedKm>=routeKm&&<button className="primary-btn arrival-btn" onClick={finishTrip}>🎉 到着！旅を記録する</button>}
         </div>

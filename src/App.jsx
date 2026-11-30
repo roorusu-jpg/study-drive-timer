@@ -350,7 +350,6 @@ function App() {
   const [tileError, setTileError] = useState(false);
   const [mapView, setMapView] = useState(saved?.mapView || 'overview');
   const [carColor, setCarColor] = useState(() => safeRead('sd_car_color', '#e85d4a'));
-  const [carModel, setCarModel] = useState(() => safeRead('sd_car_model', 'sedan'));
   
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
@@ -411,14 +410,13 @@ function App() {
     return L.divIcon({className:'nameplate-marker',html:'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[170,34],iconAnchor:[85,43]});
   },[equippedFrame?.id,nickname]);
   const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
-  const carIcon = useMemo(() => makeCarIcon(carColor, carModel, carHeading), [carColor, carModel, carHeading]);
+  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading), [carColor, carHeading]);
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
     const custom=u.customization&&typeof u.customization==='object'?u.customization:{};
     const frame=ITEM_CATALOG.find(item=>item.type==='frame'&&item.id===custom.equippedItems?.frame);
     const aura=ITEM_CATALOG.find(item=>item.type==='aura'&&item.id===custom.equippedItems?.aura);
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
-    const model=['compact','sedan','suv','sports'].includes(custom.carModel)?custom.carModel:'sedan';
-    const friendIcon=makeCarIcon(safeColor,model,0);
+    const friendIcon=makeCarIcon(safeColor,'sedan',0);
     const friendName=escapeHtml(u.nickname||'友達');
     const frameIcon=L.divIcon({className:'nameplate-marker',html:frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>',iconSize:[170,34],iconAnchor:[85,43]});
     const auraIcon=aura?L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+aura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]}):null;
@@ -431,7 +429,7 @@ function App() {
     </React.Fragment>;
   });
 
-  useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); localStorage.setItem('sd_car_model', carModel); } catch {} }, [carColor, carModel]);
+  useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); } catch {} }, [carColor]);
   useEffect(() => { try { localStorage.setItem('sd_gacha_state',JSON.stringify(gachaData)); } catch {} },[gachaData]);
   useEffect(() => {
     if(!running||!equippedTrail) return;
@@ -451,7 +449,7 @@ function App() {
   presencePayloadRef.current = {
     lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
     customization: {
-      carColor, carModel,
+      carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '' },
       footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,createdAt:mark.createdAt}))
     }
@@ -513,7 +511,7 @@ function App() {
           from, currentLocation, to, customGoal, addressQuery, addressMessage,
           route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
           roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView,
-          history, carColor, carModel, savedAt: Date.now()
+          history, carColor, savedAt: Date.now()
         }));
       } catch (storageError) {
         console.warn('ドライブ状態を保存できませんでした', storageError);
@@ -1042,7 +1040,7 @@ function App() {
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
         </div>
-        <div className="panel car-custom-panel"><div className="panel-title"><span className="panel-icon">🎨</span><div><h2>車のカスタマイズ</h2><p>自分だけのマイカーにしよう</p></div></div><label>車のタイプ<select value={carModel} onChange={e=>setCarModel(e.target.value)}><option value="compact">コンパクト</option><option value="sedan">セダン</option><option value="suv">SUV</option><option value="sports">スポーツ</option></select></label><div className="car-color-label">ボディカラー</div><div className="car-color-options">{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div><p className="car-preview-note">選んだ車は地図上の自分の車に反映されるよ。</p></div>
+        <div className="panel car-custom-panel"><div className="panel-title"><span className="panel-icon">🎨</span><div><h2>車のカスタマイズ</h2><p>自分だけのマイカーにしよう</p></div></div><div className="car-color-label">ボディカラー（自由に選択）</div><div className="car-color-custom"><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車の色を自由に選択" /><span>{carColor.toUpperCase()}</span></div><div className="car-color-options">{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div><p className="car-preview-note">色を自由に選べるよ。選んだ色は友達の画面にも反映されるよ。</p></div>
         <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">👥</span><div><h2>友達と一緒に勉強</h2><p>仮想の車の位置だけを共有するよ</p></div></div>
           <label style={{display:'block',marginBottom:10}}>ニックネーム<input value={nickname} maxLength={16} onChange={e=>setNickname(e.target.value)} placeholder="例：ドライブ太郎" style={{display:'block',width:'100%',marginTop:6}} /></label>

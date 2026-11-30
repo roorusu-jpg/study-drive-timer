@@ -97,8 +97,8 @@ function buildRoadProfile(candidate) {
     const distance = (step.distance || 0) / 1000;
     const label = ((step.name || '') + ' ' + (step.ref || '')).toLowerCase();
     let type = 'local';
-    if (/高速|自動車道|motorway|trunk|\b[ec][0-9]+[a-z]?\b/.test(label)) type = 'highway';
-    else if (/国道|県道|primary|secondary|tertiary|\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
+    if (/高速|自動車道|motorway|\b[ec][0-9]+[a-z]?\b/.test(label)) type = 'highway';
+    else if (/国道|県道|trunk|primary|secondary|tertiary|\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
     totals[type] += distance;
     if (distance > 0) segments.push({distanceKm:distance,speed:SPEEDS[type],type});
   }
@@ -260,14 +260,14 @@ function App() {
     setRunning(false);
     setHistory(h=>[{from:start.name,to:goal.name,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
     setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
-    setElapsed(0);setRoute([]);setRouteKm(0);
+    setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     setCustomGoal(null);
     setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
   }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
     setRunning(false); setElapsed(0); setRoute([]); setRouteKm(0);
-    setCurrentLocation(null); setFrom('千葉');
+    setCurrentLocation(null); setFrom('千葉'); setRoadProfile(null);
   }
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=Math.max(0,routeSeconds-elapsed);

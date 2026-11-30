@@ -256,3 +256,9 @@ footer span{color:#b5c0c7}
   .map-view-switch{top:68px;right:8px;gap:3px;padding:4px}
   .map-view-switch button{padding:8px 10px;font-size:10px}
 }
+
+
+/* Page navigation stays visible below the fixed header */
+.page-nav{position:fixed;z-index:1201;top:78px;right:18px}
+.page-nav button{padding:10px 16px;border-radius:12px;border:1px solid #c5a46d99;background:linear-gradient(115deg,#344b5e,#172636);color:#f4f1e9;font:inherit;font-size:12px;font-weight:700;box-shadow:0 5px 18px #101c2944;cursor:pointer}
+@media(max-width:700px){.page-nav{top:64px;right:12px}.page-nav button{padding:9px 12px;font-size:11px}.map-view-switch{top:112px}}

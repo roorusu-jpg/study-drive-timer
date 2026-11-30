@@ -292,54 +292,61 @@ function App() {
   }
   async function searchIC(which) {
     const query = (which === 'entry' ? entryQuery : exitQuery).trim();
-    if (!query) { setIcMessage('IC名や地名を入力してね（例：幕張IC）'); return; }
+    if (!query) { setIcMessage('IC名や地名を入力してね（例：幕張）'); return; }
     setIcBusy(true);
     setIcMessage('ICを検索中…');
     if (which === 'entry') setEntryResults([]); else setExitResults([]);
     try {
-      // First search OpenStreetMap motorway-junction features directly.
-      // This avoids appending words to the user's IC name and missing its registered name.
-      const photonParams = new URLSearchParams({
-        q: query,
-        lang: 'ja',
-        limit: '8',
-        lat: '36.2',
-        lon: '138.2',
-        osm_tag: 'highway:motorway_junction'
-      });
+      // 地名だけでも探せるように、入力語に「IC」「インターチェンジ」を付けた候補も検索する。
+      const withoutSuffix = query.replace(/インターチェンジ|インター|ＩＣ|IC/gi, '').trim();
+      const searchTerms = [...new Set([
+        query,
+        withoutSuffix && withoutSuffix !== query ? withoutSuffix : '',
+        withoutSuffix ? withoutSuffix + 'IC' : '',
+        withoutSuffix ? withoutSuffix + ' インターチェンジ' : ''
+      ].filter(Boolean))];
       let results = [];
-      try {
-        const photonResponse = await fetch('https://photon.komoot.io/api/?' + photonParams.toString());
-        if (photonResponse.ok) {
-          const photonData = await photonResponse.json();
-          results = (photonData.features || []).filter(feature => {
-            const props = feature.properties || {};
-            // Only accept OSM objects explicitly tagged as motorway junctions.
-            return props.osm_key === 'highway' && props.osm_value === 'motorway_junction';
-          }).map((feature, index) => {
-            const props = feature.properties || {};
-            const coords = feature.geometry?.coordinates || [];
-            const address = [props.city, props.state, props.country].filter(Boolean).join('・');
-            return {
-              id: String(props.osm_id || props.osm_type || index) + '-' + index,
-              name: props.name || query,
-              address: address || '高速道路IC',
-              lat: Number(coords[1]),
-              lon: Number(coords[0])
-            };
-          }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+
+      // Photonで高速道路ICとして登録された地点だけを検索する。
+      for (const searchTerm of searchTerms) {
+        const photonParams = new URLSearchParams({
+          q: searchTerm,
+          lang: 'ja',
+          limit: '8',
+          lat: '36.2',
+          lon: '138.2',
+          osm_tag: 'highway:motorway_junction'
+        });
+        try {
+          const photonResponse = await fetch('https://photon.komoot.io/api/?' + photonParams.toString());
+          if (photonResponse.ok) {
+            const photonData = await photonResponse.json();
+            results = (photonData.features || []).filter(feature => {
+              const props = feature.properties || {};
+              return props.osm_key === 'highway' && props.osm_value === 'motorway_junction';
+            }).map((feature, index) => {
+              const props = feature.properties || {};
+              const coords = feature.geometry?.coordinates || [];
+              const address = [props.city, props.state, props.country].filter(Boolean).join('・');
+              return {
+                id: String(props.osm_id || props.osm_type || index) + '-' + index,
+                name: props.name || searchTerm,
+                address: address || '高速道路IC',
+                lat: Number(coords[1]),
+                lon: Number(coords[0])
+              };
+            }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+          }
+        } catch (photonError) {
+          // Nominatim fallback below.
         }
-      } catch (photonError) {
-        // Continue with Nominatim as a fallback.
+        if (results.length) break;
       }
 
-      // Nominatim fallback: try the exact input first, then a common expanded form.
+      // Photonで見つからない場合も、同じ検索語をNominatimで調べる。ICタグがある地点だけ採用。
       if (!results.length) {
-        const queries = [query];
-        const withoutSuffix = query.replace(/インターチェンジ|インター|ＩＣ|IC/gi, '').trim();
-        if (withoutSuffix && withoutSuffix !== query) queries.push(withoutSuffix + ' インターチェンジ');
-        for (const searchQuery of queries) {
-          const cacheKey = 'sd_ic_v2_' + searchQuery.toLowerCase();
+        for (const searchTerm of searchTerms) {
+          const cacheKey = 'sd_ic_v3_' + searchTerm.toLowerCase();
           let found = null;
           try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
           if (!Array.isArray(found)) {
@@ -347,7 +354,7 @@ function App() {
             if (wait) await new Promise(resolve => setTimeout(resolve, wait));
             lastGeocodeRequestAt = Date.now();
             const params = new URLSearchParams({
-              q: searchQuery,
+              q: searchTerm,
               format: 'jsonv2',
               limit: '8',
               countrycodes: 'jp',
@@ -373,7 +380,6 @@ function App() {
         }
       }
 
-      // Remove duplicate coordinates and keep the list compact.
       const seen = new Set();
       results = results.filter(item => {
         const key = item.lat.toFixed(5) + ',' + item.lon.toFixed(5);
@@ -382,7 +388,7 @@ function App() {
         return true;
       }).slice(0, 8);
       if (which === 'entry') setEntryResults(results); else setExitResults(results);
-      setIcMessage(results.length ? '高速道路のICだけ表示しているよ。候補から選んでね' : '高速道路のICが見つからなかったよ。IC名や近くの地名を変えて試してね。');
+      setIcMessage(results.length ? '高速道路のICだけ表示しているよ。候補から選んでね' : '高速道路のICが見つからなかったよ。地名だけでも検索できるので、別の地名で試してね。');
     } catch (e) {
       setIcMessage('ICを検索できなかったよ。通信状況を確認して、少し時間をおいて試してね。');
     } finally {

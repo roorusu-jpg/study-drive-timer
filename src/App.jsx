@@ -401,37 +401,73 @@ function App() {
       } else if(routeMode==='distance') {
         costingOptions.auto.use_distance=1.0;
       }
-      if (icMode === 'manual' && routeMode !== 'general' && (!entryIC || !exitIC)) {
+      if (icMode === 'manual' && (!entryIC || !exitIC)) {
         throw new Error('手動指定では乗るICと降りるICの両方を選んでね');
       }
-      if (icMode === 'manual' && routeMode === 'general') {
-        throw new Error('一般優先ではIC指定を使わず、自動選択にしてね');
-      }
-      const locations = [{lat:start.lat,lon:start.lon,type:'break'}];
-      if (icMode === 'manual') {
-        locations.push({lat:entryIC.lat,lon:entryIC.lon,type:'through'});
-        locations.push({lat:exitIC.lat,lon:exitIC.lon,type:'through'});
-      }
-      locations.push({lat:goal.lat,lon:goal.lon,type:'break'});
-      const request={
-        locations,
-        costing:'auto',
-        costing_options:costingOptions,
-        units:'kilometers',
-        directions_options:{units:'kilometers',language:'ja-JP'}
+
+      const requestLeg = async (a, b, options) => {
+        const request = {
+          locations: [
+            {lat:a.lat,lon:a.lon,type:'break'},
+            {lat:b.lat,lon:b.lon,type:'break'}
+          ],
+          costing:'auto',
+          costing_options:{auto:options},
+          units:'kilometers',
+          directions_options:{units:'kilometers',language:'ja-JP'}
+        };
+        const endpoint='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(request));
+        const response=await fetch(endpoint,{headers:{'X-Client-Id':'study-drive-timer'}});
+        if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
+        const result=await response.json();
+        if(result.error||!result.trip?.legs?.length) throw new Error(result.error||'区間の道路ルートが見つかりませんでした');
+        return result;
       };
-      const endpoint='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(request));
-      const response=await fetch(endpoint,{headers:{'X-Client-Id':'study-drive-timer'}});
-      if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
-      const data=await response.json();
-      if(data.error||!data.trip?.legs?.length) throw new Error(data.error||'この条件でルートが見つかりませんでした');
-      const legs=data.trip.legs;
-      const coords=legs.flatMap((leg,index) => {
-        const points=decodeValhallaShape(leg.shape,6);
-        return index ? points.slice(1) : points;
-      });
+
+      let legs=[];
+      let coords=[];
+      let distanceKm=0;
+      if (icMode === 'manual') {
+        // 手動IC指定では、ICまで・IC間・ICから先を別々に検索する。
+        // 前後は高速道路を避け、IC間だけ高速道路を優先する。
+        const [approach, highway, departure] = await Promise.all([
+          requestLeg(start, entryIC, {use_highways:0.0,use_tolls:0.0}),
+          requestLeg(entryIC, exitIC, {use_highways:1.0,use_tolls:1.0}),
+          requestLeg(exitIC, goal, {use_highways:0.0,use_tolls:0.0})
+        ]);
+        const parts=[approach,highway,departure];
+        for (const part of parts) {
+          const partLegs=part.trip.legs;
+          legs.push(...partLegs);
+          const partPoints=partLegs.flatMap((leg,index) => {
+            const points=decodeValhallaShape(leg.shape,6);
+            return index ? points.slice(1) : points;
+          });
+          coords.push(...(coords.length ? partPoints.slice(1) : partPoints));
+          distanceKm+=Number(part.trip.summary?.length ?? partLegs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
+        }
+      } else {
+        const locations=[{lat:start.lat,lon:start.lon,type:'break'},{lat:goal.lat,lon:goal.lon,type:'break'}];
+        const request={
+          locations,
+          costing:'auto',
+          costing_options:costingOptions,
+          units:'kilometers',
+          directions_options:{units:'kilometers',language:'ja-JP'}
+        };
+        const endpoint='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(request));
+        const response=await fetch(endpoint,{headers:{'X-Client-Id':'study-drive-timer'}});
+        if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
+        const data=await response.json();
+        if(data.error||!data.trip?.legs?.length) throw new Error(data.error||'この条件でルートが見つかりませんでした');
+        legs=data.trip.legs;
+        coords=legs.flatMap((leg,index) => {
+          const points=decodeValhallaShape(leg.shape,6);
+          return index ? points.slice(1) : points;
+        });
+        distanceKm=Number(data.trip.summary?.length ?? legs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
+      }
       if(coords.length<2) throw new Error('ルートの地図データを読み込めませんでした');
-      const distanceKm=Number(data.trip.summary?.length ?? legs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
       if(!distanceKm) throw new Error('ルートの距離を取得できませんでした');
       const profiles=legs.map(leg=>buildValhallaRoadProfile(leg,Number(leg.summary?.length||0)));
       const combined={totals:{highway:0,main:0,local:0},segments:[],seconds:0};
@@ -451,7 +487,7 @@ function App() {
           : '高速道路の利用を最小限にする条件で検索したよ。道路網の都合で一部高速道路を含む場合があるよ。');
       } else if(routeMode==='highway') {
         setRouteInfoMessage(icMode === 'manual'
-          ? entryIC.name + 'から高速に入り、' + exitIC.name + 'で降りるルートを経由するように設定したよ。'
+          ? '出発地から' + entryIC.name + 'までは一般道、IC間は高速道路、' + exitIC.name + 'から目的地までも一般道で検索したよ。'
           : '乗るIC・降りるICを自動で選ぶ条件で高速道路を含むルートを検索したよ。');
       } else if(routeMode==='distance') {
         setRouteInfoMessage('距離を重視する条件でルートを検索したよ。');

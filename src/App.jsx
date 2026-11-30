@@ -363,6 +363,10 @@ function App() {
   const [recordSaving, setRecordSaving] = useState(false);
   const [recordMessage, setRecordMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
+  const [leaderboardPeriod, setLeaderboardPeriod] = useState('day');
+  const [leaderboardRows, setLeaderboardRows] = useState([]);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardMessage, setLeaderboardMessage] = useState('');
   const [page, setPage] = useState('home');
   const [gachaData,setGachaData] = useState(loadGachaState);
   const [gachaTab,setGachaTab] = useState('draw');
@@ -488,6 +492,17 @@ function App() {
     const timer = setInterval(loadPresence, 5000);
     return () => { active = false; clearInterval(timer); };
   }, []);
+  useEffect(() => {
+    if (page !== 'leaderboard') return;
+    let active = true;
+    setLeaderboardLoading(true); setLeaderboardMessage('');
+    fetch('https://study-drive-presence-api.onrender.com/api/leaderboard?period=' + encodeURIComponent(leaderboardPeriod))
+      .then(response => { if (!response.ok) throw new Error('ランキングを読み込めません'); return response.json(); })
+      .then(data => { if (active) setLeaderboardRows(Array.isArray(data.rows) ? data.rows : []); })
+      .catch(() => { if (active) setLeaderboardMessage('ランキングを読み込めませんでした。少し待ってから更新してね。'); })
+      .finally(() => { if (active) setLeaderboardLoading(false); });
+    return () => { active = false; };
+  }, [page, leaderboardPeriod]);
   useEffect(() => {
     let active = true;
     fetch('https://study-drive-presence-api.onrender.com/api/study-records?ownerId=' + encodeURIComponent(sessionId))
@@ -883,7 +898,7 @@ function App() {
       const response = await fetch('https://study-drive-presence-api.onrender.com/api/study-records', {
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
-          ownerId:sessionId, durationSeconds:pendingTrip.durationSeconds,
+          ownerId:sessionId, nickname:(nickname.trim() || ('ゲスト-' + sessionId.slice(0,4))), durationSeconds:pendingTrip.durationSeconds,
           subject:recordSubject, location:recordLocation, note:recordNote,
           fromName:pendingTrip.from, toName:pendingTrip.to,
           distanceKm:pendingTrip.km
@@ -960,7 +975,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="countdown-stack"><FlipCountdown title="私立入試まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="公立入試まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
@@ -1124,6 +1139,40 @@ function App() {
       <div><h2>12. 困ったとき</h2><ul><li><b>目的地が見つからない：</b>地名を短くする、施設名や住所で検索する。</li><li><b>ICが見つからない：</b>IC名ではなく地名の一部で検索する。</li><li><b>友達が表示されない：</b>ニックネーム入力と共有ON、通信状態を確認。</li><li><b>変更が反映されない：</b>少し待ってからページを再読み込み。</li><li><b>タイマーや車の位置がおかしい：</b>ページを再読み込みして状態を確認。</li></ul></div>
       <p style={{borderTop:'1px solid #526176',paddingTop:14,color:'#b7c5d5'}}>勉強が主役、ドライブは続けるための楽しみ。無理のないペースで毎日の積み重ねに使ってね！</p>
       </section></div></main>}
+
+    {page === 'leaderboard' && <main className="gacha-page"><div className="gacha-content">
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">GLOBAL STUDY RANKING</div><h1>🏆 勉強時間ランキング</h1><p>STUDY DRIVEを使うみんなの勉強時間ランキング。期間ごとの合計時間で順位が決まるよ。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <section className="gacha-panel" style={{display:'grid',gap:16}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7}}>
+          {[['day','日別'],['week','週別'],['month','月別'],['total','総合']].map(([value,label])=><button key={value} type="button" onClick={()=>setLeaderboardPeriod(value)} style={{padding:'11px 5px',borderRadius:10,border:leaderboardPeriod===value?'1px solid #f2b477':'1px solid #526176',background:leaderboardPeriod===value?'#e9a15d':'#24364d',color:leaderboardPeriod===value?'#182538':'#fff',fontWeight:800,fontSize:13}}>{label}</button>)}
+        </div>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+          <div><strong style={{fontSize:16}}>{({day:'今日のランキング',week:'今週のランキング',month:'今月のランキング',total:'これまでの総合ランキング'})[leaderboardPeriod]}</strong><small style={{display:'block',color:'#aebdce',marginTop:4}}>日本時間 기준・勉強記録の合計</small></div>
+          <button type="button" className="gacha-back" disabled={leaderboardLoading} onClick={()=>{setLeaderboardPeriod(p=>p);setPage('home');setTimeout(()=>setPage('leaderboard'),0);}}>↻ 更新</button>
+        </div>
+        {leaderboardLoading?<div className="gacha-empty">ランキングを読み込み中…</div>:leaderboardMessage?<div className="gacha-empty">{leaderboardMessage}</div>:leaderboardRows.length===0?<div className="gacha-empty">まだランキングデータがないよ。勉強記録を保存すると、ここに表示されるよ！</div>:
+          <div style={{display:'grid',gap:8}}>
+            {leaderboardRows.map((row,index)=>{
+              const hours=Math.floor(Number(row.studySeconds||0)/3600);
+              const minutes=Math.floor(Number(row.studySeconds||0)%3600/60);
+              const seconds=Number(row.studySeconds||0)%60;
+              const mine=row.ownerId===sessionId;
+              const medal=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);
+              return <div key={row.ownerId} style={{display:'grid',gridTemplateColumns:'48px minmax(0,1fr) auto',alignItems:'center',gap:10,padding:'13px 12px',borderRadius:12,border:mine?'1px solid #e9a15d':'1px solid #34465c',background:mine?'#3b3040':'#17283d'}}>
+                <div style={{fontSize:index<3?25:16,fontWeight:900,textAlign:'center',color:'#f2c58f'}}>{medal}</div>
+                <div style={{minWidth:0}}><strong style={{display:'block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{row.nickname||'ゲスト'}</strong><small style={{color:'#aebdce'}}>{mine?'あなた':'勉強を積み重ね中'}</small></div>
+                <div style={{textAlign:'right',whiteSpace:'nowrap'}}><strong style={{color:'#f2b477',fontSize:15}}>{hours}時間{minutes}分</strong><small style={{display:'block',color:'#aebdce',fontSize:10}}>{seconds}秒</small></div>
+              </div>;
+            })}
+          </div>}
+        <div style={{borderTop:'1px solid #34465c',paddingTop:12,color:'#aebdce',fontSize:12,lineHeight:1.7}}>
+          <p>・ランキングは勉強記録を保存したブラウザ単位で集計するよ。</p>
+          <p>・ニックネームはランキングに公開されるよ。個人が特定できる名前や情報は使わないでね。</p>
+          <p>・ログイン認証のないランキングなので、記録の正確性を完全に保証するものではないよ。</p>
+        </div>
+      </section>
+    </div></main>}
+
     {page === 'analytics' && <main className="layout" style={{display:'block',maxWidth:1000,margin:'0 auto'}}>
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">STUDY ANALYTICS</p><h1>勉強の<em>記録</em>を振り返ろう。</h1><p className="subcopy">日別・週別の勉強時間をチェック。</p></div><div className="road-art">📊</div></div>

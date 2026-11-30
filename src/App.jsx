@@ -360,7 +360,7 @@ function App() {
             try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
           }
           results = found.filter(item =>
-            item.class === 'highway' &&
+            (item.category || item.class) === 'highway' &&
             item.type === 'motorway_junction'
           ).map(item => ({
             id: String(item.place_id),

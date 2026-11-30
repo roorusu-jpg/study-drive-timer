@@ -186,6 +186,15 @@ function App() {
   const [route, setRoute] = useState([]);
   const [routeKm, setRouteKm] = useState(0);
   const [routeMode, setRouteMode] = useState('recommended');
+  const [icMode, setIcMode] = useState('auto');
+  const [entryQuery, setEntryQuery] = useState('');
+  const [exitQuery, setExitQuery] = useState('');
+  const [entryResults, setEntryResults] = useState([]);
+  const [exitResults, setExitResults] = useState([]);
+  const [entryIC, setEntryIC] = useState(null);
+  const [exitIC, setExitIC] = useState(null);
+  const [icBusy, setIcBusy] = useState(false);
+  const [icMessage, setIcMessage] = useState('');
   const [roadProfile, setRoadProfile] = useState(null);
   const [routeInfoMessage, setRouteInfoMessage] = useState('');
   const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
@@ -279,6 +288,28 @@ function App() {
     setAddressMessage('目的地に設定したよ');
     setError('');
   }
+  async function searchIC(which) {
+    const query = (which === 'entry' ? entryQuery : exitQuery).trim();
+    if (!query) { setIcMessage('IC名を入力してね（例：幕張IC）'); return; }
+    setIcBusy(true); setIcMessage('ICを検索中…');
+    try {
+      const params = new URLSearchParams({q: query + ' インターチェンジ', format:'jsonv2', limit:'6', countrycodes:'jp', 'accept-language':'ja'});
+      const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
+      if (!response.ok) throw new Error('IC検索に接続できませんでした');
+      const found = await response.json();
+      const results = found.map(item => ({id:String(item.place_id),name:item.name || item.display_name.split(',')[0],address:item.display_name,lat:Number(item.lat),lon:Number(item.lon)}))
+        .filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+      if (which === 'entry') setEntryResults(results); else setExitResults(results);
+      setIcMessage(results.length ? '候補からICを選んでね' : '見つからなかったよ。IC名や地名を変えて試してね。');
+    } catch(e) { setIcMessage('ICを検索できなかったよ。少し時間をおいて試してね。'); }
+    finally { setIcBusy(false); }
+  }
+  function chooseIC(which, item) {
+    const selected = {name:item.name, address:item.address, lat:item.lat, lon:item.lon};
+    if (which === 'entry') { setEntryIC(selected); setEntryQuery(item.name); setEntryResults([]); }
+    else { setExitIC(selected); setExitQuery(item.name); setExitResults([]); }
+    setIcMessage('ICを設定したよ');
+  }
   async function makeRoute() {
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
     setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
@@ -293,8 +324,20 @@ function App() {
       } else if(routeMode==='distance') {
         costingOptions.auto.use_distance=1.0;
       }
+      if (icMode === 'manual' && routeMode !== 'general' && (!entryIC || !exitIC)) {
+        throw new Error('手動指定では乗るICと降りるICの両方を選んでね');
+      }
+      if (icMode === 'manual' && routeMode === 'general') {
+        throw new Error('一般優先ではIC指定を使わず、自動選択にしてね');
+      }
+      const locations = [{lat:start.lat,lon:start.lon,type:'break'}];
+      if (icMode === 'manual') {
+        locations.push({lat:entryIC.lat,lon:entryIC.lon,type:'through'});
+        locations.push({lat:exitIC.lat,lon:exitIC.lon,type:'through'});
+      }
+      locations.push({lat:goal.lat,lon:goal.lon,type:'break'});
       const request={
-        locations:[{lat:start.lat,lon:start.lon},{lat:goal.lat,lon:goal.lon}],
+        locations,
         costing:'auto',
         costing_options:costingOptions,
         units:'kilometers',
@@ -305,12 +348,22 @@ function App() {
       if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
       const data=await response.json();
       if(data.error||!data.trip?.legs?.length) throw new Error(data.error||'この条件でルートが見つかりませんでした');
-      const leg=data.trip.legs[0];
-      const coords=decodeValhallaShape(leg.shape,6);
+      const legs=data.trip.legs;
+      const coords=legs.flatMap((leg,index) => {
+        const points=decodeValhallaShape(leg.shape,6);
+        return index ? points.slice(1) : points;
+      });
       if(coords.length<2) throw new Error('ルートの地図データを読み込めませんでした');
-      const distanceKm=Number(data.trip.summary?.length ?? leg.summary?.length ?? 0);
+      const distanceKm=Number(data.trip.summary?.length ?? legs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
       if(!distanceKm) throw new Error('ルートの距離を取得できませんでした');
-      const profile=buildValhallaRoadProfile(leg,distanceKm);
+      const profiles=legs.map(leg=>buildValhallaRoadProfile(leg,Number(leg.summary?.length||0)));
+      const combined={totals:{highway:0,main:0,local:0},segments:[],seconds:0};
+      for(const part of profiles) {
+        for(const key of Object.keys(combined.totals)) combined.totals[key]+=part.totals[key];
+        combined.segments.push(...part.segments);
+        combined.seconds+=part.seconds;
+      }
+      const profile=combined;
       setRoute(coords);
       setRouteKm(distanceKm);
       setRoadProfile(profile);
@@ -320,7 +373,9 @@ function App() {
           ? '高速道路をできるだけ避けた一般道中心のルートだよ。'
           : '高速道路の利用を最小限にする条件で検索したよ。道路網の都合で一部高速道路を含む場合があるよ。');
       } else if(routeMode==='highway') {
-        setRouteInfoMessage('高速道路を積極的に使う条件でルートを検索したよ。');
+        setRouteInfoMessage(icMode === 'manual'
+          ? entryIC.name + 'から高速に入り、' + exitIC.name + 'で降りるルートを経由するように設定したよ。'
+          : '乗るIC・降りるICを自動で選ぶ条件で高速道路を含むルートを検索したよ。');
       } else if(routeMode==='distance') {
         setRouteInfoMessage('距離を重視する条件でルートを検索したよ。');
       } else {
@@ -391,6 +446,24 @@ function App() {
           {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
           <label>ルートの決め方<select value={routeMode} onChange={e=>setRouteMode(e.target.value)}>{routeModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
+          <div className="ic-settings">
+            <strong>高速道路のIC設定</strong>
+            <div className="ic-mode-options">
+              <label><input type="radio" name="ic-mode" checked={icMode==='auto'} onChange={()=>setIcMode('auto')} /> 自動選択</label>
+              <label><input type="radio" name="ic-mode" checked={icMode==='manual'} onChange={()=>setIcMode('manual')} /> 手動指定</label>
+            </div>
+            {icMode==='auto' ? <p>出発地・目的地に合わせて、ルート検索エンジンが乗り降りするICを選ぶよ。</p> : <div className="ic-manual">
+              <label>乗るIC<input value={entryQuery} onChange={e=>setEntryQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchIC('entry')}} placeholder="例：幕張IC" /></label>
+              <button type="button" onClick={()=>searchIC('entry')} disabled={icBusy}>乗るICを検索</button>
+              {entryIC&&<small className="ic-selected">乗るIC：{entryIC.name}</small>}
+              {entryResults.length>0&&<div className="address-results">{entryResults.map(item=><button type="button" key={item.id} onClick={()=>chooseIC('entry',item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
+              <label>降りるIC<input value={exitQuery} onChange={e=>setExitQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchIC('exit')}} placeholder="例：京都東IC" /></label>
+              <button type="button" onClick={()=>searchIC('exit')} disabled={icBusy}>降りるICを検索</button>
+              {exitIC&&<small className="ic-selected">降りるIC：{exitIC.name}</small>}
+              {exitResults.length>0&&<div className="address-results">{exitResults.map(item=><button type="button" key={item.id} onClick={()=>chooseIC('exit',item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
+            </div>}
+            {icMessage&&<p className="address-message">{icMessage}</p>}
+          </div>
           <div className="speed-rules"><strong>走行速度</strong><span>高速道路　80 km/h</span><span>国道・県道　60 km/h</span><span>その他　45 km/h</span></div>
           <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="address-search">

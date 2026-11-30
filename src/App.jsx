@@ -216,6 +216,7 @@ function App() {
   const [sharing, setSharing] = useState(() => safeRead('sd_sharing', 'false') === 'true');
   const [presenceUsers, setPresenceUsers] = useState([]);
   const [presenceStatus, setPresenceStatus] = useState('');
+  const presencePayloadRef = useRef(null);
   const [sessionId] = useState(() => { let id = safeRead('sd_presence_id', ''); if (!id) { id = globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); try { localStorage.setItem('sd_presence_id', id); } catch {} } return id; });
   if (savedStateRef.current === null) savedStateRef.current = loadDriveState();
   const saved = savedStateRef.current;
@@ -278,13 +279,14 @@ function App() {
     }
     return route[route.length-1];
   },[route,earnedKm,start]);
+  presencePayloadRef.current = { lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
   useEffect(() => {
     let active = true;
     const sendPresence = async () => {
       if (!sharing || !nickname.trim()) return;
       try {
-        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, nickname, lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name }) });
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, nickname, ...presencePayloadRef.current }) });
         if (!response.ok) throw new Error('共有に接続できません');
         if (active) setPresenceStatus('共有中');
       } catch { if (active) setPresenceStatus('接続待ち'); }
@@ -297,7 +299,7 @@ function App() {
     setPresenceStatus('');
     fetch('https://study-drive-presence-api.onrender.com/api/presence/' + sessionId, { method: 'DELETE', keepalive: true }).catch(() => {});
     return () => { active = false; };
-  }, [sharing, nickname, sessionId, currentPoint, running, goal.name]);
+  }, [sharing, nickname, sessionId]);
   useEffect(() => {
     let active = true;
     const loadPresence = async () => {

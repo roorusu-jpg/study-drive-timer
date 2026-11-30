@@ -262,3 +262,8 @@ footer span{color:#b5c0c7}
 .page-nav{position:static;z-index:1201;flex:0 0 auto;margin:0 auto 0 clamp(16px,4vw,64px)}
 .page-nav button{padding:10px 16px;border-radius:12px;border:1px solid #c5a46d99;background:linear-gradient(115deg,#344b5e,#172636);color:#f4f1e9;font:inherit;font-size:12px;font-weight:700;box-shadow:0 5px 18px #101c2944;cursor:pointer}
 @media(max-width:700px){.page-nav{margin-left:auto;margin-right:0}.page-nav button{padding:8px 10px;font-size:10px}.map-view-switch{top:112px}}
+
+
+/* Custom top-down vehicle and direction */
+.car-marker{background:transparent;border:0;display:grid;place-items:center;overflow:visible}.custom-car-rotor{width:100%;height:100%;display:grid;place-items:center;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px #0008)}.custom-car-rotor svg{display:block;overflow:visible}.car-custom-panel>label{display:block;margin:8px 0 12px;color:#d4dce0;font-size:11px;font-weight:700}.car-custom-panel select{display:block;width:100%;margin-top:7px;padding:10px;border-radius:9px;color:#edf0f1;background:#101e2b;border:1px solid #536677;font:inherit}.car-color-label{font-size:10px;color:#d4dce0;font-weight:700;margin-bottom:8px}.car-color-options{display:flex;gap:10px;flex-wrap:wrap}.car-color-options button{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff55;background:var(--car-swatch);box-shadow:0 2px 7px #0004;cursor:pointer}.car-color-options button.selected{outline:2px solid #e3cfaa;outline-offset:3px}.car-preview-note{font-size:9px;color:#aebbc3;margin:12px 0 0;line-height:1.5}
+@media(max-width:700px){.car-color-options{gap:12px}.car-color-options button{width:28px;height:28px}}

@@ -62,6 +62,8 @@ const destinationSpots = [
 
 const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
+const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
+const exitIcIcon = L.divIcon({ className: 'ic-marker ic-exit-marker', html: '<span>⬇️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 let lastGeocodeRequestAt = 0;
 const safeRead = (key, fallback) => {
   try {
@@ -507,7 +509,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker><Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}
+              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}
             </MapContainer>
             {tileError && <div className="map-hint"><span>📡</span><strong>地図を読み込めませんでした</strong><small>通信状態を確認して、ページを再読み込みしてね</small></div>}
             {route.length===0 && !tileError && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}

@@ -480,7 +480,9 @@ function App() {
       setRoute(coords);
       setRouteKm(distanceKm);
       setRoadProfile(profile);
-      if(routeMode==='general') {
+      if(icMode==='manual') {
+        setRouteInfoMessage('出発地から' + entryIC.name + 'までは一般道優先、IC間は高速道路優先、' + exitIC.name + 'から目的地までも一般道優先で検索したよ。');
+      } else if(routeMode==='general') {
         const highwayRatio=profile.totals.highway/distanceKm;
         setRouteInfoMessage(highwayRatio<0.03
           ? '高速道路をできるだけ避けた一般道中心のルートだよ。'

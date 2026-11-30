@@ -924,7 +924,7 @@ function App() {
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='home'?'analytics':'home')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     {page === 'home' && <main className="layout">
       <section className="main-column">
-        <div className="countdown-stack"><FlipCountdown title="第1目標まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="第2目標まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
+        <div className="countdown-stack"><FlipCountdown title="私立入試まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="公立入試まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>

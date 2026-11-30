@@ -134,7 +134,7 @@ function App() {
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [tileProvider, setTileProvider] = useState('osm');
+  const [tileProvider, setTileProvider] = useState('carto');
   const [tileError, setTileError] = useState(false);
   const [kmPerHour, setKmPerHour] = useState(60);
   const [tab, setTab] = useState('drive');
@@ -264,10 +264,12 @@ function App() {
                   : '&copy; OpenStreetMap contributors &copy; CARTO'}
                 url={tileProvider === 'osm'
                   ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                  : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}
+                  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                detectRetina={true}
+                maxZoom={20}
                 eventHandlers={{
                   tileerror: () => {
-                    if (tileProvider === 'osm') setTileProvider('carto');
+                    if (tileProvider === 'carto') setTileProvider('osm');
                     else setTileError(true);
                   }
                 }}

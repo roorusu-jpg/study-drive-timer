@@ -232,6 +232,9 @@ function App() {
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
     return () => clearInterval(tickRef.current);
   }, [running]);
+  useEffect(() => {
+    if (running && routeKm > 0 && elapsed >= routeSeconds) finishTrip();
+  }, [running, elapsed, routeKm, routeSeconds]);
   async function searchAddress() {
     const query = addressQuery.trim();
     if (!query) { setAddressMessage('住所やスポット名を入力してね'); return; }
@@ -336,6 +339,14 @@ function App() {
     setCustomGoal(null);
     setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
   }
+  function retireTrip() {
+    setRunning(false);
+    setHistory(h=>[{from:start.name,to:goal.name+'（リタイア）',km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')},...h].slice(0,30));
+    setCurrentLocation({name:goal.name+'への途中',region:'リタイア地点',lat:currentPoint[0],lon:currentPoint[1]});
+    setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setCustomGoal(null);
+    setAddressMessage('リタイア地点を次の出発地に設定したよ。次の目的地を選んでね。');
+  }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
     setRunning(false); setElapsed(0); setRoute([]); setRouteKm(0);
@@ -347,7 +358,7 @@ function App() {
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div></header>
     <main className="layout">
       <section className="main-column">
-        <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">集中した時間だけ、車が日本の道を進んでいく。</p></div><div className="road-art">🛣️</div></div>
+        <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
           <div className="map-wrap">
@@ -394,13 +405,12 @@ function App() {
           {error&&<p className="error">{error}</p>}{routeInfoMessage&&<p className="address-message">{routeInfoMessage}</p>}
           {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
         </div>
-        <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">⏱️</span><div><h2>集中タイマー</h2><p>勉強した分だけ前進！</p></div></div>
-          <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'集中中・安全運転で進行中':'準備ができたらスタート'}</div>
-          <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>▶ スタート</button><button className="pause-btn" onClick={()=>setRunning(false)} disabled={!running}>Ⅱ 一時停止</button></div>
-          <button className="reset-btn" onClick={()=>{setRunning(false);setElapsed(0)}} disabled={!route.length}>タイマーをリセット</button>
+        <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
+          <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>
+          <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
           <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
-          {routeKm>0&&earnedKm>=routeKm&&<button className="primary-btn arrival-btn" onClick={finishTrip}>🎉 到着！旅を記録する</button>}
+          {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
         </div>
         <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
         <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>

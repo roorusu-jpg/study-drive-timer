@@ -497,13 +497,26 @@ function App() {
     if (page !== 'leaderboard') return;
     let active = true;
     setLeaderboardLoading(true); setLeaderboardMessage('');
-    fetch('https://study-drive-presence-api.onrender.com/api/leaderboard?period=' + encodeURIComponent(leaderboardPeriod))
-      .then(response => { if (!response.ok) throw new Error('ランキングを読み込めません'); return response.json(); })
-      .then(data => { if (active) setLeaderboardRows(Array.isArray(data.rows) ? data.rows : []); })
-      .catch(() => { if (active) setLeaderboardMessage('ランキングを読み込めませんでした。少し待ってから更新してね。'); })
-      .finally(() => { if (active) setLeaderboardLoading(false); });
+    (async () => {
+      try {
+        if (nickname.trim()) {
+          await fetch('https://study-drive-presence-api.onrender.com/api/study-records/nickname', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ownerId:sessionId,nickname:nickname.trim()})
+          });
+        }
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/leaderboard?period=' + encodeURIComponent(leaderboardPeriod));
+        if (!response.ok) throw new Error('ランキングを読み込めません');
+        const data = await response.json();
+        if (active) setLeaderboardRows(Array.isArray(data.rows) ? data.rows : []);
+      } catch {
+        if (active) setLeaderboardMessage('ランキングを読み込めませんでした。少し待ってから更新してね。');
+      } finally {
+        if (active) setLeaderboardLoading(false);
+      }
+    })();
     return () => { active = false; };
-  }, [page, leaderboardPeriod, leaderboardReload]);
+  }, [page, leaderboardPeriod, leaderboardReload, nickname, sessionId]);
   useEffect(() => {
     let active = true;
     fetch('https://study-drive-presence-api.onrender.com/api/study-records?ownerId=' + encodeURIComponent(sessionId))

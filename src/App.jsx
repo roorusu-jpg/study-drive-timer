@@ -367,6 +367,7 @@ function App() {
   const [leaderboardRows, setLeaderboardRows] = useState([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardMessage, setLeaderboardMessage] = useState('');
+  const [leaderboardReload, setLeaderboardReload] = useState(0);
   const [page, setPage] = useState('home');
   const [gachaData,setGachaData] = useState(loadGachaState);
   const [gachaTab,setGachaTab] = useState('draw');
@@ -502,7 +503,7 @@ function App() {
       .catch(() => { if (active) setLeaderboardMessage('ランキングを読み込めませんでした。少し待ってから更新してね。'); })
       .finally(() => { if (active) setLeaderboardLoading(false); });
     return () => { active = false; };
-  }, [page, leaderboardPeriod]);
+  }, [page, leaderboardPeriod, leaderboardReload]);
   useEffect(() => {
     let active = true;
     fetch('https://study-drive-presence-api.onrender.com/api/study-records?ownerId=' + encodeURIComponent(sessionId))
@@ -1148,7 +1149,7 @@ function App() {
         </div>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
           <div><strong style={{fontSize:16}}>{({day:'今日のランキング',week:'今週のランキング',month:'今月のランキング',total:'これまでの総合ランキング'})[leaderboardPeriod]}</strong><small style={{display:'block',color:'#aebdce',marginTop:4}}>日本時間 기준・勉強記録の合計</small></div>
-          <button type="button" className="gacha-back" disabled={leaderboardLoading} onClick={()=>{setLeaderboardPeriod(p=>p);setPage('home');setTimeout(()=>setPage('leaderboard'),0);}}>↻ 更新</button>
+          <button type="button" className="gacha-back" disabled={leaderboardLoading} onClick={()=>setLeaderboardReload(value=>value+1)}>↻ 更新</button>
         </div>
         {leaderboardLoading?<div className="gacha-empty">ランキングを読み込み中…</div>:leaderboardMessage?<div className="gacha-empty">{leaderboardMessage}</div>:leaderboardRows.length===0?<div className="gacha-empty">まだランキングデータがないよ。勉強記録を保存すると、ここに表示されるよ！</div>:
           <div style={{display:'grid',gap:8}}>

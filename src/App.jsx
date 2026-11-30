@@ -134,7 +134,7 @@ function App() {
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [tileProvider, setTileProvider] = useState('carto');
+  const [tileProvider, setTileProvider] = useState('osm');
   const [tileError, setTileError] = useState(false);
   const [kmPerHour, setKmPerHour] = useState(60);
   const [tab, setTab] = useState('drive');
@@ -262,16 +262,12 @@ function App() {
                 attribution={tileProvider === 'osm'
                   ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   : '&copy; OpenStreetMap contributors &copy; CARTO'}
-                url={tileProvider === 'osm'
-                  ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 detectRetina={true}
+                maxNativeZoom={19}
                 maxZoom={20}
                 eventHandlers={{
-                  tileerror: () => {
-                    if (tileProvider === 'carto') setTileProvider('osm');
-                    else setTileError(true);
-                  }
+                  tileerror: () => setTileError(true)
                 }}
               />
               {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker><Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}

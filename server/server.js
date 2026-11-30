@@ -13,17 +13,35 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/presence', async (_req, res) => {
   try {
     await pool.query("DELETE FROM drive_presence WHERE updated_at < now() - interval '90 seconds'");
-    const result = await pool.query("SELECT session_id AS id, nickname, lat, lon, running, destination FROM drive_presence WHERE updated_at >= now() - interval '90 seconds' ORDER BY updated_at DESC LIMIT 100");
+    const result = await pool.query("SELECT session_id AS id, nickname, lat, lon, running, destination, customization FROM drive_presence WHERE updated_at >= now() - interval '90 seconds' ORDER BY updated_at DESC LIMIT 100");
     res.json({ users: result.rows });
   } catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }
 });
 app.post('/api/presence', async (req, res) => {
-  const { sessionId, nickname, lat, lon, running, destination } = req.body || {};
+  const { sessionId, nickname, lat, lon, running, destination, customization } = req.body || {};
   if (typeof sessionId !== 'string' || !/^[a-f0-9-]{20,40}$/i.test(sessionId)) return res.status(400).json({ error: 'invalid_session' });
   const cleanName = String(nickname || '').trim().replace(/[<>]/g, '').slice(0, 16);
   if (!cleanName || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 50 || lon < 120 || lon > 155) return res.status(400).json({ error: 'invalid_presence' });
   try {
-    await pool.query("INSERT INTO drive_presence(session_id,nickname,lat,lon,running,destination,updated_at) VALUES($1,$2,$3,$4,$5,$6,now()) ON CONFLICT(session_id) DO UPDATE SET nickname=EXCLUDED.nickname,lat=EXCLUDED.lat,lon=EXCLUDED.lon,running=EXCLUDED.running,destination=EXCLUDED.destination,updated_at=now()", [sessionId, cleanName, lat, lon, running === true, String(destination || '').slice(0, 60)]);
+    const raw = customization && typeof customization === 'object' ? customization : {};
+    const carColor = /^#[0-9a-f]{6}$/i.test(raw.carColor || '') ? raw.carColor : '#55a9e8';
+    const carModel = ['compact','sedan','suv','sports'].includes(raw.carModel) ? raw.carModel : 'sedan';
+    const equippedItems = raw.equippedItems && typeof raw.equippedItems === 'object' ? {
+      frame: String(raw.equippedItems.frame || '').slice(0,40),
+      aura: String(raw.equippedItems.aura || '').slice(0,40),
+      trail: String(raw.equippedItems.trail || '').slice(0,40)
+    } : {};
+    const footprints = Array.isArray(raw.footprints) ? raw.footprints.slice(-12).filter(mark =>
+      mark && Number.isFinite(mark.lat) && Number.isFinite(mark.lon) &&
+      mark.lat >= 20 && mark.lat <= 50 && mark.lon >= 120 && mark.lon <= 155 &&
+      /^#[0-9a-f]{6}$/i.test(mark.color || '')
+    ).map(mark=>({
+      lat:mark.lat,lon:mark.lon,color:mark.color,
+      mark:String(mark.mark || '•').replace(/[<>]/g,'').slice(0,3),
+      createdAt:Number.isFinite(mark.createdAt)?mark.createdAt:Date.now()
+    })) : [];
+    const safeCustomization = { carColor, carModel, equippedItems, footprints };
+    await pool.query("INSERT INTO drive_presence(session_id,nickname,lat,lon,running,destination,customization,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,now()) ON CONFLICT(session_id) DO UPDATE SET nickname=EXCLUDED.nickname,lat=EXCLUDED.lat,lon=EXCLUDED.lon,running=EXCLUDED.running,destination=EXCLUDED.destination,customization=EXCLUDED.customization,updated_at=now()", [sessionId, cleanName, lat, lon, running === true, String(destination || '').slice(0, 60), JSON.stringify(safeCustomization)]);
     res.json({ ok: true });
   } catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }
 });

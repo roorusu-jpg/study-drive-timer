@@ -62,6 +62,29 @@ app.get('/api/study-records', async (req, res) => {
     res.json({ records: result.rows });
   } catch (error) { console.error(error); res.status(503).json({ error: 'records_unavailable' }); }
 });
+app.get('/api/leaderboard', async (req, res) => {
+  const period = String(req.query.period || 'day');
+  if (!['day', 'week', 'month', 'total'].includes(period)) return res.status(400).json({ error: 'invalid_period' });
+  let rangeSql = '';
+  if (period === 'day') rangeSql = "AND ended_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('day', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 day') AT TIME ZONE 'Asia/Tokyo'";
+  if (period === 'week') rangeSql = "AND ended_at >= date_trunc('week', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('week', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 week') AT TIME ZONE 'Asia/Tokyo'";
+  if (period === 'month') rangeSql = "AND ended_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 month') AT TIME ZONE 'Asia/Tokyo'";
+  try {
+    const result = await pool.query(
+      `SELECT owner_id AS "ownerId",
+        COALESCE(MAX(NULLIF(nickname, '')), 'ゲスト-' || LEFT(owner_id, 4)) AS nickname,
+        SUM(duration_seconds)::bigint AS "studySeconds",
+        COUNT(*)::integer AS "sessionCount"
+       FROM study_records
+       WHERE duration_seconds > 0 ${rangeSql}
+       GROUP BY owner_id
+       ORDER BY SUM(duration_seconds) DESC, MAX(ended_at) ASC
+       LIMIT 100`
+    );
+    res.json({ period, rows: result.rows });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'leaderboard_unavailable' }); }
+});
+
 app.post('/api/study-records', async (req, res) => {
   const body = req.body || {};
   const ownerId = String(body.ownerId || '');
@@ -73,12 +96,13 @@ app.post('/api/study-records', async (req, res) => {
   const note = clean(body.note);
   const fromName = clean(body.fromName).slice(0, 100);
   const toName = clean(body.toName).slice(0, 100);
+  const nickname = clean(body.nickname).slice(0, 16) || ('ゲスト-' + ownerId.slice(0,4));
   const distanceKm = Math.max(0, Math.min(50000, Number(body.distanceKm) || 0));
   if (subject.length > 300 || location.length > 200 || note.length > 500) return res.status(400).json({ error: 'field_too_long' });
   try {
     const result = await pool.query(
-      'INSERT INTO study_records(owner_id,duration_seconds,subject,location,note,from_name,to_name,distance_km) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", ended_at AS "endedAt"',
-      [ownerId, durationSeconds, subject, location, note, fromName, toName, distanceKm]
+      'INSERT INTO study_records(owner_id,duration_seconds,subject,location,note,from_name,to_name,distance_km,nickname) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", nickname, ended_at AS "endedAt"',
+      [ownerId, durationSeconds, subject, location, note, fromName, toName, distanceKm, nickname]
     );
     res.status(201).json({ record: result.rows[0] });
   } catch (error) { console.error(error); res.status(503).json({ error: 'record_save_failed' }); }

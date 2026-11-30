@@ -32,5 +32,39 @@ app.delete('/api/presence/:sessionId', async (req, res) => {
   try { await pool.query('DELETE FROM drive_presence WHERE session_id=$1', [req.params.sessionId]); res.json({ ok: true }); }
   catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }
 });
+
+app.get('/api/study-records', async (req, res) => {
+  const ownerId = String(req.query.ownerId || '');
+  if (!/^[a-f0-9-]{20,40}$/i.test(ownerId)) return res.status(400).json({ error: 'invalid_owner' });
+  try {
+    const result = await pool.query(
+      'SELECT record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", ended_at AS "endedAt" FROM study_records WHERE owner_id=$1 ORDER BY ended_at DESC LIMIT 500',
+      [ownerId]
+    );
+    res.json({ records: result.rows });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'records_unavailable' }); }
+});
+app.post('/api/study-records', async (req, res) => {
+  const body = req.body || {};
+  const ownerId = String(body.ownerId || '');
+  if (!/^[a-f0-9-]{20,40}$/i.test(ownerId)) return res.status(400).json({ error: 'invalid_owner' });
+  const durationSeconds = Math.max(0, Math.min(604800, Math.floor(Number(body.durationSeconds) || 0)));
+  const clean = value => String(value || '').trim().replace(/[<>]/g, '').slice(0, 500);
+  const subject = clean(body.subject);
+  const location = clean(body.location);
+  const note = clean(body.note);
+  const fromName = clean(body.fromName).slice(0, 100);
+  const toName = clean(body.toName).slice(0, 100);
+  const distanceKm = Math.max(0, Math.min(50000, Number(body.distanceKm) || 0));
+  if (subject.length > 300 || location.length > 200 || note.length > 500) return res.status(400).json({ error: 'field_too_long' });
+  try {
+    const result = await pool.query(
+      'INSERT INTO study_records(owner_id,duration_seconds,subject,location,note,from_name,to_name,distance_km) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", ended_at AS "endedAt"',
+      [ownerId, durationSeconds, subject, location, note, fromName, toName, distanceKm]
+    );
+    res.status(201).json({ record: result.rows[0] });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'record_save_failed' }); }
+});
+
 const port = process.env.PORT || 10000;
 app.listen(port, () => console.log('Study Drive presence API listening on', port));

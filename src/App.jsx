@@ -412,6 +412,25 @@ function App() {
   },[equippedFrame?.id,nickname]);
   const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
   const carIcon = useMemo(() => makeCarIcon(carColor, carModel, carHeading), [carColor, carModel, carHeading]);
+  const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
+    const custom=u.customization&&typeof u.customization==='object'?u.customization:{};
+    const frame=ITEM_CATALOG.find(item=>item.type==='frame'&&item.id===custom.equippedItems?.frame);
+    const aura=ITEM_CATALOG.find(item=>item.type==='aura'&&item.id===custom.equippedItems?.aura);
+    const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
+    const model=['compact','sedan','suv','sports'].includes(custom.carModel)?custom.carModel:'sedan';
+    const friendIcon=makeCarIcon(safeColor,model,0);
+    const friendName=escapeHtml(u.nickname||'友達');
+    const frameIcon=L.divIcon({className:'nameplate-marker',html:frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>',iconSize:[170,34],iconAnchor:[85,43]});
+    const auraIcon=aura?L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+aura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]}):null;
+    const marks=Array.isArray(custom.footprints)?custom.footprints:[];
+    return <React.Fragment key={u.id}>
+      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} icon={L.divIcon({className:'footprint-marker',html:'<span style="--foot-color:'+mark.color+'">'+escapeHtml(String(mark.mark||'•').slice(0,3))+'</span>',iconSize:[22,22],iconAnchor:[11,11]})} />:null)}
+      {auraIcon&&<Marker position={[u.lat,u.lon]} icon={auraIcon} interactive={false}/>}
+      <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
+      <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
+    </React.Fragment>;
+  });
+
   useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); localStorage.setItem('sd_car_model', carModel); } catch {} }, [carColor, carModel]);
   useEffect(() => { try { localStorage.setItem('sd_gacha_state',JSON.stringify(gachaData)); } catch {} },[gachaData]);
   useEffect(() => {
@@ -429,7 +448,14 @@ function App() {
     return ()=>clearInterval(timer);
   },[running,equippedTrail?.id]);
   useEffect(()=>{setFootprintMarks(previous=>previous.filter(mark=>Date.now()-mark.createdAt<10000));},[elapsed]);
-  presencePayloadRef.current = { lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name };
+  presencePayloadRef.current = {
+    lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
+    customization: {
+      carColor, carModel,
+      equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '' },
+      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,createdAt:mark.createdAt}))
+    }
+  };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
   useEffect(() => {
     let active = true;
@@ -443,7 +469,7 @@ function App() {
     };
     if (sharing && nickname.trim()) {
       sendPresence();
-      const timer = setInterval(sendPresence, 20000);
+      const timer = setInterval(sendPresence, 5000);
       return () => { active = false; clearInterval(timer); };
     }
     setPresenceStatus('');
@@ -461,7 +487,7 @@ function App() {
       } catch { /* https://study-drive-presence-api.onrender.com may be waking from its free tier sleep */ }
     };
     loadPresence();
-    const timer = setInterval(loadPresence, 15000);
+    const timer = setInterval(loadPresence, 5000);
     return () => { active = false; clearInterval(timer); };
   }, []);
   useEffect(() => {
@@ -959,7 +985,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} icon={L.divIcon({className:'footprint-marker',html:'<span style="--foot-color:'+mark.color+'">'+escapeHtml(mark.mark)+'</span>',iconSize:[22,22],iconAnchor:[11,11]})} />)}{equippedAura&&<Marker position={currentPoint} icon={L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+equippedAura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]})} /> }<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} icon={L.divIcon({className:'footprint-marker',html:'<span style="--foot-color:'+mark.color+'">'+escapeHtml(mark.mark)+'</span>',iconSize:[22,22],iconAnchor:[11,11]})} />)}{equippedAura&&<Marker position={currentPoint} icon={L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+equippedAura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]})} /> }<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&friendMarkers}
             </MapContainer>
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">
               <button type="button" className={mapView==='follow'?'active':''} onClick={()=>setMapView('follow')} aria-pressed={mapView==='follow'}>🚙 車を追う</button>

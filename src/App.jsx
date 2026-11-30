@@ -327,6 +327,10 @@ function App() {
   const [addressResults, setAddressResults] = useState([]);
   const [addressBusy, setAddressBusy] = useState(false);
   const [addressMessage, setAddressMessage] = useState(saved?.addressMessage || '');
+  const [timeSearchMinutes, setTimeSearchMinutes] = useState(30);
+  const [timeSearchResults, setTimeSearchResults] = useState([]);
+  const [timeSearchBusy, setTimeSearchBusy] = useState(false);
+  const [timeSearchMessage, setTimeSearchMessage] = useState('');
   const [route, setRoute] = useState(saved?.route || []);
   const [routeKm, setRouteKm] = useState(saved?.routeKm || 0);
   const [routeMode, setRouteMode] = useState(saved?.routeMode || 'recommended');
@@ -635,6 +639,78 @@ function App() {
     setAddressQuery(item.address);
     setAddressResults([]);
     setAddressMessage('目的地に設定したよ');
+    setTimeSearchResults([]);
+    setError('');
+  }
+  async function searchByTravelTime() {
+    if (icMode === 'manual') {
+      setTimeSearchMessage('時間検索ではICの手動指定は使えないため、高速道路IC設定を「自動」にしてね。');
+      return;
+    }
+    setTimeSearchBusy(true);
+    setTimeSearchMessage('近くのスポットと道路の所要時間を検索中…');
+    setTimeSearchResults([]);
+    setError('');
+    try {
+      const radius = Math.min(180000, Math.round((timeSearchMinutes + 5) * 80 / 60 * 1000));
+      const overpassQuery = `[out:json][timeout:25];(node(around:${radius},${start.lat},${start.lon})[\"tourism\"~\"attraction|museum|viewpoint|zoo|theme_park\"];way(around:${radius},${start.lat},${start.lon})[\"tourism\"~\"attraction|museum|viewpoint|zoo|theme_park\"];relation(around:${radius},${start.lat},${start.lon})[\"tourism\"~\"attraction|museum|viewpoint|zoo|theme_park\"];node(around:${radius},${start.lat},${start.lon})[\"railway\"=\"station\"];way(around:${radius},${start.lat},${start.lon})[\"railway\"=\"station\"];node(around:${radius},${start.lat},${start.lon})[\"aeroway\"=\"aerodrome\"];way(around:${radius},${start.lat},${start.lon})[\"aeroway\"=\"aerodrome\"];node(around:${radius},${start.lat},${start.lon})[\"place\"~\"city|town|village\"];);out center tags;`;
+      const overpassResponse = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: 'data=' + encodeURIComponent(overpassQuery)
+      });
+      if (!overpassResponse.ok) throw new Error('スポット検索サービスに接続できませんでした。少し待って再試行してね。');
+      const overpassData = await overpassResponse.json();
+      const candidates = [...destinationSpots.map(p=>({...p, address:p.region}))];
+      for (const element of overpassData.elements || []) {
+        const tags = element.tags || {};
+        const lat = Number(element.lat ?? element.center?.lat);
+        const lon = Number(element.lon ?? element.center?.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const name = tags['name:ja'] || tags.name || tags['official_name'] || '';
+        if (!name) continue;
+        const kind = tags.tourism ? '観光スポット' : tags.railway === 'station' ? '駅' : tags.aeroway ? '空港' : '都市・地域';
+        candidates.push({name,region:tags['addr:state'] || tags['addr:province'] || kind,lat,lon,address:tags['addr:full'] || tags['addr:city'] || kind});
+      }
+      const unique = new Map();
+      for (const item of candidates) {
+        if (kmBetween(start,item) > radius/1000*1.05) continue;
+        const key = item.name + ':' + item.lat.toFixed(4) + ':' + item.lon.toFixed(4);
+        if (!unique.has(key)) unique.set(key,item);
+      }
+      const nearby = [...unique.values()].sort((a,b)=>kmBetween(start,a)-kmBetween(start,b)).slice(0,100);
+      if (!nearby.length) { setTimeSearchMessage('近くに検索できるスポットが見つからなかったよ。時間を長めにして試してね。'); return; }
+      const costingOptions = {auto:{}};
+      if (routeMode === 'general') { costingOptions.auto.use_highways=0.0; costingOptions.auto.use_tolls=0.0; }
+      else if (routeMode === 'highway') { costingOptions.auto.use_highways=1.0; costingOptions.auto.use_tolls=1.0; }
+      else if (routeMode === 'distance') { costingOptions.auto.use_distance=1.0; }
+      const matrixRequest = {
+        sources:[{lat:start.lat,lon:start.lon}],
+        targets:nearby.map(item=>({lat:item.lat,lon:item.lon})),
+        costing:'auto', costing_options:costingOptions, units:'kilometers'
+      };
+      const matrixUrl = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=' + encodeURIComponent(JSON.stringify(matrixRequest));
+      const matrixResponse = await fetch(matrixUrl,{headers:{'X-Client-Id':'study-drive-timer'}});
+      if (!matrixResponse.ok) throw new Error('道路の所要時間を取得できませんでした。もう一度試してね。');
+      const matrix = await matrixResponse.json();
+      const rows = matrix.sources_to_targets?.[0] || [];
+      const lower = (timeSearchMinutes-5)*60;
+      const upper = (timeSearchMinutes+5)*60;
+      const matches = rows.map((entry,index)=>({ ...nearby[index], travelSeconds:Number(entry.time), travelKm:Number(entry.distance) }))
+        .filter(item=>Number.isFinite(item.travelSeconds) && item.travelSeconds>=lower && item.travelSeconds<=upper)
+        .sort((a,b)=>Math.abs(a.travelSeconds-timeSearchMinutes*60)-Math.abs(b.travelSeconds-timeSearchMinutes*60));
+      setTimeSearchResults(matches.slice(0,30));
+      setTimeSearchMessage(matches.length ? `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分で到着できるスポットが${matches.length}件見つかったよ。` : `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分の範囲にスポットが見つからなかったよ。別の時間で試してね。`);
+    } catch (e) {
+      setTimeSearchMessage(e.message || '時間検索に失敗したよ。少し時間をおいて再試行してね。');
+    } finally { setTimeSearchBusy(false); }
+  }
+  function chooseTimeSearchResult(item) {
+    setCustomGoal({name:item.name,region:item.region || '時間検索',lat:item.lat,lon:item.lon,address:item.address || item.region || '時間検索で選択'});
+    setTo(item.name);
+    setAddressQuery('');
+    setAddressResults([]);
+    setAddressMessage('所要時間検索から目的地を設定したよ');
+    setTimeSearchMessage(item.name + 'を目的地に設定したよ。ルートを作成してね。');
     setError('');
   }
   async function searchIC(which) {
@@ -1051,6 +1127,18 @@ function App() {
           <div className="speed-rules"><strong>走行速度</strong><span>高速道路　80 km/h</span><span>国道・県道　60 km/h</span><span>その他　45 km/h</span></div>
           <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="address-search">
+            <label>または所要時間からスポットを検索</label>
+            <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto',gap:8,alignItems:'center'}}>
+              <select aria-label="希望する所要時間" value={timeSearchMinutes} onChange={e=>setTimeSearchMinutes(Number(e.target.value))} style={{minWidth:0}}>
+                {Array.from({length:18},(_,i)=>(i+1)*10).map(minutes=><option key={minutes} value={minutes}>{minutes}分（{minutes-5}〜{minutes+5}分）</option>)}
+              </select>
+              <button type="button" className="address-search-btn" onClick={searchByTravelTime} disabled={timeSearchBusy}>{timeSearchBusy?'検索中…':'時間で検索'}</button>
+            </div>
+            <p style={{fontSize:11,color:'#aebdce',margin:'6px 0'}}>出発地点からの道路ルートを調べて、指定時間の前後5分で着ける場所を探すよ。</p>
+            {timeSearchMessage&&<p className="address-message">{timeSearchMessage}</p>}
+            {timeSearchResults.length>0&&<div className="address-results">{timeSearchResults.map((item,index)=><button type="button" key={item.name+item.lat+item.lon+index} onClick={()=>chooseTimeSearchResult(item)}><strong>{item.name} <span style={{color:'#e9a15d'}}>約{Math.round(item.travelSeconds/60)}分</span></strong><small>{item.region}・約{item.travelKm.toFixed(1)} km</small></button>)}</div>}
+          </div>
+          <div className="address-search">
             <label htmlFor="destination-address">または住所・スポット名で検索</label>
             <input id="destination-address" value={addressQuery} onChange={e=>setAddressQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchAddress();}} placeholder="例：千葉県成田市三里塚" />
             <button type="button" className="address-search-btn" onClick={searchAddress} disabled={addressBusy}>{addressBusy?'検索中…':'住所から検索'}</button>
@@ -1141,7 +1229,7 @@ function App() {
       <section className="gacha-panel" style={{display:'grid',gap:18}}>
       <div><h2>1. STUDY DRIVEとは</h2><p>勉強した時間を、車で日本を旅する時間に変える勉強タイマーだよ。出発地と目的地を決めてドライブを開始すると、勉強時間に応じて地図上の車が進むよ。目的地への到着や途中リタイアのタイミングで勉強記録を残せるよ。</p></div>
       <div><h2>2. 最初の使い方</h2><ol><li>メイン画面で地図と現在の出発地を確認。</li><li>目的地を検索して選び、ルートを作成。</li><li>必要に応じてルート設定や高速道路IC設定を調整。</li><li>「出発する」を押して勉強スタート。勉強時間に応じて車が進むよ。</li></ol></div>
-      <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などを入力。例：成田空港、東京駅、金閣寺。候補から目的地を選ぼう。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
+      <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などで検索できるほか、10分刻みの所要時間検索も使えるよ。たとえば30分を選ぶと、出発地点から25〜35分で着ける観光地・駅・空港・都市などを探せるよ。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
       <div><h2>4. ドライブタイマー</h2><ol><li>ルートが表示されたら「出発する」を押す。</li><li>タイマーが動き、勉強時間に応じて車がルート上を進むよ。</li><li>道路別の速度目安は高速80km/h、国道・県道60km/h、その他45km/h。</li><li>地図は車を追いかける表示とルート全体を見る表示を切り替えられるよ。</li><li>目的地に到着すると自動で終了し、記録入力画面が開くよ。</li><li>途中で終えるときは「リタイア」。そこまでの時間を記録でき、車は元の出発地点に戻るよ。</li></ol><p>別アプリに切り替えたり画面を閉じたりしている間も、戻ったときに経過時間を計算して車の位置を更新するよ。ただしバックグラウンド中ずっと車を滑らかに動かし続ける仕組みではないよ。</p></div>
       <div><h2>5. 勉強記録の保存</h2><p>到着またはリタイア後、記録画面で入力できるよ。</p><ul><li><b>勉強した内容：</b>教科名に限らず自由入力。例：数学の二次関数、英単語、過去問。</li><li><b>グラフの色：</b>記録ごとに色を選択。分析グラフや最近の記録で区別しやすくなるよ。</li><li><b>勉強した場所：</b>自宅、図書館など自由入力。</li><li><b>メモ：</b>進み具合や気づいたことを記入。</li></ul><p>「記録して終了」で保存。「記録せず終了」では記録を保存せずに終了するよ。</p></div>
       <div><h2>6. 勉強分析</h2><p>上部の「勉強分析」から開けるよ。日別7日、日別30日、週別8週のグラフで勉強時間を振り返れるよ。合計勉強時間や最近の勉強記録も確認でき、記録した内容・時間・日付・場所・ルート・メモが表示されるよ。</p></div>

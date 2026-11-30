@@ -62,6 +62,7 @@ const destinationSpots = [
 
 const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
+let lastGeocodeRequestAt = 0;
 const safeRead = (key, fallback) => {
   try {
     const value = localStorage.getItem(key);
@@ -119,6 +120,11 @@ function MapResize() {
 function App() {
   const [from, setFrom] = useState('千葉');
   const [to, setTo] = useState('金閣寺');
+  const [customGoal, setCustomGoal] = useState(null);
+  const [addressQuery, setAddressQuery] = useState('');
+  const [addressResults, setAddressResults] = useState([]);
+  const [addressBusy, setAddressBusy] = useState(false);
+  const [addressMessage, setAddressMessage] = useState('');
   const [route, setRoute] = useState([]);
   const [routeKm, setRouteKm] = useState(0);
   const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
@@ -132,7 +138,7 @@ function App() {
   const [history, setHistory] = useState(safeHistory);
   const tickRef = useRef(null);
   const start = places.find(p => p.name === from) || places[6];
-  const goal = destinationSpots.find(p => p.name === to) || destinationSpots[14];
+  const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const earnedKm = elapsed / 3600 * kmPerHour;
   const progress = routeKm ? Math.min(100, earnedKm / routeKm * 100) : 0;
   const currentPoint = useMemo(() => {
@@ -158,8 +164,52 @@ function App() {
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
     return () => clearInterval(tickRef.current);
   }, [running]);
+  async function searchAddress() {
+    const query = addressQuery.trim();
+    if (!query) { setAddressMessage('住所やスポット名を入力してね'); return; }
+    setAddressBusy(true); setAddressMessage('検索中…'); setAddressResults([]);
+    try {
+      const cacheKey = 'sd_geocode_' + query.toLowerCase();
+      let found = null;
+      try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
+      if (!Array.isArray(found)) {
+        const wait = Math.max(0, 1100 - (Date.now() - lastGeocodeRequestAt));
+        if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+        lastGeocodeRequestAt = Date.now();
+        const params = new URLSearchParams({
+          q: query,
+          format: 'jsonv2',
+          limit: '5',
+          countrycodes: 'jp',
+          'accept-language': 'ja'
+        });
+        const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
+        if (!response.ok) throw new Error('検索サービスに接続できませんでした');
+        found = await response.json();
+        try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
+      }
+      setAddressResults(found.map(item => ({
+        id: String(item.place_id),
+        name: item.name || item.display_name.split(',')[0],
+        address: item.display_name,
+        lat: Number(item.lat),
+        lon: Number(item.lon)
+      })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon)));
+      setAddressMessage(found.length ? '候補を選んでね' : '見つからなかったよ。住所を詳しくして試してね。');
+    } catch (e) {
+      setAddressMessage('検索できなかったよ。少し時間をおいてもう一度試してね。');
+    } finally { setAddressBusy(false); }
+  }
+  function chooseAddress(item) {
+    setCustomGoal({ name: item.name, region: '住所から指定', lat: item.lat, lon: item.lon, address: item.address });
+    setTo(item.name);
+    setAddressQuery(item.address);
+    setAddressResults([]);
+    setAddressMessage('目的地に設定したよ');
+    setError('');
+  }
   async function makeRoute() {
-    if(from===to){setError('出発地と目的地を別々に選んでね');return;}
+    if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
     setBusy(true);setError('');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);
     try {
       const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${goal.lon},${goal.lat}?overview=full&geometries=geojson&steps=false`;
@@ -175,7 +225,7 @@ function App() {
   }
   function finishTrip() {
     setRunning(false);
-    setHistory(h=>[{from,to,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
+    setHistory(h=>[{from:start.name,to:goal.name,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
     setElapsed(0);setRoute([]);setRouteKm(0);
   }
   const remaining=Math.max(0,routeKm-earnedKm);
@@ -218,17 +268,25 @@ function App() {
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
           <label>出発地<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
-          <label>目的地スポット<select value={to} onChange={e=>setTo(e.target.value)}>{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          <div className="address-search">
+            <label htmlFor="destination-address">または住所・スポット名で検索</label>
+            <input id="destination-address" value={addressQuery} onChange={e=>setAddressQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchAddress();}} placeholder="例：千葉県成田市三里塚" />
+            <button type="button" className="address-search-btn" onClick={searchAddress} disabled={addressBusy}>{addressBusy?'検索中…':'住所から検索'}</button>
+            {addressMessage&&<p className="address-message">{addressMessage}</p>}
+            {addressResults.length>0&&<div className="address-results">{addressResults.map(item=><button type="button" key={item.id} onClick={()=>chooseAddress(item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
+            {customGoal&&<p className="address-selected">選択中：{customGoal.address}</p>}
+          </div>
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
           {error&&<p className="error">{error}</p>}
-          {routeKm>0&&<div className="route-summary"><span>{from}</span><strong>{routeKm.toFixed(0)} km</strong><span>{to}</span></div>}
+          {routeKm>0&&<div className="route-summary"><span>{from}</span><strong>{routeKm.toFixed(0)} km</strong><span>{goal.name}</span></div>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">⏱️</span><div><h2>集中タイマー</h2><p>勉強した分だけ前進！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'集中中・安全運転で進行中':'準備ができたらスタート'}</div>
           <div className="timer-actions"><button className="start-btn" onClick={()=>setRunning(true)} disabled={!route.length||running}>▶ スタート</button><button className="pause-btn" onClick={()=>setRunning(false)} disabled={!running}>Ⅱ 一時停止</button></div>
           <button className="reset-btn" onClick={()=>{setRunning(false);setElapsed(0)}} disabled={!route.length}>タイマーをリセット</button>
           <div className="rate-control"><label htmlFor="rate">勉強1時間あたりの走行距離</label><div><input id="rate" type="range" min="10" max="200" step="5" value={kmPerHour} onChange={e=>setKmPerHour(Number(e.target.value))}/><strong>{kmPerHour} km</strong></div></div>
-          {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{to} 到着予定</span></div></div>}
+          {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&earnedKm>=routeKm&&<button className="primary-btn arrival-btn" onClick={finishTrip}>🎉 到着！旅を記録する</button>}
         </div>
         <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>

@@ -264,6 +264,7 @@ function App() {
   const [recordSaving, setRecordSaving] = useState(false);
   const [recordMessage, setRecordMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
+  const [page, setPage] = useState('home');
   const tickRef = useRef(null);
   const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
@@ -748,7 +749,8 @@ function App() {
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
-    <main className="layout">
+    <div style={{display:'flex',justifyContent:'flex-end',margin:'-8px 0 12px'}}><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')} style={{padding:'10px 16px',borderRadius:12,border:'1px solid #526176',background:'#1c3048',color:'#f4f7fb',fontWeight:700,cursor:'pointer'}}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析を見る'}</button></div>
+    {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="map-card">
@@ -833,7 +835,14 @@ function App() {
           <small style={{display:'block',lineHeight:1.5,color:'#9aa9bd'}}>公開すると、アプリを開いている人にニックネーム・仮想位置・走行状態・目的地が表示されるよ。GPSや実際の位置情報は使わないよ。公開をOFFにすると共有から外れるよ。</small>
           <p className="address-message" style={{marginTop:8}}>{presenceStatus || (sharing ? '接続中…' : '公開OFF・友達の車は表示されるよ')}</p>
         </div>
-        <div className="panel" style={{padding:18,marginBottom:16}}>
+        <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
+        <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
+      </aside>
+    </main>}
+    {page === 'analytics' && <main className="layout" style={{display:'block',maxWidth:1000,margin:'0 auto'}}>
+      <section className="main-column">
+        <div className="welcome"><div><p className="eyebrow">STUDY ANALYTICS</p><h1>勉強の<em>記録</em>を振り返ろう。</h1><p className="subcopy">日別・週別の勉強時間をチェック。</p></div><div className="road-art">📊</div></div>
+                <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">📊</span><div><h2>勉強記録・分析</h2><p>ドライブごとの勉強時間を振り返ろう</p></div></div>
           <div style={{display:'flex',gap:6,margin:'12px 0'}}>
             <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・7日</button>
@@ -862,10 +871,9 @@ function App() {
           </div>
           {recordMessage&&<p className="address-message">{recordMessage}</p>}
         </div>
-        <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
-        <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
-      </aside>
-    </main>
+
+      </section>
+    </main>}
     {pendingTrip&&<div style={{position:'fixed',inset:0,zIndex:2000,background:'rgba(4,10,20,.82)',display:'grid',placeItems:'center',padding:16}}>
       <div role="dialog" aria-modal="true" aria-label="勉強記録" style={{width:'min(100%,480px)',maxHeight:'90vh',overflowY:'auto',background:'#14243a',color:'#f4f7fb',border:'1px solid #526176',borderRadius:18,padding:20,boxShadow:'0 20px 60px rgba(0,0,0,.45)'}}>
         <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY SESSION COMPLETE</div>

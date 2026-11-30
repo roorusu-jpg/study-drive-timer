@@ -1148,7 +1148,7 @@ function App() {
           {[['day','日別'],['week','週別'],['month','月別'],['total','総合']].map(([value,label])=><button key={value} type="button" onClick={()=>setLeaderboardPeriod(value)} style={{padding:'11px 5px',borderRadius:10,border:leaderboardPeriod===value?'1px solid #f2b477':'1px solid #526176',background:leaderboardPeriod===value?'#e9a15d':'#24364d',color:leaderboardPeriod===value?'#182538':'#fff',fontWeight:800,fontSize:13}}>{label}</button>)}
         </div>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
-          <div><strong style={{fontSize:16}}>{({day:'今日のランキング',week:'今週のランキング',month:'今月のランキング',total:'これまでの総合ランキング'})[leaderboardPeriod]}</strong><small style={{display:'block',color:'#aebdce',marginTop:4}}>日本時間 기준・勉強記録の合計</small></div>
+          <div><strong style={{fontSize:16}}>{({day:'今日のランキング',week:'今週のランキング',month:'今月のランキング',total:'これまでの総合ランキング'})[leaderboardPeriod]}</strong><small style={{display:'block',color:'#aebdce',marginTop:4}}>日本時間基準・勉強記録の合計</small></div>
           <button type="button" className="gacha-back" disabled={leaderboardLoading} onClick={()=>setLeaderboardReload(value=>value+1)}>↻ 更新</button>
         </div>
         {leaderboardLoading?<div className="gacha-empty">ランキングを読み込み中…</div>:leaderboardMessage?<div className="gacha-empty">{leaderboardMessage}</div>:leaderboardRows.length===0?<div className="gacha-empty">まだランキングデータがないよ。勉強記録を保存すると、ここに表示されるよ！</div>:

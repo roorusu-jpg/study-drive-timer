@@ -446,12 +446,13 @@ function App() {
       const point=currentPointRef.current;
       setFootprintMarks(previous=>{
         const now=Date.now(),last=previous[previous.length-1];
-        const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
         const kept=previous.filter(mark=>now-mark.createdAt<10000);
-        if(moved<0.025) return kept;
-        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark}].slice(-12);
+        const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
+        // 車の現在位置に足跡が遅れないよう、短い間隔・細かい移動距離で追加する。
+        if(moved<0.004) return kept;
+        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark}].slice(-40);
       });
-    },1000);
+    },250);
     return ()=>clearInterval(timer);
   },[running,equippedTrail?.id]);
   useEffect(()=>{setFootprintMarks(previous=>previous.filter(mark=>Date.now()-mark.createdAt<10000));},[elapsed]);

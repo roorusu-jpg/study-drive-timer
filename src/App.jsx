@@ -119,6 +119,9 @@ function MapResize() {
 }
 function App() {
   const [from, setFrom] = useState('千葉');
+  const [currentLocation, setCurrentLocation] = useState(() => {
+    try { return JSON.parse(safeRead('sd_current_location', 'null')); } catch { return null; }
+  });
   const [to, setTo] = useState('金閣寺');
   const [customGoal, setCustomGoal] = useState(null);
   const [addressQuery, setAddressQuery] = useState('');
@@ -137,7 +140,7 @@ function App() {
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(safeHistory);
   const tickRef = useRef(null);
-  const start = places.find(p => p.name === from) || places[6];
+  const start = currentLocation || places.find(p => p.name === from) || places[6];
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const earnedKm = elapsed / 3600 * kmPerHour;
   const progress = routeKm ? Math.min(100, earnedKm / routeKm * 100) : 0;
@@ -159,6 +162,12 @@ function App() {
   },[route,earnedKm,start]);
   useEffect(() => { try { localStorage.setItem('sd_elapsed', String(elapsed)); } catch {} }, [elapsed]);
   useEffect(() => { try { localStorage.setItem('sd_history', JSON.stringify(history)); } catch {} }, [history]);
+  useEffect(() => {
+    try {
+      if (currentLocation) localStorage.setItem('sd_current_location', JSON.stringify(currentLocation));
+      else localStorage.removeItem('sd_current_location');
+    } catch {}
+  }, [currentLocation]);
   useEffect(() => {
     if (!running) return;
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
@@ -226,7 +235,15 @@ function App() {
   function finishTrip() {
     setRunning(false);
     setHistory(h=>[{from:start.name,to:goal.name,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
+    setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
     setElapsed(0);setRoute([]);setRouteKm(0);
+    setCustomGoal(null);
+    setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
+  }
+  function restartJourney() {
+    if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
+    setRunning(false); setElapsed(0); setRoute([]); setRouteKm(0);
+    setCurrentLocation(null); setFrom('千葉');
   }
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=kmPerHour ? remaining/kmPerHour*3600 : 0;
@@ -266,7 +283,7 @@ function App() {
       </section>
       <aside className="side-column">
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
-          <label>出発地<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
+          {currentLocation ? <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div> : <label>旅のスタート地点<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
           <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="address-search">
@@ -279,7 +296,7 @@ function App() {
           </div>
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
           {error&&<p className="error">{error}</p>}
-          {routeKm>0&&<div className="route-summary"><span>{from}</span><strong>{routeKm.toFixed(0)} km</strong><span>{goal.name}</span></div>}
+          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km</strong><span>{goal.name}</span></div>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">⏱️</span><div><h2>集中タイマー</h2><p>勉強した分だけ前進！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'集中中・安全運転で進行中':'準備ができたらスタート'}</div>

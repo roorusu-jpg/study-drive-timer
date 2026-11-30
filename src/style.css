@@ -334,3 +334,32 @@ footer span{color:#b5c0c7}
 .countdown-finished{margin:8px 0 0;color:#f2b477;font-size:12px;text-align:center}
 @keyframes flip-board-tick{0%{transform:rotateX(65deg);filter:brightness(1.6)}100%{transform:rotateX(0);filter:brightness(1)}}
 @media(max-width:600px){.countdown-stack{grid-template-columns:1fr;gap:9px}.countdown-board{padding:11px 12px}.flip-digit{height:39px}.countdown-board-head strong{font-size:13px}}
+
+
+/* Keep exam countdown visible in the full-screen map layout */
+.countdown-stack{
+  position:fixed;
+  z-index:700;
+  left:22px;
+  bottom:76px;
+  width:min(560px,calc(100vw - 44px));
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:0;
+}
+.countdown-board{padding:10px 12px 9px}
+.countdown-board-head{margin-bottom:8px}
+.flip-digit{height:36px}
+@media(max-width:700px){
+  .countdown-stack{
+    left:12px;
+    bottom:82px;
+    width:min(430px,calc(100vw - 24px));
+    grid-template-columns:1fr;
+    gap:7px;
+  }
+  .countdown-board{padding:8px 10px 7px}
+  .countdown-board-head{margin-bottom:5px}
+  .flip-digit{height:30px;font-size:18px}
+  .flip-group>small{margin-top:3px;font-size:9px}
+}

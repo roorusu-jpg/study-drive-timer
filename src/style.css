@@ -305,3 +305,15 @@ footer span{color:#b5c0c7}
 .item-artwork.art-ur{box-shadow:inset 0 0 22px color-mix(in srgb,var(--art-color) 35%,transparent),0 0 13px color-mix(in srgb,var(--art-color) 32%,transparent)}
 .item-artwork.art-ssr{box-shadow:inset 0 0 18px color-mix(in srgb,var(--art-color) 28%,transparent),0 0 8px color-mix(in srgb,var(--art-color) 22%,transparent)}
 @media(max-width:700px){.item-artwork{height:94px}}
+
+/* Player nameplate above the car */
+.nameplate-marker{background:transparent!important;border:0!important;pointer-events:none!important;overflow:visible!important}
+.nameplate-marker .nameplate-frame{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;width:170px;min-height:31px;padding:5px 10px;border:2px solid var(--frame-color);border-radius:9px;background:linear-gradient(135deg,#102235f5,#243b50f5);color:#fff;white-space:nowrap;box-shadow:0 2px 10px #0009,0 0 10px color-mix(in srgb,var(--frame-color) 65%,transparent),inset 0 0 8px color-mix(in srgb,var(--frame-color) 24%,transparent);transform:translateY(-1px)}
+.nameplate-marker .nameplate-frame b{max-width:126px;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 3px #000}
+.nameplate-marker .nameplate-frame i{font-style:normal;font-size:10px;color:var(--frame-color);text-shadow:0 0 7px var(--frame-color)}
+.nameplate-marker .nameplate-frame.rarity-r{border-width:2px;border-radius:6px;background:linear-gradient(110deg,#123448f5,#173b3cf5)}
+.nameplate-marker .nameplate-frame.rarity-sr{border-width:2px;border-radius:10px;background:linear-gradient(110deg,#35234cf7,#182b47f7);box-shadow:0 2px 12px #0009,0 0 13px color-mix(in srgb,var(--frame-color) 80%,transparent),inset 0 0 10px color-mix(in srgb,var(--frame-color) 30%,transparent)}
+.nameplate-marker .nameplate-frame.rarity-ssr{border:3px double var(--frame-color);border-radius:12px;background:linear-gradient(110deg,#4b381cf7,#1d2a3cf7);box-shadow:0 2px 13px #000b,0 0 17px color-mix(in srgb,var(--frame-color) 85%,transparent),inset 0 0 12px color-mix(in srgb,var(--frame-color) 38%,transparent)}
+.nameplate-marker .nameplate-frame.rarity-ur{border:3px double #fff0b8;border-radius:13px;background:linear-gradient(110deg,#5a3b72fa,#273d62fa);box-shadow:0 2px 15px #000b,0 0 22px color-mix(in srgb,var(--frame-color) 95%,transparent),inset 0 0 15px color-mix(in srgb,var(--frame-color) 48%,transparent);animation:nameplate-ur-glow 2.6s ease-in-out infinite}
+@keyframes nameplate-ur-glow{0%,100%{filter:brightness(.95)}50%{filter:brightness(1.3)}}
+@media(max-width:700px){.nameplate-marker .nameplate-frame{min-height:27px;padding:4px 8px}.nameplate-marker .nameplate-frame b{font-size:10px}}

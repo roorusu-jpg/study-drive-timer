@@ -309,7 +309,7 @@ const RECORD_COLORS = [
 function App() {
   const savedStateRef = useRef(null);
   const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
-  const [sharing, setSharing] = useState(() => safeRead('sd_sharing', 'false') === 'true');
+  const [sharing, setSharing] = useState(() => safeRead('sd_sharing', 'true') === 'true');
   const [presenceUsers, setPresenceUsers] = useState([]);
   const [presenceStatus, setPresenceStatus] = useState('');
   const presencePayloadRef = useRef(null);

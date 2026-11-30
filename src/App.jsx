@@ -164,7 +164,7 @@ function buildRoadProfile(candidate) {
   }
   return { totals, segments, seconds:segments.reduce((sum,x)=>sum+x.distanceKm/x.speed*3600,0) };
 }
-const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2,'0')}:${String(Math.floor((s % 3600) / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+const fmt = (s) => { const wholeSeconds = Math.floor(Math.max(0, Number(s) || 0)); return `${String(Math.floor(wholeSeconds / 3600)).padStart(2,'0')}:${String(Math.floor((wholeSeconds % 3600) / 60)).padStart(2,'0')}:${String(wholeSeconds % 60).padStart(2,'0')}`; };
 const kmBetween = (a,b) => {
   const r = Math.PI / 180, dLat=(b.lat-a.lat)*r, dLon=(b.lon-a.lon)*r;
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;

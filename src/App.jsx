@@ -678,7 +678,7 @@ function App() {
         const key = item.name + ':' + item.lat.toFixed(4) + ':' + item.lon.toFixed(4);
         if (!unique.has(key)) unique.set(key,item);
       }
-      const nearby = [...unique.values()].sort((a,b)=>kmBetween(start,a)-kmBetween(start,b)).slice(0,100);
+      const nearby = [...unique.values()].sort((a,b)=>kmBetween(start,a)-kmBetween(start,b)).slice(0,30);
       if (!nearby.length) { setTimeSearchMessage('近くに検索できるスポットが見つからなかったよ。時間を長めにして試してね。'); return; }
       const costingOptions = {auto:{}};
       if (routeMode === 'general') { costingOptions.auto.use_highways=0.0; costingOptions.auto.use_tolls=0.0; }
@@ -699,7 +699,7 @@ function App() {
       const matches = rows.map((entry,index)=>({ ...nearby[index], travelSeconds:Number(entry.time), travelKm:Number(entry.distance) }))
         .filter(item=>Number.isFinite(item.travelSeconds) && item.travelSeconds>=lower && item.travelSeconds<=upper)
         .sort((a,b)=>Math.abs(a.travelSeconds-timeSearchMinutes*60)-Math.abs(b.travelSeconds-timeSearchMinutes*60));
-      setTimeSearchResults(matches.slice(0,30));
+      setTimeSearchResults(matches.slice(0,10));
       setTimeSearchMessage(matches.length ? `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分で到着できるスポットが${matches.length}件見つかったよ。` : `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分の範囲にスポットが見つからなかったよ。別の時間で試してね。`);
     } catch (e) {
       setTimeSearchMessage(e.message || '時間検索に失敗したよ。少し時間をおいて再試行してね。');

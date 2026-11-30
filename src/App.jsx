@@ -44,6 +44,21 @@ function MapBounds({ route, start, goal }) {
   }, [map, route, start, goal]);
   return null;
 }
+function MapResize() {
+  const map = useMap();
+  useEffect(() => {
+    const resize = () => map.invalidateSize();
+    const frame = requestAnimationFrame(resize);
+    const timer = setTimeout(resize, 300);
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      window.removeEventListener('resize', resize);
+    };
+  }, [map]);
+  return null;
+}
 function App() {
   const [from, setFrom] = useState('千葉');
   const [to, setTo] = useState('京都');
@@ -53,6 +68,8 @@ function App() {
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [tileProvider, setTileProvider] = useState('osm');
+  const [tileError, setTileError] = useState(false);
   const [kmPerHour, setKmPerHour] = useState(60);
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem('sd_history') || '[]'));
@@ -114,11 +131,27 @@ function App() {
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
           <div className="map-wrap">
-            <MapContainer center={[36.2,138.2]} zoom={5} scrollWheelZoom={true}>
-              <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <MapContainer center={[36.2,138.2]} zoom={5} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+              <MapResize />
+              <TileLayer
+                key={tileProvider}
+                attribution={tileProvider === 'osm'
+                  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  : '&copy; OpenStreetMap contributors &copy; CARTO'}
+                url={tileProvider === 'osm'
+                  ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                  : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}
+                eventHandlers={{
+                  tileerror: () => {
+                    if (tileProvider === 'osm') setTileProvider('carto');
+                    else setTileError(true);
+                  }
+                }}
+              />
               {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker><Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal}/></>}
             </MapContainer>
-            {route.length===0 && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}
+            {tileError && <div className="map-hint"><span>📡</span><strong>地図を読み込めませんでした</strong><small>通信状態を確認して、ページを再読み込みしてね</small></div>}
+            {route.length===0 && !tileError && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}
           </div>
           <div className="map-legend"><span><i className="legend-dot start"></i>出発地</span><span><i className="legend-dot car"></i>あなたの車</span><span><i className="legend-line"></i>走行ルート</span><span><i className="legend-dot goal"></i>目的地</span></div>
         </div>

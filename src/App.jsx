@@ -286,6 +286,18 @@ function ItemArtwork({item}) {
   </div>;
 }
 
+function FlipCountdown({title,target}) {
+  const [now,setNow]=useState(Date.now());
+  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),250);return ()=>clearInterval(id);},[]);
+  const remaining=Math.max(0,Math.floor((target-now)/1000));
+  const days=Math.floor(remaining/86400);
+  const hours=Math.floor(remaining%86400/3600);
+  const minutes=Math.floor(remaining%3600/60);
+  const seconds=remaining%60;
+  const groups=[{label:'日',value:String(days).padStart(3,'0')},{label:'時間',value:String(hours).padStart(2,'0')},{label:'分',value:String(minutes).padStart(2,'0')},{label:'秒',value:String(seconds).padStart(2,'0')}];
+  return <section className="countdown-board"><div className="countdown-board-head"><span className="countdown-lamp"/> <strong>{title}</strong><small>{new Date(target).toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'})}</small></div><div className="flip-countdown">{groups.map(group=><div className="flip-group" key={group.label}><div className="flip-digits">{group.value.split('').map((digit,index)=><span className="flip-digit" key={group.label+'-'+index+'-'+digit}>{digit}</span>)}</div><small>{group.label}</small></div>)}</div>{remaining===0&&<p className="countdown-finished">当日になりました！</p>}</section>;
+}
+
 function App() {
   const savedStateRef = useRef(null);
   const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
@@ -912,6 +924,7 @@ function App() {
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='home'?'analytics':'home')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     {page === 'home' && <main className="layout">
       <section className="main-column">
+        <div className="countdown-stack"><FlipCountdown title="第1目標まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="第2目標まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>

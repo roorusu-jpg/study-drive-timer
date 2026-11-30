@@ -749,7 +749,7 @@ function App() {
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
-    <div style={{display:'flex',justifyContent:'flex-end',margin:'-8px 0 12px'}}><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')} style={{padding:'10px 16px',borderRadius:12,border:'1px solid #526176',background:'#1c3048',color:'#f4f7fb',fontWeight:700,cursor:'pointer'}}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析を見る'}</button></div>
+    <div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析を見る'}</button></div>
     {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>

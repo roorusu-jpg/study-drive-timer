@@ -338,11 +338,11 @@ function App() {
   },[route,earnedKm,start]);
   const currentPointRef = useRef(currentPoint);
   currentPointRef.current=currentPoint;
-  const nameplateIcon = useMemo(()=>L.divIcon({className:'nameplate-marker',html:'<span style="--frame-color:'+((equippedFrame&&equippedFrame.color)||'#aeb8c2')+'">'+escapeHtml(nickname||'あなた')+'</span>',iconSize:[132,28],iconAnchor:[66,38]}),[equippedFrame?.id,nickname]);
-  const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
   const equippedFrame = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.frame);
   const equippedAura = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.aura);
   const equippedTrail = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.trail);
+  const nameplateIcon = useMemo(()=>L.divIcon({className:'nameplate-marker',html:'<span style="--frame-color:'+((equippedFrame&&equippedFrame.color)||'#aeb8c2')+'">'+escapeHtml(nickname||'あなた')+'</span>',iconSize:[132,28],iconAnchor:[66,38]}),[equippedFrame?.id,nickname]);
+  const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
   const carIcon = useMemo(() => makeCarIcon(carColor, carModel, carHeading), [carColor, carModel, carHeading]);
   useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); localStorage.setItem('sd_car_model', carModel); } catch {} }, [carColor, carModel]);
   useEffect(() => { try { localStorage.setItem('sd_gacha_state',JSON.stringify(gachaData)); } catch {} },[gachaData]);

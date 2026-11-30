@@ -111,6 +111,43 @@ const safeHistory = () => {
   }
 };
 const SPEEDS = { highway: 80, main: 60, local: 45 };
+
+const RARITY_ORDER = ['UR','SSR','SR','R','N'];
+const RARITY_META = {
+  N:{label:'ノーマル',duplicate:1,cost:10,color:'#aeb8c2',rate:50},
+  R:{label:'レア',duplicate:3,cost:30,color:'#55a9e8',rate:30},
+  SR:{label:'スーパーレア',duplicate:10,cost:100,color:'#b66bdb',rate:15},
+  SSR:{label:'ダブルスーパーレア',duplicate:30,cost:300,color:'#e7b94d',rate:4},
+  UR:{label:'ウルトラレア',duplicate:100,cost:1000,color:'#f08bd8',rate:1}
+};
+const ITEM_CATALOG = [
+  ...[['silver','シルバーライン','細い銀色のクラシックな枠','▱','#aeb8c2'],['wood','ウッドプレート','落ち着いた木目調','▤','#b98555'],['blue-line','ブルーライン','爽やかな青い縁取り','◇','#69aee8'],['pixel','ピクセル','レトロゲーム風ドット枠','▦','#9aa7b7'],['pop','ポップ','明るく楽しいカラフル枠','✦','#f09c78'],['classic','クラシック','深い紺色の上品な枠','❖','#8196aa']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'N',name,desc,mark,color})),
+  ...[['aqua','アクアブルー','水色に光る近未来風','◇','#55b9e9'],['forest','フォレスト','葉っぱを思わせる緑の枠','❧','#55ad80'],['neon','ネオン','蛍光カラーのネオン枠','✧','#bd82ed'],['sunset','サンセット','夕焼け色のグラデーション','☼','#ed956d'],['checker','チェッカー','レーシングフラッグ模様','▧','#e5c15f']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'R',name,desc,mark,color})),
+  ...[['mystic','ミスティック','紫の魔法と星の装飾','✦','#b66bdb'],['racing','レーシング','赤黒のスポーティーな枠','▰','#e66a59'],['flame','フレイム','燃えるような炎の装飾','♨','#ed8751'],['ice','アイス','氷の結晶が輝く枠','❄','#79c9ee']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'SR',name,desc,mark,color})),
+  ...[['royal','ロイヤルゴールド','金色の二重枠と宝石','♛','#e7b94d'],['crystal','クリスタル','透明感のある宝石の枠','◇','#8ed7e8'],['diamond','ダイヤモンド','ダイヤの輝きを散りばめた枠','◆','#d6dce9']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'SSR',name,desc,mark,color})),
+  ...[['cosmos','コスモス','銀河と虹色の輝き','✦','#d58be9'],['ultimate','アルティメット','白金と光の最高級フレーム','✧','#f3d68d']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'UR',name,desc,mark,color})),
+  ...[['soft-glow','ソフトグロウ','淡い光が車を包む','◌','#aeb8c2'],['mint-ring','ミントリング','緑のリングがゆっくり脈動','◉','#a3c99a'],['blue-halo','ブルーヘイロー','青い円形オーラ','◉','#55a9e8'],['sun-ring','サンリング','太陽色の光輪','☼','#e8b85b'],['neon-pulse','ネオンパルス','ネオンの光が波打つ','◎','#c17de5'],['leaf-wind','リーフウィンド','葉っぱの風が周囲を回る','❧','#5eb987'],['arcane','アルケイン','紫の魔法陣が浮かぶ','✧','#b66bdb'],['flame-ring','フレイムリング','炎の輪が揺れる','♨','#ed8751'],['solar-crown','ソーラークラウン','金色の光が幾重にも輝く','✺','#e7b94d'],['cosmic-burst','コズミックバースト','星雲のような光が広がる','✦','#ef9bdc']].map(([id,name,desc,mark,color],i)=>({id:'aura-'+id,type:'aura',rarity:['N','N','R','R','SR','SR','SSR','SSR','UR','UR'][i],name,desc,mark,color,effect:i%2?'trail':'ring'})),
+  ...[['dust','ダスト','小さな光の粒が残る','·','#b5c0cb'],['soft-dot','ソフトドット','淡い点が道路に残る','•','#aeb8c2'],['blue-star','ブルースター','青い星が点々と残る','✦','#55a9e8'],['green-leaf','グリーンリーフ','小さな葉の模様が残る','❧','#62b58a'],['violet-spark','バイオレットスパーク','紫の火花が残る','✧','#b66bdb'],['red-flare','レッドフレア','赤い光のしずくが残る','◆','#e66a59'],['golden-star','ゴールデンスター','金色の星がきらめく','★','#e7b94d'],['ice-crystal','アイスクリスタル','氷の結晶が残る','❄','#79c9ee'],['rainbow','レインボー','虹色の光点が残る','✦','#df9bdc'],['celestial','セレスティアル','白金の星が輝く','✧','#f3d68d']].map(([id,name,desc,mark,color],i)=>({id:'trail-'+id,type:'trail',rarity:['N','N','R','R','SR','SR','SSR','SSR','UR','UR'][i],name,desc,mark,color}))
+];
+const ITEM_TYPE_LABEL = {frame:'ネームフレーム',aura:'オーラ',trail:'足跡'};
+const loadGachaState = () => {
+  try {
+    const saved=JSON.parse(safeRead('sd_gacha_state','null'));
+    if(!saved||typeof saved!=='object') throw new Error('invalid');
+    return {studyPoints:Math.max(0,Number(saved.studyPoints)||0),exchangePoints:Math.max(0,Number(saved.exchangePoints)||0),pointRemainderSeconds:Math.max(0,Math.min(59,Number(saved.pointRemainderSeconds)||0)),ownedItems:Array.isArray(saved.ownedItems)?saved.ownedItems.filter(id=>ITEM_CATALOG.some(item=>item.id===id)):[],equippedItems:saved.equippedItems&&typeof saved.equippedItems==='object'?saved.equippedItems:{}};
+  } catch { return {studyPoints:0,exchangePoints:0,pointRemainderSeconds:0,ownedItems:[],equippedItems:{}}; }
+};
+const escapeHtml = value => String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const weightedRandomItem = minRarity => {
+  const entries=RARITY_ORDER.slice().reverse().map(r=>({rarity:r,weight:RARITY_META[r].rate}));
+  const allowed=minRarity?entries.filter(x=>RARITY_ORDER.indexOf(x.rarity)<=RARITY_ORDER.indexOf(minRarity)):entries;
+  const total=allowed.reduce((sum,x)=>sum+x.weight,0);
+  let roll=Math.random()*total, rarity=allowed[0].rarity;
+  for(const entry of allowed){roll-=entry.weight;if(roll<0){rarity=entry.rarity;break;}}
+  const pool=ITEM_CATALOG.filter(item=>item.rarity===rarity);
+  return pool[Math.floor(Math.random()*pool.length)];
+};
+
 const routeModes = [{value:'recommended',label:'推奨ルート'},{value:'highway',label:'高速優先'},{value:'distance',label:'距離優先'},{value:'general',label:'一般優先'}];
 function decodeValhallaShape(encoded, precision = 6) {
   let index=0, lat=0, lon=0;
@@ -267,6 +304,16 @@ function App() {
   const [recordMessage, setRecordMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
   const [page, setPage] = useState('home');
+  const [gachaData,setGachaData] = useState(loadGachaState);
+  const [gachaTab,setGachaTab] = useState('draw');
+  const [gachaResults,setGachaResults] = useState([]);
+  const [gachaNotice,setGachaNotice] = useState('');
+  const [shopCategory,setShopCategory] = useState('all');
+  const [collectionCategory,setCollectionCategory] = useState('all');
+  const [footprintMarks,setFootprintMarks] = useState([]);
+  const currentPointRef = useRef(currentPoint);
+  const processedTripIdsRef = useRef(new Set());
+  currentPointRef.current=currentPoint;
   const tickRef = useRef(null);
   const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
@@ -292,8 +339,26 @@ function App() {
     return route[route.length-1];
   },[route,earnedKm,start]);
   const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
+  const equippedAura = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.aura);
+  const equippedTrail = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.trail);
   const carIcon = useMemo(() => makeCarIcon(carColor, carModel, carHeading), [carColor, carModel, carHeading]);
   useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); localStorage.setItem('sd_car_model', carModel); } catch {} }, [carColor, carModel]);
+  useEffect(() => { try { localStorage.setItem('sd_gacha_state',JSON.stringify(gachaData)); } catch {} },[gachaData]);
+  useEffect(() => {
+    if(!running||!equippedTrail) return;
+    const timer=setInterval(()=>{
+      const point=currentPointRef.current;
+      setFootprintMarks(previous=>{
+        const now=Date.now(),last=previous[previous.length-1];
+        const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
+        const kept=previous.filter(mark=>now-mark.createdAt<10000);
+        if(moved<0.025) return kept;
+        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark}].slice(-12);
+      });
+    },1000);
+    return ()=>clearInterval(timer);
+  },[running,equippedTrail?.id]);
+  useEffect(()=>{setFootprintMarks(previous=>previous.filter(mark=>Date.now()-mark.createdAt<10000));},[elapsed]);
   presencePayloadRef.current = { lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
   useEffect(() => {
@@ -692,6 +757,19 @@ function App() {
   function completePendingTrip() {
     if (!pendingTrip) return;
     const trip = pendingTrip;
+    const tripId=String(trip.endedAt||'');
+    if(tripId&&!processedTripIdsRef.current.has(tripId)){
+      processedTripIdsRef.current.add(tripId);
+      let ledger=[];
+      try { const stored=JSON.parse(safeRead('sd_gacha_processed_trips','[]')); ledger=Array.isArray(stored)?stored:[]; } catch {}
+      if(!ledger.includes(tripId)){
+        const totalSeconds=(Number(gachaData.pointRemainderSeconds)||0)+Math.max(0,Number(trip.durationSeconds)||0);
+        const earnedPoints=Math.floor(totalSeconds/60);
+        setGachaData(previous=>({...previous,studyPoints:previous.studyPoints+earnedPoints,pointRemainderSeconds:totalSeconds%60}));
+        try { localStorage.setItem('sd_gacha_processed_trips',JSON.stringify([...ledger,tripId].slice(-300))); } catch {}
+        if(earnedPoints>0) setGachaNotice('勉強時間に応じて '+earnedPoints+' pt 獲得したよ！');
+      }
+    }
     setHistory(h=>[{from:trip.from,to:trip.to+(trip.reason==='リタイア'?'（リタイア）':''),km:trip.km,minutes:Math.floor(trip.durationSeconds/60),date:new Date(trip.endedAt).toLocaleDateString('ja-JP')},...h].slice(0,30));
     if (trip.reason === '到着') {
       setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
@@ -725,6 +803,36 @@ function App() {
       setRecordMessage('保存に失敗したよ。通信を確認して、もう一度試してね。');
     } finally { setRecordSaving(false); }
   }
+
+  function runGacha(count) {
+    const cost=count*100;
+    if(gachaData.studyPoints<cost){setGachaNotice('勉強ポイントが足りないよ');return;}
+    const draws=Array.from({length:count},()=>weightedRandomItem());
+    if(count===10&&!draws.some(item=>['SR','SSR','UR'].includes(item.rarity))) draws[9]=weightedRandomItem('SR');
+    const owned=new Set(gachaData.ownedItems);
+    let duplicatePoints=0;
+    const results=draws.map(item=>{
+      const duplicate=owned.has(item.id);
+      if(duplicate) duplicatePoints+=RARITY_META[item.rarity].duplicate;
+      else owned.add(item.id);
+      return {...item,duplicate};
+    });
+    setGachaData(previous=>({...previous,studyPoints:previous.studyPoints-cost,exchangePoints:previous.exchangePoints+duplicatePoints,ownedItems:Array.from(owned)}));
+    setGachaResults(results);
+    setGachaNotice(duplicatePoints>0?'重複アイテムから '+duplicatePoints+' 交換ポイントを獲得！':'新しいアイテムを獲得したよ！');
+    setGachaTab('draw');
+  }
+  function buyShopItem(item) {
+    const price=RARITY_META[item.rarity].cost;
+    if(gachaData.ownedItems.includes(item.id)||gachaData.exchangePoints<price)return;
+    setGachaData(previous=>({...previous,exchangePoints:previous.exchangePoints-price,ownedItems:[...previous.ownedItems,item.id]}));
+    setGachaNotice(item.name+'を交換したよ！');
+  }
+  function equipGachaItem(item) {
+    setGachaData(previous=>({...previous,equippedItems:{...previous.equippedItems,[item.type]:item.id}}));
+    setGachaNotice(item.name+'を装備したよ！');
+  }
+
   function retireTrip() { beginTripEnd('リタイア'); }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
@@ -753,7 +861,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析を見る'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='home'?'analytics':'home')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
@@ -775,7 +883,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} icon={L.divIcon({className:'footprint-marker',html:'<span style="--foot-color:'+mark.color+'">'+escapeHtml(mark.mark)+'</span>',iconSize:[22,22],iconAnchor:[11,11]})} />)}{equippedAura&&<Marker position={currentPoint} icon={L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+equippedAura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]})} /> }<Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}
             </MapContainer>
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">
               <button type="button" className={mapView==='follow'?'active':''} onClick={()=>setMapView('follow')} aria-pressed={mapView==='follow'}>🚙 車を追う</button>
@@ -844,6 +952,27 @@ function App() {
         <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
       </aside>
     </main>}
+
+    {page === 'gacha' && <main className="gacha-page">
+      <div className="gacha-content">
+        <div className="gacha-heading"><div><div className="gacha-eyebrow">STUDY REWARDS</div><h1>🎁 ガチャ・コレクション</h1><p>勉強してポイントを集め、自分だけの車にしよう。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← 勉強タイマーへ</button></div>
+        <div className="gacha-balances">
+          <div className="gacha-balance"><span>勉強ポイント</span><strong>{gachaData.studyPoints.toLocaleString('ja-JP')} <small>pt</small></strong><small>勉強1分につき1pt</small></div>
+          <div className="gacha-balance exchange"><span>交換ポイント</span><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} <small>pt</small></strong><small>重複アイテムで獲得</small></div>
+          <div className="gacha-balance"><span>所持アイテム</span><strong>{gachaData.ownedItems.length} <small>/ {ITEM_CATALOG.length}</small></strong><small>コレクション</small></div>
+        </div>
+        <div className="gacha-tabs"><button type="button" className={gachaTab==='draw'?'active':''} onClick={()=>setGachaTab('draw')}>✨ ガチャ</button><button type="button" className={gachaTab==='shop'?'active':''} onClick={()=>setGachaTab('shop')}>🛍️ 交換ショップ</button><button type="button" className={gachaTab==='collection'?'active':''} onClick={()=>setGachaTab('collection')}>🏆 コレクション</button></div>
+        {gachaNotice&&<div className="gacha-notice">{gachaNotice}</div>}
+        {gachaTab==='draw'&&<section className="gacha-panel"><div className="gacha-banner"><div className="gacha-banner-glow">✦</div><div className="gacha-banner-title">STUDY DRIVE GACHA</div><p>ネームフレーム・オーラ・足跡を手に入れよう！</p><div className="gacha-rate-row">{RARITY_ORDER.slice().reverse().map(r=><span key={r} style={{color:RARITY_META[r].color}}>{r} {RARITY_META[r].rate}%</span>)}</div></div>
+          <div className="gacha-actions"><button type="button" onClick={()=>runGacha(1)} disabled={gachaData.studyPoints<100}>1回ガチャ <small>100 pt</small></button><button type="button" onClick={()=>runGacha(10)} disabled={gachaData.studyPoints<1000}>10連ガチャ <small>1,000 pt</small><em>SR以上1個確定</em></button></div><p className="gacha-footnote">10連ガチャは10個のうち最低1個がSR・SSR・URになるよ。</p>
+          {gachaResults.length>0&&<div className="gacha-results"><h2>今回の結果</h2><div className="gacha-item-grid">{gachaResults.map((item,index)=><div className={'gacha-item-card '+(item.rarity==='UR'?'ur-card':'')} key={item.id+'-'+index} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><div className={'gacha-item-symbol type-'+item.type}>{item.mark}</div><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{item.duplicate?'重複 → +'+RARITY_META[item.rarity].duplicate+'交換pt':'NEW！'}</em><button type="button" onClick={()=>equipGachaItem(item)}>装備する</button></div>)}</div></div>}
+        </section>}
+        {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><div className={'gacha-item-symbol type-'+item.type}>{item.mark}</div><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
+        {gachaTab==='collection'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>コレクション</h2><p>所持アイテムだけをレア度順に表示。</p></div><strong>{gachaData.ownedItems.length} / {ITEM_CATALOG.length}</strong></div><div className="gacha-filter-row">{[['all','すべて'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>{ITEM_CATALOG.filter(item=>gachaData.ownedItems.includes(item.id)&&(collectionCategory==='all'||item.type===collectionCategory)).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).length===0?<div className="gacha-empty">まだアイテムを持っていないよ。勉強ポイントでガチャを回してみよう！</div>:<div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>gachaData.ownedItems.includes(item.id)&&(collectionCategory==='all'||item.type===collectionCategory)).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const equipped=gachaData.equippedItems[item.type]===item.id;return <div className="gacha-item-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><div className={'gacha-item-symbol type-'+item.type}>{item.mark}</div><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{equipped?'装備中':'所持済み'}</em><button type="button" disabled={equipped} onClick={()=>equipGachaItem(item)}>{equipped?'装備中':'装備する'}</button></div>})}</div>}</section>}
+        <div className="gacha-footer-note">ポイント・アイテム・装備はこのブラウザに保存されるよ。別の端末とは共有されないので注意してね。</div>
+      </div>
+    </main>}
+
     {page === 'analytics' && <main className="layout" style={{display:'block',maxWidth:1000,margin:'0 auto'}}>
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">STUDY ANALYTICS</p><h1>勉強の<em>記録</em>を振り返ろう。</h1><p className="subcopy">日別・週別の勉強時間をチェック。</p></div><div className="road-art">📊</div></div>

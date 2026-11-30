@@ -30,6 +30,22 @@ const places = [
 
 const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
+const safeRead = (key, fallback) => {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+};
+const safeHistory = () => {
+  try {
+    const value = JSON.parse(safeRead('sd_history', '[]'));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+};
 const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2,'0')}:${String(Math.floor((s % 3600) / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
 const kmBetween = (a,b) => {
   const r = Math.PI / 180, dLat=(b.lat-a.lat)*r, dLon=(b.lon-a.lon)*r;
@@ -64,7 +80,7 @@ function App() {
   const [to, setTo] = useState('京都');
   const [route, setRoute] = useState([]);
   const [routeKm, setRouteKm] = useState(0);
-  const [elapsed, setElapsed] = useState(() => Number(localStorage.getItem('sd_elapsed') || 0));
+  const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -72,7 +88,7 @@ function App() {
   const [tileError, setTileError] = useState(false);
   const [kmPerHour, setKmPerHour] = useState(60);
   const [tab, setTab] = useState('drive');
-  const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem('sd_history') || '[]'));
+  const [history, setHistory] = useState(safeHistory);
   const tickRef = useRef(null);
   const start = places.find(p => p.name === from) || places[6];
   const goal = places.find(p => p.name === to) || places[11];
@@ -94,8 +110,8 @@ function App() {
     }
     return route[route.length-1];
   },[route,earnedKm,start]);
-  useEffect(() => { localStorage.setItem('sd_elapsed', String(elapsed)); }, [elapsed]);
-  useEffect(() => { localStorage.setItem('sd_history', JSON.stringify(history)); }, [history]);
+  useEffect(() => { try { localStorage.setItem('sd_elapsed', String(elapsed)); } catch {} }, [elapsed]);
+  useEffect(() => { try { localStorage.setItem('sd_history', JSON.stringify(history)); } catch {} }, [history]);
   useEffect(() => {
     if (!running) return;
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);

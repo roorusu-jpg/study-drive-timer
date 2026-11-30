@@ -256,6 +256,14 @@ function App() {
   
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
+  const [studyRecords, setStudyRecords] = useState([]);
+  const [pendingTrip, setPendingTrip] = useState(null);
+  const [recordSubject, setRecordSubject] = useState('');
+  const [recordLocation, setRecordLocation] = useState('');
+  const [recordNote, setRecordNote] = useState('');
+  const [recordSaving, setRecordSaving] = useState(false);
+  const [recordMessage, setRecordMessage] = useState('');
+  const [recordsPeriod, setRecordsPeriod] = useState('7');
   const tickRef = useRef(null);
   const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
@@ -315,6 +323,14 @@ function App() {
     const timer = setInterval(loadPresence, 15000);
     return () => { active = false; clearInterval(timer); };
   }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('https://study-drive-presence-api.onrender.com/api/study-records?ownerId=' + encodeURIComponent(sessionId))
+      .then(response => { if (!response.ok) throw new Error('記録を読み込めません'); return response.json(); })
+      .then(data => { if (active) setStudyRecords(Array.isArray(data.records) ? data.records : []); })
+      .catch(() => { if (active) setRecordMessage('クラウド記録を読み込めませんでした。通信を確認してね。'); });
+    return () => { active = false; };
+  }, [sessionId]);
   useEffect(() => { try { localStorage.setItem('sd_elapsed', String(elapsed)); } catch {} }, [elapsed]);
   useEffect(() => { try { localStorage.setItem('sd_history', JSON.stringify(history)); } catch {} }, [history]);
   useEffect(() => {
@@ -381,7 +397,7 @@ function App() {
     return () => cancelAnimationFrame(frameId);
   }, [running]);
   useEffect(() => {
-    if (running && routeKm > 0 && elapsed >= routeSeconds) finishTrip();
+    if (running && routeKm > 0 && elapsed >= routeSeconds) beginTripEnd('到着');
   }, [running, elapsed, routeKm, routeSeconds]);
   async function searchAddress() {
     const query = addressQuery.trim();
@@ -652,24 +668,58 @@ function App() {
       setRouteInfoMessage('');
     } finally { setBusy(false); }
   }
-  function finishTrip() {
+  function beginTripEnd(reason) {
+    if (!running || pendingTrip) return;
     runStartedAtRef.current = null;
     setRunning(false);
-    setHistory(h=>[{from:start.name,to:goal.name,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
-    setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
-    setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
-    setCustomGoal(null);
-    setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
+    setPendingTrip({
+      reason, from: start.name, to: goal.name,
+      km: Math.min(earnedKm, routeKm),
+      durationSeconds: Math.max(0, Math.floor(elapsed)),
+      endedAt: new Date().toISOString()
+    });
+    setRecordSubject('');
+    setRecordLocation('');
+    setRecordNote('');
+    setRecordMessage('');
   }
-  function retireTrip() {
-    runStartedAtRef.current = null;
-    setRunning(false);
-    setHistory(h=>[{from:start.name,to:goal.name+'（リタイア）',km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')},...h].slice(0,30));
-    setCurrentLocation({name:start.name,region:start.region || '住所から指定',lat:start.lat,lon:start.lon,address:start.address || ''});
+  function completePendingTrip() {
+    if (!pendingTrip) return;
+    const trip = pendingTrip;
+    setHistory(h=>[{from:trip.from,to:trip.to+(trip.reason==='リタイア'?'（リタイア）':''),km:trip.km,minutes:Math.floor(trip.durationSeconds/60),date:new Date(trip.endedAt).toLocaleDateString('ja-JP')},...h].slice(0,30));
+    if (trip.reason === '到着') {
+      setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
+      setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
+    } else {
+      setCurrentLocation({name:start.name,region:start.region || '住所から指定',lat:start.lat,lon:start.lon,address:start.address || ''});
+      setAddressMessage('リタイアしたので、出発地点の「' + start.name + '」に戻ったよ。次の目的地を選んでね。');
+    }
     setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     setCustomGoal(null);
-    setAddressMessage('リタイアしたので、出発地点の「' + start.name + '」に戻ったよ。次の目的地を選んでね。');
+    setPendingTrip(null);
   }
+  async function saveStudyRecord() {
+    if (!pendingTrip || recordSaving) return;
+    setRecordSaving(true); setRecordMessage('');
+    try {
+      const response = await fetch('https://study-drive-presence-api.onrender.com/api/study-records', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          ownerId:sessionId, durationSeconds:pendingTrip.durationSeconds,
+          subject:recordSubject, location:recordLocation, note:recordNote,
+          fromName:pendingTrip.from, toName:pendingTrip.to,
+          distanceKm:pendingTrip.km
+        })
+      });
+      if (!response.ok) throw new Error('保存できませんでした');
+      const data = await response.json();
+      setStudyRecords(records=>[data.record,...records].slice(0,500));
+      completePendingTrip();
+    } catch {
+      setRecordMessage('保存に失敗したよ。通信を確認して、もう一度試してね。');
+    } finally { setRecordSaving(false); }
+  }
+  function retireTrip() { beginTripEnd('リタイア'); }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
     runStartedAtRef.current = null;
@@ -678,6 +728,15 @@ function App() {
   }
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=Math.max(0,routeSeconds-elapsed);
+  const periodDays = Number(recordsPeriod);
+  const chartDays = Array.from({length:periodDays}, (_,i) => {
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(periodDays-1-i));
+    const key = d.toLocaleDateString('sv-SE');
+    const seconds = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
+    return { key, label: periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate()), seconds };
+  });
+  const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
+  const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     <main className="layout">
@@ -765,10 +824,59 @@ function App() {
           <small style={{display:'block',lineHeight:1.5,color:'#9aa9bd'}}>公開すると、アプリを開いている人にニックネーム・仮想位置・走行状態・目的地が表示されるよ。GPSや実際の位置情報は使わないよ。公開をOFFにすると共有から外れるよ。</small>
           <p className="address-message" style={{marginTop:8}}>{presenceStatus || (sharing ? '接続中…' : '公開OFF・友達の車は表示されるよ')}</p>
         </div>
+        <div className="panel" style={{padding:18,marginBottom:16}}>
+          <div className="panel-title"><span className="panel-icon">📊</span><div><h2>勉強記録・分析</h2><p>ドライブごとの勉強時間を振り返ろう</p></div></div>
+          <div style={{display:'flex',gap:8,margin:'12px 0'}}>
+            <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff'}}>日別・7日間</button>
+            <button type="button" onClick={()=>setRecordsPeriod('30')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='30'?'#e9a15d':'#24364d',color:'#fff'}}>日別・30日間</button>
+          </div>
+          <div style={{display:'flex',alignItems:'end',gap:5,height:118,padding:'8px 2px 0',borderBottom:'1px solid #526176'}}>
+            {chartDays.map(day=><div key={day.key} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0}}>
+              <div style={{width:'75%',height:Math.max(day.seconds?5:2,day.seconds/chartMax*88),background:day.seconds?'#e9a15d':'#34465c',borderRadius:'5px 5px 0 0'}}/>
+              <small style={{fontSize:10,color:'#aebdce'}}>{day.label}</small>
+            </div>)}
+          </div>
+          <div style={{marginTop:12,display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+            <span style={{color:'#aebdce',fontSize:12}}>表示期間の合計</span><strong>{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)/3600)}時間{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)%3600/60)}分</strong>
+          </div>
+          <div style={{marginTop:8,display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+            <span style={{color:'#aebdce',fontSize:12}}>全記録の合計</span><strong>{Math.floor(totalStudySeconds/3600)}時間{Math.floor(totalStudySeconds%3600/60)}分</strong>
+          </div>
+          <div style={{marginTop:16,borderTop:'1px solid #34465c',paddingTop:12}}>
+            <strong>最近の勉強記録</strong>
+            {studyRecords.length===0?<p className="empty-history">ドライブを終了すると、ここに記録が表示されるよ。</p>:studyRecords.slice(0,8).map(record=><div key={record.id} style={{padding:'10px 0',borderBottom:'1px solid #34465c'}}>
+              <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><strong style={{fontSize:13}}>{record.subject||'内容未入力'}</strong><b style={{fontSize:12,color:'#f2b477'}}>{Math.floor(record.durationSeconds/3600)}時間{Math.floor(record.durationSeconds%3600/60)}分</b></div>
+              <small style={{display:'block',color:'#aebdce',marginTop:3}}>{new Date(record.endedAt).toLocaleDateString('ja-JP')}・{record.location||'場所未入力'}・{record.fromName} → {record.toName}</small>
+              {record.note&&<small style={{display:'block',color:'#c4d0dd',marginTop:3}}>{record.note}</small>}
+            </div>)}
+          </div>
+          {recordMessage&&<p className="address-message">{recordMessage}</p>}
+        </div>
         <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
         <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
       </aside>
     </main>
+    {pendingTrip&&<div style={{position:'fixed',inset:0,zIndex:2000,background:'rgba(4,10,20,.82)',display:'grid',placeItems:'center',padding:16}}>
+      <div role="dialog" aria-modal="true" aria-label="勉強記録" style={{width:'min(100%,480px)',maxHeight:'90vh',overflowY:'auto',background:'#14243a',color:'#f4f7fb',border:'1px solid #526176',borderRadius:18,padding:20,boxShadow:'0 20px 60px rgba(0,0,0,.45)'}}>
+        <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY SESSION COMPLETE</div>
+        <h2 style={{margin:'6px 0 4px'}}>勉強を記録しよう</h2>
+        <p style={{margin:'0 0 16px',color:'#b7c5d5',fontSize:13}}>{pendingTrip.reason}・{Math.floor(pendingTrip.durationSeconds/3600)}時間{Math.floor(pendingTrip.durationSeconds%3600/60)}分・{pendingTrip.km.toFixed(1)} km</p>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した内容（自由入力）
+          <input value={recordSubject} onChange={e=>setRecordSubject(e.target.value)} maxLength={300} placeholder="例：数学の二次関数、英単語" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
+        </label>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した場所（自由入力）
+          <input value={recordLocation} onChange={e=>setRecordLocation(e.target.value)} maxLength={200} placeholder="例：自宅、図書館、学校" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
+        </label>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>メモ（任意）
+          <textarea value={recordNote} onChange={e=>setRecordNote(e.target.value)} maxLength={500} rows={3} placeholder="今日の気づきや進み具合など" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff',resize:'vertical'}}/>
+        </label>
+        {recordMessage&&<p style={{color:'#ffbd8a',fontSize:13}}>{recordMessage}</p>}
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:16}}>
+          <button type="button" disabled={recordSaving} onClick={saveStudyRecord} style={{flex:1,padding:12,border:0,borderRadius:9,background:'#e9a15d',color:'#182538',fontWeight:700}}>{recordSaving?'保存中…':'記録して終了'}</button>
+          <button type="button" disabled={recordSaving} onClick={completePendingTrip} style={{padding:12,border:'1px solid #718096',borderRadius:9,background:'transparent',color:'#d8e1ec'}}>記録せず終了</button>
+        </div>
+      </div>
+    </div>}
     <footer>STUDY DRIVE <span>小さな一歩が、遠くの景色につながる。</span><span>VERSION 1.0.0</span></footer>
   </div>;
 }

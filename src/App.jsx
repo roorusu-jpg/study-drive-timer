@@ -155,7 +155,8 @@ function MapBounds({ route, start, goal, running, mapView, currentPoint }) {
   const map = useMap();
   useEffect(() => {
     if (running && mapView === 'follow') {
-      map.setView(currentPoint, Math.max(map.getZoom(), 13), { animate: true, duration: 0.7 });
+      if (map.getZoom() < 13) map.setZoom(13, { animate: false });
+      map.panTo(currentPoint, { animate: false });
       return;
     }
     const pts = route.length ? route : [[start.lat,start.lon],[goal.lat,goal.lon]];
@@ -204,6 +205,7 @@ function App() {
   const [roadProfile, setRoadProfile] = useState(null);
   const [routeInfoMessage, setRouteInfoMessage] = useState('');
   const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
+  const [motionElapsed, setMotionElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -217,8 +219,9 @@ function App() {
   const start = currentLocation || places.find(p => p.name === from) || places[6];
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const routeSeconds = roadProfile?.seconds || (routeKm / 45 * 3600);
-  const progress = routeSeconds ? Math.min(100, elapsed / routeSeconds * 100) : 0;
-  const earnedKm = roadProfile ? (() => { let time=elapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
+  const displayElapsed = running ? motionElapsed : elapsed;
+  const progress = routeSeconds ? Math.min(100, displayElapsed / routeSeconds * 100) : 0;
+  const earnedKm = roadProfile ? (() => { let time=displayElapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
   const currentPoint = useMemo(() => {
     if (!route.length) return [start.lat,start.lon];
     const lengths = [];
@@ -247,6 +250,20 @@ function App() {
     if (!running) return;
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
     return () => clearInterval(tickRef.current);
+  }, [running]);
+  useEffect(() => {
+    if (!running) {
+      setMotionElapsed(elapsed);
+      return;
+    }
+    const startedAt = performance.now() - elapsed * 1000;
+    let frameId;
+    const animate = now => {
+      setMotionElapsed((now - startedAt) / 1000);
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
   }, [running]);
   useEffect(() => {
     if (running && routeKm > 0 && elapsed >= routeSeconds) finishTrip();
@@ -408,7 +425,7 @@ function App() {
   }
   async function makeRoute() {
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
-    setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setMapView('overview');setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setMapView('overview');setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     try {
       const costingOptions={auto:{}};
       if(routeMode==='general') {
@@ -531,10 +548,10 @@ function App() {
   function retireTrip() {
     setRunning(false);
     setHistory(h=>[{from:start.name,to:goal.name+'（リタイア）',km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')},...h].slice(0,30));
-    setCurrentLocation({name:goal.name+'への途中',region:'リタイア地点',lat:currentPoint[0],lon:currentPoint[1]});
-    setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setCurrentLocation({name:start.name,region:start.region || '住所から指定',lat:start.lat,lon:start.lon,address:start.address || ''});
+    setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     setCustomGoal(null);
-    setAddressMessage('リタイア地点を次の出発地に設定したよ。次の目的地を選んでね。');
+    setAddressMessage('リタイアしたので、出発地点の「' + start.name + '」に戻ったよ。次の目的地を選んでね。');
   }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;

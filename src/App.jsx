@@ -246,16 +246,13 @@ function App() {
       let data=null;
       let excludedMotorway=false;
       if(routeMode==='general') {
-        try {
-          const preferred=await fetch(base+common+'&exclude=motorway');
-          const preferredData=await preferred.json();
-          if(preferred.ok&&preferredData.code==='Ok'&&preferredData.routes?.length) {
-            data=preferredData;
-            excludedMotorway=true;
-          }
-        } catch {}
-      }
-      if(!data) {
+        const preferred=await fetch(base+common+'&exclude=motorway');
+        if(!preferred.ok) throw new Error('高速道路を除外したルート検索に失敗しました');
+        const preferredData=await preferred.json();
+        if(preferredData.code!=='Ok'||!preferredData.routes?.length) throw new Error('高速道路を避ける一般道ルートが見つかりませんでした。別のルート条件を試してね。');
+        data=preferredData;
+        excludedMotorway=true;
+      } else {
         const res=await fetch(base+common);
         if(!res.ok) throw new Error('ルート検索に失敗しました');
         data=await res.json();
@@ -285,7 +282,7 @@ function App() {
       } else {
         setRouteInfoMessage('道路の種類ごとに80・60・45 km/hで所要時間を計算したよ。');
       }
-    } catch(e) { setError('道路ルートを取得できませんでした。通信を確認して、もう一度試してね。'); setRouteInfoMessage(''); }
+    } catch(e) { setError(routeMode==='general' ? (e.message || '高速道路を避けるルートを取得できませんでした。') : '道路ルートを取得できませんでした。通信を確認して、もう一度試してね。'); setRouteInfoMessage(''); }
     finally { setBusy(false); }
   }
   function finishTrip() {

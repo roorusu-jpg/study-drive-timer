@@ -283,7 +283,7 @@ function App() {
       </section>
       <aside className="side-column">
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
-          {currentLocation ? <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div> : <label>旅のスタート地点<select value={from} onChange={e=>setFrom(e.target.value)}>{places.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>}
+          {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
           <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
           <div className="address-search">

@@ -78,3 +78,16 @@ body{overflow:hidden}
 .route-summary strong small{font-size:9px;font-weight:500;color:#7b8b97;white-space:nowrap}
 .trip-panel>label select{appearance:auto}
 @media(max-width:700px){.speed-rules,.speed-summary,.road-breakdown{font-size:9px;padding:8px 10px;margin:7px 0}.speed-rules strong,.speed-summary strong{font-size:10px}}
+
+
+.ic-settings{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid #e5ebef;border-radius:10px;background:#f8fafb;font-size:10px;color:#526574}
+.ic-settings>strong{font-size:11px;color:#334c60}
+.ic-mode-options{display:flex;gap:14px;flex-wrap:wrap}
+.ic-mode-options label{display:flex;align-items:center;gap:5px;font-size:10px}
+.ic-mode-options input{accent-color:#e98549}
+.ic-settings p{margin:0;line-height:1.5;color:#788894}
+.ic-manual{display:grid;gap:7px}
+.ic-manual label{display:grid;gap:5px;font-size:10px;font-weight:700}
+.ic-manual input{width:100%;border:1px solid #dce4e9;border-radius:8px;background:white;padding:9px;color:#253d50;font:inherit;font-size:11px}
+.ic-manual>button{border:0;border-radius:8px;background:#203d57;color:white;padding:8px;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.ic-selected{color:#4d8a6d;overflow-wrap:anywhere}

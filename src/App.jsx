@@ -766,7 +766,7 @@ function App() {
         const totalSeconds=(Number(gachaData.pointRemainderSeconds)||0)+Math.max(0,Number(trip.durationSeconds)||0);
         const earnedPoints=Math.floor(totalSeconds/60);
         setGachaData(previous=>({...previous,studyPoints:previous.studyPoints+earnedPoints,pointRemainderSeconds:totalSeconds%60}));
-        try { localStorage.setItem('sd_gacha_processed_trips',JSON.stringify([...ledger,tripId].slice(-300))); } catch {}
+        try { localStorage.setItem('sd_gacha_processed_trips',JSON.stringify([...ledger,tripId].slice(-300))); } catch { /* in-memory guard still prevents a second award this session */ }
         if(earnedPoints>0) setGachaNotice('勉強時間に応じて '+earnedPoints+' pt 獲得したよ！');
       }
     }

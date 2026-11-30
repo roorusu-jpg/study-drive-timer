@@ -153,12 +153,23 @@ const kmBetween = (a,b) => {
 };
 function MapBounds({ route, start, goal, running, mapView, currentPoint }) {
   const map = useMap();
+  const previousMode = useRef(null);
   useEffect(() => {
     if (running && mapView === 'follow') {
+      previousMode.current = 'follow';
       if (map.getZoom() < 13) map.setZoom(13, { animate: false });
       map.panTo(currentPoint, { animate: false });
       return;
     }
+    if (running && mapView === 'overview') {
+      if (previousMode.current !== 'overview') {
+        const pts = route.length ? route : [[start.lat,start.lon],[goal.lat,goal.lon]];
+        if (pts.length) map.fitBounds(pts, { padding: [40,40], maxZoom: 9, animate: true, duration: 0.7 });
+      }
+      previousMode.current = 'overview';
+      return;
+    }
+    previousMode.current = 'overview';
     const pts = route.length ? route : [[start.lat,start.lon],[goal.lat,goal.lon]];
     if (pts.length) map.fitBounds(pts, { padding: [40,40], maxZoom: 9, animate: true, duration: 0.7 });
   }, [map, route, start, goal, running, mapView, currentPoint]);

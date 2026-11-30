@@ -91,3 +91,145 @@ body{overflow:hidden}
 .ic-manual input{width:100%;border:1px solid #dce4e9;border-radius:8px;background:white;padding:9px;color:#253d50;font:inherit;font-size:11px}
 .ic-manual>button{border:0;border-radius:8px;background:#203d57;color:white;padding:8px;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .ic-selected{color:#4d8a6d;overflow-wrap:anywhere}
+
+
+/* PREMIUM NAVI — visual refresh only; application logic and controls remain unchanged */
+:root{
+  color-scheme:light;
+  --navy-950:#101c29;--navy-900:#172636;--navy-800:#203448;
+  --navy-700:#30485d;--steel:#8ea0ae;--gold:#c5a46d;--gold-soft:#e5d2ae;
+  --paper:#f5f2eb;--ink:#203142;--muted:#8c9aa5;
+  font-family:'DM Sans','Noto Sans JP',sans-serif;
+}
+.app-shell{background:#dce5e8}
+.topbar{
+  height:70px;padding:0 28px;
+  background:linear-gradient(110deg,#101c29f5,#203448f0);
+  border-bottom:1px solid #c5a46d55;
+  box-shadow:0 8px 30px #101c2940;
+}
+.brand{gap:13px}
+.brand-icon{
+  width:43px;height:43px;border-radius:12px;
+  color:#f3e7d0;background:linear-gradient(145deg,#344b5e,#182837);
+  border:1px solid #c5a46d88;box-shadow:inset 0 1px #ffffff22,0 4px 12px #0003;
+}
+.brand strong{font-size:14px;letter-spacing:2.6px;color:#f4f1e9}
+.brand small{color:#c2b69f;letter-spacing:.35px}
+.top-pill{color:#d1c3a7;font-size:9px;letter-spacing:2px}
+.live-dot{background:#c5a46d;box-shadow:0 0 0 4px #c5a46d22}
+.map-card{background:#dce5e8}
+.map-heading{
+  top:86px;left:24px;padding:13px 17px;
+  background:linear-gradient(145deg,#172636ed,#263c50e8);
+  border:1px solid #c5a46d66;border-radius:13px;
+  box-shadow:0 10px 30px #101c2940;
+}
+.map-heading .eyebrow{color:#d3b77f;font-size:9px;letter-spacing:2.2px}
+.map-heading h2{color:#f5f1e8;font-size:15px;letter-spacing:.4px}
+.map-live{color:#e2d3b6;background:#ffffff12;border:1px solid #c5a46d66;letter-spacing:1.4px}
+.map-legend{
+  left:22px;bottom:16px;padding:11px 15px;
+  color:#e9e3d7;background:#172636eF;border:1px solid #c5a46d55;
+  border-radius:11px;box-shadow:0 8px 24px #101c2940;
+}
+.legend-dot{background:#c5a46d}.legend-dot.car{background:#d7a65e}.legend-dot.goal{background:#91aeb4}
+.legend-line{background:#d3ad70}
+.side-column{
+  top:84px;right:18px;bottom:17px;width:min(390px,calc(100vw - 36px));
+  gap:11px;padding:0 3px 8px 0;scrollbar-color:#a7b0b5 transparent;
+}
+.panel{
+  color:#e9edf0;background:linear-gradient(155deg,rgba(25,42,58,.97),rgba(17,30,43,.97));
+  border:1px solid #c5a46d55;border-radius:15px;
+  box-shadow:0 12px 32px #101c2940,inset 0 1px #ffffff0b;
+  backdrop-filter:blur(18px);
+}
+.panel-title{gap:12px;margin-bottom:16px}
+.panel-icon{
+  width:39px;height:39px;border-radius:11px;
+  color:#e7d4ad;background:linear-gradient(145deg,#34495b,#203448);
+  border:1px solid #c5a46d66;box-shadow:inset 0 1px #ffffff16;
+}
+.panel-title h2{color:#f4f0e8;font-size:15px;letter-spacing:.3px}
+.panel-title p{color:#a7b2ba}
+.trip-panel>label{color:#c5d0d6}
+.trip-panel select,.ic-manual input,.address-search input{
+  color:#edf0f1;background:#101e2b;border:1px solid #536677;border-radius:9px;
+}
+.trip-panel select:focus,.ic-manual input:focus,.address-search input:focus{
+  outline:none;border-color:#c5a46d;box-shadow:0 0 0 2px #c5a46d25;
+}
+.route-connector{color:#b5a27f}
+.route-connector span{background:#64717a}
+.current-departure,.ic-settings,.speed-rules,.speed-summary,.road-breakdown,.address-search{
+  color:#cbd4d9;background:#203448;border:1px solid #71808c55;border-radius:10px;
+}
+.current-departure>span{color:#d2b77f}
+.current-departure strong{color:#f3e7d0}
+.current-departure small,.ic-settings p{color:#aebbc3}
+.current-departure button{color:#dfbd83}
+.ic-settings>strong,.speed-rules strong,.speed-summary strong{color:#ead9b8}
+.ic-mode-options label,.ic-manual label{color:#d4dce0}
+.ic-mode-options input{accent-color:#c5a46d}
+.ic-manual>button,.address-search-btn{
+  color:#f4efe5;background:#40586b;border:1px solid #8b9aa4;border-radius:8px;
+}
+.ic-selected,.address-selected{color:#b9d4c5}
+.address-search>label{color:#d8c7a4}
+.address-results button{
+  color:#edf0f1;background:#263d50;border:1px solid #657786;border-radius:8px;
+}
+.address-results button:hover{background:#344d60;border-color:#c5a46d}
+.address-results small{color:#b4c0c7}
+.address-message{color:#c7d2d7}
+.primary-btn{
+  color:#172636;background:linear-gradient(115deg,#e3cfaa,#bd9c64);
+  border:1px solid #f1dfbd;box-shadow:0 5px 15px #090f172e;
+  letter-spacing:.2px;
+}
+.primary-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.route-summary{color:#c8d1d7;background:#101e2b;border:1px solid #536677}
+.route-summary strong{color:#e2c18a}
+.route-summary strong small{color:#aab7c0}
+.timer-display{
+  color:#f4e5c5;font-size:42px;letter-spacing:3px;
+  text-shadow:0 0 24px #c5a46d22;font-variant-numeric:tabular-nums;
+}
+.timer-caption{color:#aab8c1}
+.start-btn{
+  color:#172636;background:linear-gradient(115deg,#e3cfaa,#bd9c64);
+  border:1px solid #f1dfbd;
+}
+.pause-btn{color:#e6e9eb;background:#34495b;border:1px solid #647786}
+.speed-summary span{color:#b8c5cc}
+.progress-label,.progress-foot{color:#b6c2c9}
+.progress-label strong{color:#e2c18a}
+.progress-track{background:#34495b}
+.progress-fill{background:linear-gradient(90deg,#e8d6b2,#bd9658);box-shadow:0 0 12px #c5a46d55}
+.empty-history{color:#aab7c0}
+.history-row{border-top-color:#ffffff18}
+.history-row strong{color:#edf0f1}
+.history-row small{color:#a6b3bb}
+.history-row b{color:#e2c18a}
+.error{color:#ffb4a9}
+.map-credit{color:#d4dce0;background:#172636dd;border:1px solid #c5a46d44}
+.map-hint{
+  color:#f0ede6;background:#172636ed;border:1px solid #c5a46d77;
+  box-shadow:0 12px 32px #101c2955;
+}
+.map-hint small{color:#b8c4cb}
+footer{color:#e8dfce;background:#172636;border-top:1px solid #c5a46d55}
+footer span{color:#b5c0c7}
+@media(max-width:700px){
+  .topbar{height:58px;padding:0 14px}
+  .map-heading{top:68px;left:10px}
+  .side-column{
+    bottom:8px;max-height:45dvh;
+    background:transparent;
+  }
+  .panel{box-shadow:0 8px 25px #101c2945}
+  .map-legend{bottom:calc(45dvh + 18px);left:8px}
+  .map-credit{bottom:calc(45dvh + 2px);left:8px}
+  .timer-display{font-size:31px}
+}

@@ -257,6 +257,7 @@ function App() {
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
   const tickRef = useRef(null);
+  const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const routeSeconds = roadProfile?.seconds || (routeKm / 45 * 3600);
@@ -340,9 +341,30 @@ function App() {
     return () => window.removeEventListener('pagehide', saveState);
   }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView, history]);
   useEffect(() => {
-    if (!running) return;
-    tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);
-    return () => clearInterval(tickRef.current);
+    if (!running) {
+      runStartedAtRef.current = null;
+      return;
+    }
+    if (runStartedAtRef.current === null) runStartedAtRef.current = Date.now() - elapsed * 1000;
+    const syncElapsed = () => {
+      if (runStartedAtRef.current !== null) {
+        setElapsed(Math.max(0, (Date.now() - runStartedAtRef.current) / 1000));
+      }
+    };
+    syncElapsed();
+    tickRef.current = setInterval(syncElapsed, 1000);
+    const handleReturn = () => {
+      if (document.visibilityState === 'visible') syncElapsed();
+    };
+    document.addEventListener('visibilitychange', handleReturn);
+    window.addEventListener('focus', handleReturn);
+    window.addEventListener('pageshow', handleReturn);
+    return () => {
+      clearInterval(tickRef.current);
+      document.removeEventListener('visibilitychange', handleReturn);
+      window.removeEventListener('focus', handleReturn);
+      window.removeEventListener('pageshow', handleReturn);
+    };
   }, [running]);
   useEffect(() => {
     if (!running) {
@@ -631,6 +653,7 @@ function App() {
     } finally { setBusy(false); }
   }
   function finishTrip() {
+    runStartedAtRef.current = null;
     setRunning(false);
     setHistory(h=>[{from:start.name,to:goal.name,km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')} ,...h].slice(0,30));
     setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
@@ -639,6 +662,7 @@ function App() {
     setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
   }
   function retireTrip() {
+    runStartedAtRef.current = null;
     setRunning(false);
     setHistory(h=>[{from:start.name,to:goal.name+'（リタイア）',km:Math.min(earnedKm,routeKm),minutes:Math.floor(elapsed/60),date:new Date().toLocaleDateString('ja-JP')},...h].slice(0,30));
     setCurrentLocation({name:start.name,region:start.region || '住所から指定',lat:start.lat,lon:start.lon,address:start.address || ''});
@@ -648,6 +672,7 @@ function App() {
   }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;
+    runStartedAtRef.current = null;
     setRunning(false); setElapsed(0); setRoute([]); setRouteKm(0);
     setCurrentLocation(null); setFrom('千葉'); setRoadProfile(null);
   }
@@ -728,7 +753,7 @@ function App() {
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>
-          <div className="timer-actions"><button className="start-btn" onClick={()=>{setMapView('follow');setRunning(true);}} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
+          <div className="timer-actions"><button className="start-btn" onClick={()=>{runStartedAtRef.current=Date.now()-elapsed*1000;setMapView('follow');setRunning(true);}} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
           <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}

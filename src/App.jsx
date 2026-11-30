@@ -61,6 +61,7 @@ const destinationSpots = [
 ];
 
 const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
+const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 const exitIcIcon = L.divIcon({ className: 'ic-marker ic-exit-marker', html: '<span>⬇️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
@@ -211,6 +212,11 @@ function MapResize() {
 }
 function App() {
   const savedStateRef = useRef(null);
+  const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
+  const [sharing, setSharing] = useState(() => safeRead('sd_sharing', 'false') === 'true');
+  const [presenceUsers, setPresenceUsers] = useState([]);
+  const [presenceStatus, setPresenceStatus] = useState('');
+  const [sessionId] = useState(() => { let id = safeRead('sd_presence_id', ''); if (!id) { id = globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); try { localStorage.setItem('sd_presence_id', id); } catch {} } return id; });
   if (savedStateRef.current === null) savedStateRef.current = loadDriveState();
   const saved = savedStateRef.current;
   const [from, setFrom] = useState(saved?.from || '千葉');
@@ -272,6 +278,40 @@ function App() {
     }
     return route[route.length-1];
   },[route,earnedKm,start]);
+  useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
+  useEffect(() => {
+    let active = true;
+    const sendPresence = async () => {
+      if (!sharing || !nickname.trim()) return;
+      try {
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, nickname, lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name }) });
+        if (!response.ok) throw new Error('共有に接続できません');
+        if (active) setPresenceStatus('共有中');
+      } catch { if (active) setPresenceStatus('接続待ち'); }
+    };
+    if (sharing && nickname.trim()) {
+      sendPresence();
+      const timer = setInterval(sendPresence, 20000);
+      return () => { active = false; clearInterval(timer); };
+    }
+    setPresenceStatus('');
+    fetch('https://study-drive-presence-api.onrender.com/api/presence/' + sessionId, { method: 'DELETE', keepalive: true }).catch(() => {});
+    return () => { active = false; };
+  }, [sharing, nickname, sessionId, currentPoint, running, goal.name]);
+  useEffect(() => {
+    let active = true;
+    const loadPresence = async () => {
+      try {
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence');
+        if (!response.ok) throw new Error('offline');
+        const data = await response.json();
+        if (active) setPresenceUsers(Array.isArray(data.users) ? data.users : []);
+      } catch { /* https://study-drive-presence-api.onrender.com may be waking from its free tier sleep */ }
+    };
+    loadPresence();
+    const timer = setInterval(loadPresence, 15000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
   useEffect(() => { try { localStorage.setItem('sd_elapsed', String(elapsed)); } catch {} }, [elapsed]);
   useEffect(() => { try { localStorage.setItem('sd_history', JSON.stringify(history)); } catch {} }, [history]);
   useEffect(() => {
@@ -612,7 +652,7 @@ function App() {
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=Math.max(0,routeSeconds-elapsed);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
     <main className="layout">
       <section className="main-column">
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
@@ -634,7 +674,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker><MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}
+              {route.length>0 && <><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={route.slice(0,Math.max(2,Math.floor(route.length*Math.min(1,earnedKm/Math.max(routeKm,1)))+1))} pathOptions={{color:'#f28b45',weight:6}}/><Marker position={[start.lat,start.lon]} icon={pinIcon}><Popup>出発地：{start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&presenceUsers.filter(u=>u.id!==sessionId).map(u=><Marker key={u.id} position={[u.lat,u.lon]} icon={friendCarIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>)}
             </MapContainer>
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">
               <button type="button" className={mapView==='follow'?'active':''} onClick={()=>setMapView('follow')} aria-pressed={mapView==='follow'}>🚙 車を追う</button>
@@ -690,6 +730,13 @@ function App() {
           <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
+        </div>
+        <div className="panel" style={{padding:18,marginBottom:16}}>
+          <div className="panel-title"><span className="panel-icon">👥</span><div><h2>友達と一緒に勉強</h2><p>仮想の車の位置だけを共有するよ</p></div></div>
+          <label style={{display:'block',marginBottom:10}}>ニックネーム<input value={nickname} maxLength={16} onChange={e=>setNickname(e.target.value)} placeholder="例：ドライブ太郎" style={{display:'block',width:'100%',marginTop:6}} /></label>
+          <label style={{display:'flex',gap:8,alignItems:'center',marginBottom:8}}><input type="checkbox" checked={sharing} onChange={e=>setSharing(e.target.checked)} disabled={!nickname.trim()} /> 自分の車を友達に公開する</label>
+          <small style={{display:'block',lineHeight:1.5,color:'#9aa9bd'}}>公開すると、アプリを開いている人にニックネーム・仮想位置・走行状態・目的地が表示されるよ。GPSや実際の位置情報は使わないよ。公開をOFFにすると共有から外れるよ。</small>
+          <p className="address-message" style={{marginTop:8}}>{presenceStatus || (sharing ? '接続中…' : '公開OFF・友達の車は表示されるよ')}</p>
         </div>
         <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
         <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>

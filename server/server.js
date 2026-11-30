@@ -62,6 +62,21 @@ app.get('/api/study-records', async (req, res) => {
     res.json({ records: result.rows });
   } catch (error) { console.error(error); res.status(503).json({ error: 'records_unavailable' }); }
 });
+app.post('/api/study-records/nickname', async (req, res) => {
+  const body = req.body || {};
+  const ownerId = String(body.ownerId || '');
+  if (!/^[a-f0-9-]{20,40}$/i.test(ownerId)) return res.status(400).json({ error: 'invalid_owner' });
+  const nickname = String(body.nickname || '').trim().replace(/[<>]/g, '').slice(0, 16);
+  if (!nickname) return res.status(400).json({ error: 'invalid_nickname' });
+  try {
+    const result = await pool.query(
+      'UPDATE study_records SET nickname=$2 WHERE owner_id=$1',
+      [ownerId, nickname]
+    );
+    res.json({ updated: result.rowCount });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'nickname_update_failed' }); }
+});
+
 app.get('/api/leaderboard', async (req, res) => {
   const period = String(req.query.period || 'day');
   if (!['day', 'week', 'month', 'total'].includes(period)) return res.status(400).json({ error: 'invalid_period' });

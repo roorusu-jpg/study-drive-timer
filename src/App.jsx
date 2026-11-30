@@ -73,6 +73,25 @@ const safeRead = (key, fallback) => {
     return fallback;
   }
 };
+const loadDriveState = () => {
+  try {
+    const saved = JSON.parse(safeRead('sd_drive_state', 'null'));
+    if (!saved || typeof saved !== 'object') return null;
+    const wasRunning = saved.running === true;
+    const baseElapsed = Math.max(0, Number(saved.elapsed) || 0);
+    const savedAt = Number(saved.savedAt) || Date.now();
+    return {
+      ...saved,
+      elapsed: baseElapsed + (wasRunning ? Math.max(0, (Date.now() - savedAt) / 1000) : 0),
+      running: wasRunning,
+      route: Array.isArray(saved.route) ? saved.route : [],
+      routeKm: Math.max(0, Number(saved.routeKm) || 0),
+      history: Array.isArray(saved.history) ? saved.history : []
+    };
+  } catch {
+    return null;
+  }
+};
 const safeHistory = () => {
   try {
     const value = JSON.parse(safeRead('sd_history', '[]'));
@@ -191,41 +210,45 @@ function MapResize() {
   return null;
 }
 function App() {
-  const [from, setFrom] = useState('千葉');
+  const savedStateRef = useRef(null);
+  if (savedStateRef.current === null) savedStateRef.current = loadDriveState();
+  const saved = savedStateRef.current;
+  const [from, setFrom] = useState(saved?.from || '千葉');
   const [currentLocation, setCurrentLocation] = useState(() => {
+    if (saved && Object.prototype.hasOwnProperty.call(saved, 'currentLocation')) return saved.currentLocation;
     try { return JSON.parse(safeRead('sd_current_location', 'null')); } catch { return null; }
   });
-  const [to, setTo] = useState('金閣寺');
-  const [customGoal, setCustomGoal] = useState(null);
-  const [addressQuery, setAddressQuery] = useState('');
+  const [to, setTo] = useState(saved?.to || '金閣寺');
+  const [customGoal, setCustomGoal] = useState(saved?.customGoal || null);
+  const [addressQuery, setAddressQuery] = useState(saved?.addressQuery || '');
   const [addressResults, setAddressResults] = useState([]);
   const [addressBusy, setAddressBusy] = useState(false);
-  const [addressMessage, setAddressMessage] = useState('');
-  const [route, setRoute] = useState([]);
-  const [routeKm, setRouteKm] = useState(0);
-  const [routeMode, setRouteMode] = useState('recommended');
-  const [icMode, setIcMode] = useState('auto');
-  const [entryQuery, setEntryQuery] = useState('');
-  const [exitQuery, setExitQuery] = useState('');
+  const [addressMessage, setAddressMessage] = useState(saved?.addressMessage || '');
+  const [route, setRoute] = useState(saved?.route || []);
+  const [routeKm, setRouteKm] = useState(saved?.routeKm || 0);
+  const [routeMode, setRouteMode] = useState(saved?.routeMode || 'recommended');
+  const [icMode, setIcMode] = useState(saved?.icMode || 'auto');
+  const [entryQuery, setEntryQuery] = useState(saved?.entryQuery || '');
+  const [exitQuery, setExitQuery] = useState(saved?.exitQuery || '');
   const [entryResults, setEntryResults] = useState([]);
   const [exitResults, setExitResults] = useState([]);
-  const [entryIC, setEntryIC] = useState(null);
-  const [exitIC, setExitIC] = useState(null);
+  const [entryIC, setEntryIC] = useState(saved?.entryIC || null);
+  const [exitIC, setExitIC] = useState(saved?.exitIC || null);
   const [icBusy, setIcBusy] = useState(false);
   const [icMessage, setIcMessage] = useState('');
-  const [roadProfile, setRoadProfile] = useState(null);
-  const [routeInfoMessage, setRouteInfoMessage] = useState('');
-  const [elapsed, setElapsed] = useState(() => Number(safeRead('sd_elapsed', '0')) || 0);
-  const [motionElapsed, setMotionElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
+  const [roadProfile, setRoadProfile] = useState(saved?.roadProfile || null);
+  const [routeInfoMessage, setRouteInfoMessage] = useState(saved?.routeInfoMessage || '');
+  const [elapsed, setElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
+  const [motionElapsed, setMotionElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
+  const [running, setRunning] = useState(saved?.running || false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [tileProvider, setTileProvider] = useState('osm');
+  const [tileProvider, setTileProvider] = useState(saved?.tileProvider || 'osm');
   const [tileError, setTileError] = useState(false);
-  const [mapView, setMapView] = useState('overview');
+  const [mapView, setMapView] = useState(saved?.mapView || 'overview');
   
   const [tab, setTab] = useState('drive');
-  const [history, setHistory] = useState(safeHistory);
+  const [history, setHistory] = useState(() => saved?.history || safeHistory());
   const tickRef = useRef(null);
   const start = currentLocation || places.find(p => p.name === from) || places[6];
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
@@ -257,6 +280,23 @@ function App() {
       else localStorage.removeItem('sd_current_location');
     } catch {}
   }, [currentLocation]);
+  useEffect(() => {
+    const saveState = () => {
+      try {
+        localStorage.setItem('sd_drive_state', JSON.stringify({
+          from, currentLocation, to, customGoal, addressQuery, addressMessage,
+          route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
+          roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView,
+          history, savedAt: Date.now()
+        }));
+      } catch (storageError) {
+        console.warn('ドライブ状態を保存できませんでした', storageError);
+      }
+    };
+    saveState();
+    window.addEventListener('pagehide', saveState);
+    return () => window.removeEventListener('pagehide', saveState);
+  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView, history]);
   useEffect(() => {
     if (!running) return;
     tickRef.current = setInterval(() => setElapsed(v => v + 1), 1000);

@@ -13,6 +13,7 @@ class AppErrorBoundary extends React.Component {
     return { error };
   }
   componentDidCatch(error, info) {
+    this.setState({ componentStack: info?.componentStack || '' });
     console.error('Study Drive render error:', error, info);
   }
   render() {
@@ -20,7 +21,12 @@ class AppErrorBoundary extends React.Component {
       return <main style={{fontFamily:'sans-serif',padding:'28px',color:'#24384a',lineHeight:1.7}}>
         <h1>アプリの起動中にエラーが発生しました</h1>
         <p>原因を確認するため、次のエラー内容を開発側に送ってね。</p>
-        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#f1f4f6',padding:'14px',borderRadius:'8px'}}>{String(this.state.error?.stack || this.state.error)}</pre>
+        <h2>エラーの内容</h2>
+        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#f1f4f6',padding:'14px',borderRadius:'8px'}}>{String(this.state.error?.name || 'Error')}: {String(this.state.error?.message || this.state.error)}</pre>
+        <h2>発生場所の情報</h2>
+        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#f1f4f6',padding:'14px',borderRadius:'8px'}}>{String(this.state.error?.stack || 'スタック情報なし')}</pre>
+        <h2>画面構成の情報</h2>
+        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#f1f4f6',padding:'14px',borderRadius:'8px'}}>{String(this.state.componentStack || '情報なし')}</pre>
         <button onClick={() => location.reload()} style={{padding:'12px 18px'}}>再読み込み</button>
       </main>;
     }

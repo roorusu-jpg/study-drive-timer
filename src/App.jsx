@@ -60,7 +60,7 @@ const destinationSpots = [
   { name: '那覇空港', region: '沖縄県・空港', lat: 26.1958, lon: 127.6459 }
 ];
 
-const carIcon = L.divIcon({ className: 'car-marker', html: '<span>🚙</span>', iconSize: [38, 38], iconAnchor: [19, 19] });
+const makeCarIcon = (color, model, heading) => { const sizes = { compact:[30,38], sedan:[32,40], suv:[36,42], sports:[30,40] }; const [w,h] = sizes[model] || sizes.sedan; const body = model === 'sports' ? 'M16 3 Q23 5 24 13 L25 31 Q24 37 16 39 Q8 37 7 31 L8 13 Q9 5 16 3Z' : model === 'suv' ? 'M8 2 Q4 3 4 9 L4 33 Q4 39 9 40 L23 40 Q28 39 28 33 L28 9 Q28 3 24 2Z' : 'M9 2 Q5 3 5 9 L5 32 Q5 38 10 39 L22 39 Q27 38 27 32 L27 9 Q27 3 23 2Z'; const svg = `<svg viewBox="0 0 32 42" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg"><path d="${body}" fill="${color}" stroke="#172636" stroke-width="1.8"/><path d="M10 10 Q16 7 22 10 L23 17 L9 17Z" fill="#b9d8e5" stroke="#172636" stroke-width="1"/><path d="M9 26 L23 26 L22 32 Q16 35 10 32Z" fill="#8eafbf" stroke="#172636" stroke-width="1"/><path d="M3 11h3v7H3M26 11h3v7h-3M3 27h3v7H3M26 27h3v7h-3" fill="#172636"/><path d="M12 4h8" stroke="#fff4d6" stroke-width="2" stroke-linecap="round"/></svg>`; return L.divIcon({className:'car-marker',html:`<div class="custom-car-rotor" style="transform:rotate(${heading}deg)">${svg}</div>`,iconSize:[w,h],iconAnchor:[w/2,h/2]}); };
 const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
@@ -253,6 +253,8 @@ function App() {
   const [tileProvider, setTileProvider] = useState(saved?.tileProvider || 'osm');
   const [tileError, setTileError] = useState(false);
   const [mapView, setMapView] = useState(saved?.mapView || 'overview');
+  const [carColor, setCarColor] = useState(() => safeRead('sd_car_color', '#e85d4a'));
+  const [carModel, setCarModel] = useState(() => safeRead('sd_car_model', 'sedan'));
   
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
@@ -289,6 +291,9 @@ function App() {
     }
     return route[route.length-1];
   },[route,earnedKm,start]);
+  const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
+  const carIcon = useMemo(() => makeCarIcon(carColor, carModel, carHeading), [carColor, carModel, carHeading]);
+  useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); localStorage.setItem('sd_car_model', carModel); } catch {} }, [carColor, carModel]);
   presencePayloadRef.current = { lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
   useEffect(() => {
@@ -347,7 +352,7 @@ function App() {
           from, currentLocation, to, customGoal, addressQuery, addressMessage,
           route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
           roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView,
-          history, savedAt: Date.now()
+          history, carColor, carModel, savedAt: Date.now()
         }));
       } catch (storageError) {
         console.warn('ドライブ状態を保存できませんでした', storageError);
@@ -827,6 +832,7 @@ function App() {
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
         </div>
+        <div className="panel car-custom-panel"><div className="panel-title"><span className="panel-icon">🎨</span><div><h2>車のカスタマイズ</h2><p>自分だけのマイカーにしよう</p></div></div><label>車のタイプ<select value={carModel} onChange={e=>setCarModel(e.target.value)}><option value="compact">コンパクト</option><option value="sedan">セダン</option><option value="suv">SUV</option><option value="sports">スポーツ</option></select></label><div className="car-color-label">ボディカラー</div><div className="car-color-options">{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div><p className="car-preview-note">選んだ車は地図上の自分の車に反映されるよ。</p></div>
         <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">👥</span><div><h2>友達と一緒に勉強</h2><p>仮想の車の位置だけを共有するよ</p></div></div>
           <label style={{display:'block',marginBottom:10}}>ニックネーム<input value={nickname} maxLength={16} onChange={e=>setNickname(e.target.value)} placeholder="例：ドライブ太郎" style={{display:'block',width:'100%',marginTop:6}} /></label>

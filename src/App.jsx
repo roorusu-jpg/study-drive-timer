@@ -41,7 +41,16 @@ const safeRead = (key, fallback) => {
 const safeHistory = () => {
   try {
     const value = JSON.parse(safeRead('sd_history', '[]'));
-    return Array.isArray(value) ? value : [];
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter(item => item && typeof item === 'object')
+      .map(item => ({
+        from: String(item.from ?? '不明'),
+        to: String(item.to ?? '不明'),
+        km: Number.isFinite(Number(item.km)) ? Number(item.km) : 0,
+        minutes: Number.isFinite(Number(item.minutes)) ? Number(item.minutes) : 0,
+        date: String(item.date ?? '')
+      }));
   } catch {
     return [];
   }

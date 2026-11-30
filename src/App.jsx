@@ -97,7 +97,7 @@ function buildRoadProfile(candidate) {
     const distance = (step.distance || 0) / 1000;
     const label = ((step.name || '') + ' ' + (step.ref || '')).toLowerCase();
     let type = 'local';
-    if (/高速|自動車道|motorway|\b[ec][0-9]+[a-z]?\b/.test(label)) type = 'highway';
+    if (/高速|自動車道|有料道路|京葉道路|東関東道|館山道|首都高|アクアライン|常磐道|東北道|関越道|中央道|東名|新東名|名神|新名神|山陽道|中国道|九州道|道央道|道東道|道北道|伊勢湾岸道|阪神高速|名古屋高速|広島高速|福岡高速|motorway|(?:^|\\s)(?:e|c|k|a)[0-9]{1,3}[a-z]?(?:\\s|$)/.test(label)) type = 'highway';
     else if (/国道|県道|trunk|primary|secondary|tertiary|\b(r|route)[ -]?[0-9]+/.test(label)) type = 'main';
     totals[type] += distance;
     if (distance > 0) segments.push({distanceKm:distance,speed:SPEEDS[type],type});
@@ -239,20 +239,52 @@ function App() {
   }
   async function makeRoute() {
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
-    setBusy(true);setError('');setRouteInfoMessage('複数のルートを比較中…');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setBusy(true);setError('');setRouteInfoMessage(routeMode==='general'?'高速道路を避けるルートを優先して検索中…':'複数のルートを比較中…');setRunning(false);setElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     try {
-      const url='https://router.project-osrm.org/route/v1/driving/'+start.lon+','+start.lat+';'+goal.lon+','+goal.lat+'?overview=full&geometries=geojson&steps=true&alternatives=3';
-      const res=await fetch(url); if(!res.ok) throw new Error('ルート検索に失敗しました');
-      const data=await res.json(); if(data.code!=='Ok'||!data.routes?.length) throw new Error('この区間のルートが見つかりませんでした');
+      const base='https://router.project-osrm.org/route/v1/driving/'+start.lon+','+start.lat+';'+goal.lon+','+goal.lat;
+      const common='?overview=full&geometries=geojson&steps=true&alternatives=3';
+      let data=null;
+      let excludedMotorway=false;
+      if(routeMode==='general') {
+        try {
+          const preferred=await fetch(base+common+'&exclude=motorway');
+          const preferredData=await preferred.json();
+          if(preferred.ok&&preferredData.code==='Ok'&&preferredData.routes?.length) {
+            data=preferredData;
+            excludedMotorway=true;
+          }
+        } catch {}
+      }
+      if(!data) {
+        const res=await fetch(base+common);
+        if(!res.ok) throw new Error('ルート検索に失敗しました');
+        data=await res.json();
+      }
+      if(data.code!=='Ok'||!data.routes?.length) throw new Error('この区間のルートが見つかりませんでした');
       const candidates=data.routes.map((candidate,index)=>({candidate,index,profile:buildRoadProfile(candidate)}));
       let chosen=candidates[0];
       if(routeMode==='distance') chosen=candidates.reduce((a,b)=>a.candidate.distance<=b.candidate.distance?a:b);
       else if(routeMode==='highway') chosen=candidates.reduce((a,b)=>a.profile.totals.highway>=b.profile.totals.highway?a:b);
-      else if(routeMode==='general') chosen=candidates.reduce((a,b)=>a.profile.totals.main>=b.profile.totals.main?a:b);
+      else if(routeMode==='general') chosen=candidates.reduce((a,b)=>{
+        const ah=a.profile.totals.highway, bh=b.profile.totals.highway;
+        if(Math.abs(ah-bh)>0.05) return ah<bh?a:b;
+        const ag=a.profile.totals.main+a.profile.totals.local;
+        const bg=b.profile.totals.main+b.profile.totals.local;
+        return ag>=bg?a:b;
+      });
       else chosen=candidates.reduce((a,b)=>a.profile.seconds<=b.profile.seconds?a:b);
       setRoute(chosen.candidate.geometry.coordinates.map(([lon,lat])=>[lat,lon]));
       setRouteKm(chosen.candidate.distance/1000); setRoadProfile(chosen.profile);
-      setRouteInfoMessage('道路の種類ごとに80・60・45 km/hで所要時間を計算したよ。');
+      if(routeMode==='general') {
+        const highwayKm=chosen.profile.totals.highway;
+        setRouteInfoMessage(excludedMotorway
+          ? '高速道路を除外して一般道ルートを検索したよ。'
+          : highwayKm<0.1
+            ? '一般道中心のルートを選んだよ。'
+            : '高速道路の利用が最も少ない候補を選んだよ。区間によっては高速道路を完全に避けられない場合があるよ。');
+      } else {
+        setRouteInfoMessage('道路の種類ごとに80・60・45 km/hで所要時間を計算したよ。');
+      }
     } catch(e) { setError('道路ルートを取得できませんでした。通信を確認して、もう一度試してね。'); setRouteInfoMessage(''); }
     finally { setBusy(false); }
   }

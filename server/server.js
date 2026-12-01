@@ -161,6 +161,7 @@ app.post('/api/radio/sync', async (req, res) => {
   const videoId = String(body.currentVideoId || '');
   const currentIndex = Math.max(0, Math.min(299, Math.floor(Number(body.currentIndex) || 0)));
   const position = Math.max(0, Math.min(86400, Number(body.positionSeconds) || 0));
+  const queue = Array.isArray(body.queue) ? body.queue.filter(id => /^[a-zA-Z0-9_-]{6,20}$/.test(String(id))).slice(0, 300) : [];
   if (!/^[a-f0-9-]{20,40}$/i.test(sessionId) || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return res.status(400).json({ error: 'invalid_radio_state' });
   try {
     const result = await pool.query(`

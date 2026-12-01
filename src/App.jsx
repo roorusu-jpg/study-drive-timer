@@ -130,6 +130,45 @@ const ITEM_CATALOG = [
   ...[['dust','ダスト','銀白色のきらめきが残る','✧','#d9e8ff'],['soft-dot','ソフトドット','パールのような光が残る','◈','#c7dcf5'],['blue-star','ブルースター','鮮やかな青い星が輝く','✦','#4fc3ff'],['green-leaf','グリーンリーフ','小さな葉の模様が残る','❧','#62b58a'],['violet-spark','バイオレットスパーク','紫の魔法火花がきらめく','✧','#d18aff'],['red-flare','レッドフレア','赤い光のしずくが残る','◆','#e66a59'],['golden-star','ゴールデンスター','黄金の星が豪華に輝く','★','#ffd45e'],['ice-crystal','アイスクリスタル','氷の結晶が残る','❄','#79c9ee'],['rainbow','レインボー','虹色の光点が残る','✦','#df9bdc'],['celestial','セレスティアル','白金と虹色の星が舞う','✧','#fff0a8']].map(([id,name,desc,mark,color],i)=>({id:'trail-'+id,type:'trail',rarity:['N','N','R','R','SR','SR','SSR','SSR','UR','UR'][i],name,desc,mark,color}))
 ];
 const ITEM_TYPE_LABEL = {frame:'ネームフレーム',aura:'オーラ',trail:'足跡'};
+
+const DISTANCE_TITLES = [
+  [10,'はじめての旅人','🔰','#62c879'],
+  [25,'見習いドライバー','🚙','#65c6a0'],
+  [50,'街の探検家','🧭','#58b9c9'],
+  [100,'百キロの旅人','🛣️','#55a9e8'],
+  [200,'道路の常連','🚗','#4f91dc'],
+  [350,'ロードランナー','💨','#4e83d5'],
+  [500,'長距離ドライバー','🏁','#6479dc'],
+  [750,'旅の達人','⭐','#7d73d8'],
+  [1000,'千キロの覇者','🏆','#9670d7'],
+  [1500,'道の開拓者','🧭','#a16bd2'],
+  [2000,'ロードマスター','👑','#b46bd1'],
+  [3000,'旅路の守護者','🛡️','#c16bc1'],
+  [4000,'全国への挑戦者','🗾','#ce78ae'],
+  [5000,'グランドツアラー','🏎️','#d68b79'],
+  [7500,'道を極めし者','✨','#dfa65f'],
+  [10000,'万里の旅人','🌏','#e6bd58'],
+  [15000,'道路の伝説','🌟','#e9c45b'],
+  [20000,'果てなき旅人','🌌','#e8b85b'],
+  [25000,'レジェンドドライバー','🏅','#edaa62'],
+  [30000,'日本縦横無尽','🗾','#ed9568'],
+  [40000,'道の支配者','♛','#e98578'],
+  [50000,'アルティメットツアラー','💎','#df82b5'],
+  [60000,'永遠の旅人','♾️','#c78be0'],
+  [75000,'道路の神話','🌠','#b69be8'],
+  [100000,'インフィニティドライバー','∞','#a8a5f0'],
+  [125000,'星間旅行者','🪐','#9cabe9'],
+  [150000,'銀河の旅人','🌌','#91bce8'],
+  [200000,'時空の開拓者','⏳','#a4c6ed'],
+  [250000,'究極の旅路','💠','#c1d6ed'],
+  [300000,'エターナルドライバー','👑','#f0d68a']
+];
+const getDistanceTitle = distance => {
+  let result = null;
+  for (const entry of DISTANCE_TITLES) if (distance >= entry[0]) result = { km:entry[0], name:entry[1], mark:entry[2], color:entry[3] };
+  else break;
+  return result;
+};
 const loadGachaState = () => {
   try {
     const saved=JSON.parse(safeRead('sd_gacha_state','null'));
@@ -502,6 +541,10 @@ function App() {
   
   const [tab, setTab] = useState('drive');
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
+  const [totalDistanceKm,setTotalDistanceKm] = useState(() => {
+    const stored=safeRead('sd_total_distance_km',null);
+    return stored!==null && Number.isFinite(Number(stored)) ? Math.max(0,Number(stored)) : (saved?.history || safeHistory()).reduce((sum,item)=>sum+Math.max(0,Number(item.km)||0),0);
+  });
   const [studyRecords, setStudyRecords] = useState([]);
   const [pendingTrip, setPendingTrip] = useState(null);
   const [recordSubject, setRecordSubject] = useState('国語');
@@ -569,14 +612,16 @@ function App() {
   const equippedFrame = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.frame);
   const equippedAura = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.aura);
   const equippedTrail = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.trail);
+  const distanceTitle = getDistanceTitle(totalDistanceKm);
   const nameplateIcon = useMemo(()=>{
     const color=(equippedFrame&&equippedFrame.color)||'#aeb8c2';
     const rarity=(equippedFrame&&equippedFrame.rarity)||'N';
     const frameId=(equippedFrame&&equippedFrame.id)||'frame-default';
     const mark=(equippedFrame&&equippedFrame.mark)||'◆';
     const name=escapeHtml(nickname||'あなた');
-    return L.divIcon({className:'nameplate-marker',html:'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[170,34],iconAnchor:[85,43]});
-  },[equippedFrame?.id,nickname]);
+    const title=distanceTitle?'<span class="distance-title-badge" style="--title-color:'+distanceTitle.color+'"><i>'+distanceTitle.mark+'</i><b>'+escapeHtml(distanceTitle.name)+'</b></span>':'';
+    return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,61]});
+  },[equippedFrame?.id,nickname,distanceTitle?.name,distanceTitle?.color]);
   const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
   const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading), [carColor, carHeading]);
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
@@ -586,7 +631,10 @@ function App() {
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
     const friendIcon=makeCarIcon(safeColor,'sedan',0);
     const friendName=escapeHtml(u.nickname||'友達');
-    const frameIcon=L.divIcon({className:'nameplate-marker',html:frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>',iconSize:[170,34],iconAnchor:[85,43]});
+    const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
+    const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
+    const frameHtml=frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>';
+    const frameIcon=L.divIcon({className:'nameplate-marker',html:titleHtml+frameHtml,iconSize:[190,52],iconAnchor:[95,61]});
     const auraIcon=aura?L.divIcon({className:'map-aura-marker',html:'<span style="--aura-color:'+aura.color+'"></span>',iconSize:[62,62],iconAnchor:[31,31]}):null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
@@ -619,6 +667,7 @@ function App() {
     lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
     customization: {
       studyDate: tokyoToday, studySecondsToday: liveTodaySeconds,
+      totalDistanceKm,
       carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '' },
       footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,createdAt:mark.createdAt}))
@@ -1131,6 +1180,7 @@ function App() {
       }
     }
     setHistory(h=>[{from:trip.from,to:trip.to+(trip.reason==='リタイア'?'（リタイア）':''),km:trip.km,minutes:Math.floor(trip.durationSeconds/60),date:new Date(trip.endedAt).toLocaleDateString('ja-JP')},...h].slice(0,30));
+    setTotalDistanceKm(current=>{const next=current+Math.max(0,Number(trip.km)||0);try{localStorage.setItem('sd_total_distance_km',String(next));}catch{}return next;});
     if (trip.reason === '到着') {
       setCurrentLocation({ name: goal.name, region: goal.region || '住所から指定', lat: goal.lat, lon: goal.lon, address: goal.address || '' });
       setAddressMessage('到着地点を次の出発地に設定したよ！次の目的地を選んでね。');
@@ -1380,10 +1430,11 @@ function App() {
             </svg>
           </div>
           <div style={{margin:'4px auto 0',maxWidth:340}}>
-            <span className={'nameplate-frame '+(equippedFrame?'rarity-'+equippedFrame.rarity.toLowerCase()+' '+equippedFrame.id:'')} style={{'--frame-color':equippedFrame?.color||'#aeb8c2',display:'inline-flex',alignItems:'center',gap:10,padding:'7px 18px',border:'2px solid '+(equippedFrame?.color||'#aeb8c2'),borderRadius:10,background:'#101c2beF',color:'#fff',fontWeight:800,boxShadow:equippedFrame?'0 0 14px '+equippedFrame.color:'none'}}>
+            <div className="garage-nameplate-preview">{distanceTitle&&<span className="distance-title-badge" style={{'--title-color':distanceTitle.color}}><i>{distanceTitle.mark}</i><b>{distanceTitle.name}</b></span>}<span className={'nameplate-frame '+(equippedFrame?'rarity-'+equippedFrame.rarity.toLowerCase()+' '+equippedFrame.id:'')} style={{'--frame-color':equippedFrame?.color||'#aeb8c2',display:'inline-flex',alignItems:'center',gap:10,padding:'7px 18px',border:'2px solid '+(equippedFrame?.color||'#aeb8c2'),borderRadius:10,background:'#101c2beF',color:'#fff',fontWeight:800,boxShadow:equippedFrame?'0 0 14px '+equippedFrame.color:'none'}}>
               <i>{equippedFrame?.mark||'◆'}</i><b>{nickname.trim()||'あなた'}</b><i>{equippedFrame?.mark||'◆'}</i>
-            </span>
+            </span></div>
           </div>
+          <p style={{margin:'12px 0 0',fontSize:12,color:'#c2cfdd'}}>累計走行距離：<b style={{color:'#e8c58c'}}>{totalDistanceKm.toFixed(1)} km</b></p>
           <p style={{margin:'12px 0 0',fontSize:12,color:'#c2cfdd'}}>車体カラー：<b style={{color:carColor}}>{carColor.toUpperCase()}</b></p>
         </div>
         <div><h2>🎨 車体カラー</h2><p style={{color:'#aebdce',fontSize:13}}>好きな色を選ぶと、マップと友達の画面にも反映されるよ。</p>

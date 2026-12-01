@@ -358,7 +358,7 @@ footer span{color:#b5c0c7}
   position:fixed;
   z-index:700;
   left:22px;
-  bottom:76px;
+  bottom:190px;
   width:min(360px,calc(100vw - 44px));
   grid-template-columns:1fr;
   gap:8px;
@@ -370,7 +370,7 @@ footer span{color:#b5c0c7}
 @media(max-width:700px){
   .countdown-stack{
     left:12px;
-    bottom:82px;
+    bottom:190px;
     width:min(430px,calc(100vw - 24px));
     grid-template-columns:1fr;
     gap:7px;

@@ -359,9 +359,9 @@ footer span{color:#b5c0c7}
   z-index:700;
   left:22px;
   bottom:76px;
-  width:min(560px,calc(100vw - 44px));
-  grid-template-columns:1fr 1fr;
-  gap:10px;
+  width:min(360px,calc(100vw - 44px));
+  grid-template-columns:1fr;
+  gap:8px;
   margin:0;
 }
 .countdown-board{padding:10px 12px 9px}

@@ -165,10 +165,11 @@ app.post('/api/radio/sync', async (req, res) => {
   try {
     const result = await pool.query(`
       UPDATE radio_state SET current_index=$2, current_video_id=$3, position_seconds=$4,
-        playing=$5, lease_until=now()+interval '12 seconds', updated_at=now()
+        playing=$5, queue=CASE WHEN $6::jsonb <> '[]'::jsonb THEN $6::jsonb ELSE queue END,
+        lease_until=now()+interval '12 seconds', updated_at=now()
       WHERE id=1 AND leader_id=$1 AND lease_until > now()
       RETURNING updated_at
-    `, [sessionId, currentIndex, videoId, position, body.playing === true]);
+    `, [sessionId, currentIndex, videoId, position, body.playing === true, JSON.stringify(queue)]);
     res.json({ ok: result.rowCount > 0, leader: result.rowCount > 0 });
   } catch (error) { console.error(error); res.status(503).json({ error: 'radio_sync_failed' }); }
 });

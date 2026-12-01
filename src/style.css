@@ -729,3 +729,18 @@ footer span{color:#b5c0c7}
 .app-shell:has(.layout[style*="display: block"]) > .layout[style*="display: block"] {
   background: transparent !important;
 }
+
+
+/* The remaining white gutters are the document canvas outside #root/app-shell. */
+html:has(.layout[style*="display: block"]),
+body:has(.layout[style*="display: block"]),
+#root:has(.layout[style*="display: block"]) {
+  background: #101c29 !important;
+}
+.app-shell:has(.layout[style*="display: block"]) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  height: 100dvh !important;
+}

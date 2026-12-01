@@ -412,3 +412,5 @@ footer span{color:#b5c0c7}
 .radio-volume button{border:0;background:transparent;color:#fff;font-size:17px;cursor:pointer}
 .radio-note{font-size:10px;color:#91a7b9;line-height:1.5}
 @media(max-width:680px){.shared-radio{margin:10px 12px 14px;padding:13px;border-radius:13px}.shared-radio-body{grid-template-columns:1fr;gap:11px}.radio-player-frame{max-width:100%;aspect-ratio:16/9}.radio-controls{gap:9px}.radio-song strong{font-size:14px}}
+
+.shared-radio{grid-column:1/-1;}

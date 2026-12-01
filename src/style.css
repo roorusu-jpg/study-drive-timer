@@ -917,3 +917,39 @@ body:has(.layout[style*="display: block"]),
 .footprint-pair.rarity-ur {
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)) !important;
 }
+
+
+/* Distance achievement title displayed above the player's nameplate. */
+.nameplate-marker { width:190px !important; height:52px !important; overflow:visible !important; }
+.nameplate-marker .distance-title-badge,
+.garage-nameplate-preview .distance-title-badge {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  width:max-content;
+  max-width:170px;
+  min-height:17px;
+  margin:0 auto 3px;
+  padding:2px 9px;
+  border:1px solid var(--title-color,#62c879);
+  border-radius:7px;
+  background:linear-gradient(135deg,#101b2beF,#1c2d40f2);
+  color:#fff;
+  box-shadow:0 0 7px color-mix(in srgb,var(--title-color,#62c879) 32%,transparent), inset 0 0 5px color-mix(in srgb,var(--title-color,#62c879) 12%,transparent);
+  font-size:9px;
+  line-height:1.15;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.nameplate-marker .distance-title-badge i,
+.garage-nameplate-preview .distance-title-badge i { font-style:normal; font-size:10px; }
+.nameplate-marker .distance-title-badge b,
+.garage-nameplate-preview .distance-title-badge b { font-weight:900; }
+.nameplate-marker .nameplate-frame { display:flex; justify-content:center; align-items:center; width:max-content; max-width:180px; min-height:27px; margin:0 auto; }
+.garage-nameplate-preview { display:flex; flex-direction:column; align-items:center; gap:0; }
+.garage-nameplate-preview .distance-title-badge { margin-bottom:4px; }
+@media(max-width:700px){
+ .nameplate-marker .distance-title-badge { min-height:15px; padding:1px 7px; font-size:8px; }
+ .nameplate-marker .nameplate-frame { min-height:25px; }
+}

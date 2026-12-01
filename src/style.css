@@ -807,3 +807,58 @@ body:has(.layout[style*="display: block"]),
   .topbar .top-status-group { min-width: 165px; }
   .topbar .top-status-group .top-pill { font-size: 9px; }
 }
+
+
+/* Keep the shared radio compact on the collection screen so item equip controls stay clear.
+   The YouTube iframe remains mounted (1px, transparent) to avoid interrupting playback. */
+.app-shell:has(.gacha-page) .global-radio-overlay {
+  left: auto !important;
+  right: 12px !important;
+  top: 88px !important;
+  bottom: auto !important;
+  width: min(190px, calc(100vw - 24px)) !important;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .shared-radio {
+  padding: 7px 9px !important;
+  border-radius: 10px !important;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .shared-radio-heading {
+  margin: 0 !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .shared-radio-heading h2 {
+  font-size: 10px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .radio-eyebrow,
+.app-shell:has(.gacha-page) .global-radio-overlay .shared-radio-heading p {
+  display: none !important;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .radio-live {
+  font-size: 7px !important;
+  padding: 3px 5px !important;
+}
+.app-shell:has(.gacha-page) .global-radio-overlay .shared-radio-body {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 700px) {
+  .app-shell:has(.gacha-page) .global-radio-overlay {
+    top: 110px !important;
+    right: 8px !important;
+    width: 154px !important;
+  }
+  .app-shell:has(.gacha-page) .global-radio-overlay .shared-radio {
+    padding: 6px 7px !important;
+  }
+  .app-shell:has(.gacha-page) .global-radio-overlay .shared-radio-heading h2 {
+    font-size: 9px !important;
+  }
+}

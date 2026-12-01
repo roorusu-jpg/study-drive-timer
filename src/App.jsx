@@ -524,6 +524,17 @@ function App() {
   const goal = customGoal || destinationSpots.find(p => p.name === to) || destinationSpots[14];
   const routeSeconds = roadProfile?.seconds || (routeKm / 45 * 3600);
   const displayElapsed = running ? motionElapsed : elapsed;
+  const tokyoToday = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  const todayRecordedSeconds = studyRecords.reduce((sum, record) => {
+    const recordDay = record.endedAt ? new Date(record.endedAt).toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }) : '';
+    return sum + (recordDay === tokyoToday ? Math.max(0, Number(record.durationSeconds) || 0) : 0);
+  }, 0);
+  const secondsSinceTokyoMidnight = Math.max(0, Math.floor((Date.now() - Date.parse(tokyoToday + 'T00:00:00+09:00')) / 1000));
+  const liveTodaySeconds = todayRecordedSeconds + (running ? Math.min(Math.max(0, displayElapsed), secondsSinceTokyoMidnight) : 0);
+  const groupStudySeconds = presenceUsers.reduce((sum, user) => {
+    const data = user.customization && typeof user.customization === 'object' ? user.customization : {};
+    return sum + (data.studyDate === tokyoToday ? Math.max(0, Number(data.studySecondsToday) || 0) : 0);
+  }, 0);
   const progress = routeSeconds ? Math.min(100, displayElapsed / routeSeconds * 100) : 0;
   const earnedKm = roadProfile ? (() => { let time=displayElapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
   const currentPoint = useMemo(() => {
@@ -596,6 +607,7 @@ function App() {
   presencePayloadRef.current = {
     lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
     customization: {
+      studyDate: tokyoToday, studySecondsToday: liveTodaySeconds,
       carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '' },
       footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,createdAt:mark.createdAt}))
@@ -1214,7 +1226,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div><div className="top-pill">⏱️ みんなの本日勉強 <b>{Math.floor(groupStudySeconds/3600)}時間{Math.floor((groupStudySeconds%3600)/60)}分</b></div></div></header>
     <div className="global-radio-overlay"><SharedRadio sessionId={sessionId}/></div>
     {page === 'home' && <main className="layout">
       <section className="main-column">

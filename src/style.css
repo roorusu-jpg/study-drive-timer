@@ -388,3 +388,27 @@ footer span{color:#b5c0c7}
 
 /* Smoothly fade collectible footprints during their final seconds */
 .footprint-glyph{transition:opacity .22s linear;}
+
+
+.shared-radio{max-width:1320px;margin:14px auto 18px;padding:16px 18px;background:linear-gradient(135deg,#13263b,#1d3851);border:1px solid #38516a;border-radius:16px;color:#f5f8fb;box-shadow:0 10px 28px #152b4014}
+.shared-radio-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.shared-radio-heading h2{font-size:17px;margin:3px 0 4px;color:#fff}
+.shared-radio-heading p{font-size:11px;color:#b5c5d4;margin:0}
+.radio-eyebrow{font-size:9px;letter-spacing:2px;color:#f0b779;font-weight:800}
+.radio-live{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #45637b;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:1px;color:#b8e7d1}
+.radio-live i{width:7px;height:7px;border-radius:50%;background:#50d59a;box-shadow:0 0 9px #50d59a}
+.shared-radio-body{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:16px;align-items:center}
+.radio-player-frame{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#080e16;border:1px solid #435a70}
+.radio-player-frame>div,.radio-player-frame iframe{width:100%!important;height:100%!important;display:block}
+.radio-controls{min-width:0;display:grid;gap:12px}
+.radio-song{display:grid;gap:4px;min-width:0}
+.radio-song small{font-size:9px;letter-spacing:1.5px;color:#e9b77e;font-weight:800}
+.radio-song strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.radio-song span{font-size:11px;color:#b4c4d3}
+.radio-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.radio-start{border:0;border-radius:9px;padding:10px 15px;background:linear-gradient(135deg,#f4c27e,#e99758);color:#182b3b;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.radio-volume{display:flex;align-items:center;gap:8px;font-size:11px;color:#c6d3df}
+.radio-volume input{width:110px;accent-color:#efb16f}
+.radio-volume button{border:0;background:transparent;color:#fff;font-size:17px;cursor:pointer}
+.radio-note{font-size:10px;color:#91a7b9;line-height:1.5}
+@media(max-width:680px){.shared-radio{margin:10px 12px 14px;padding:13px;border-radius:13px}.shared-radio-body{grid-template-columns:1fr;gap:11px}.radio-player-frame{max-width:100%;aspect-ratio:16/9}.radio-controls{gap:9px}.radio-song strong{font-size:14px}}

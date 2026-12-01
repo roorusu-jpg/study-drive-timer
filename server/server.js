@@ -129,7 +129,7 @@ app.get('/api/radio/state', async (_req, res) => {
     const result = await pool.query(`
       SELECT playlist_id AS "playlistId", queue, current_index AS "currentIndex",
         current_video_id AS "currentVideoId",
-        GREATEST(0, position_seconds + CASE WHEN playing THEN EXTRACT(EPOCH FROM (now()-updated_at)) ELSE 0 END) AS "positionSeconds",
+        position_seconds AS "positionSeconds",
         playing, leader_id AS "leaderId", (lease_until > now()) AS "leaderActive",
         updated_at AS "updatedAt"
       FROM radio_state WHERE id=1

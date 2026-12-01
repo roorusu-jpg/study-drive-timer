@@ -315,7 +315,7 @@ function SharedRadio({sessionId}) {
   const [radioMessage,setRadioMessage]=useState('YouTubeラジオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
   const api='https://study-drive-presence-api.onrender.com', playlistId='PLfbUb1usNvek';
   async function postSync(next){
-    try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing})});}catch{}
+    try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing,queue:queueRef.current})});}catch{}
   }
   useEffect(()=>{
     let cancelled=false, wait=null;

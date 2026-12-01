@@ -862,3 +862,39 @@ body:has(.layout[style*="display: block"]),
     font-size: 9px !important;
   }
 }
+
+
+/* Gacha trails: realistic paired shoe prints instead of floating symbols. */
+.footprint-marker {
+  background: transparent !important;
+  border: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+.footprint-glyph {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+.footprint-glyph::before,
+.footprint-glyph::after { display: none !important; }
+.footprint-pair {
+  display: block;
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.85)) drop-shadow(0 0 3px currentColor);
+  color: var(--foot-color, #fff);
+}
+.footprint-pair.rarity-r { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 4px currentColor); }
+.footprint-pair.rarity-sr { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px currentColor); }
+.footprint-pair.rarity-ssr { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 8px currentColor); }
+.footprint-pair.rarity-ur { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 10px currentColor); }

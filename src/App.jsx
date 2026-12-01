@@ -310,6 +310,7 @@ const RECORD_COLORS = [
 function SharedRadio({sessionId}) {
   const playerRef=useRef(null), playerHostRef=useRef(null), queueRef=useRef([]), stateRef=useRef(null);
   const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef('');
+  const volumeRef=useRef(35), mutedRef=useRef(false), fadePendingRef=useRef(false), fadeTimerRef=useRef(null);
   const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
   const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
   const [radioMessage,setRadioMessage]=useState('YouTubeラジオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
@@ -333,9 +334,23 @@ function SharedRadio({sessionId}) {
             if(!queue.length)return;
             const nextIndex=((Number(current.currentIndex)||0)+1)%queue.length;
             const next={...current,currentIndex:nextIndex,currentVideoId:queue[nextIndex],positionSeconds:0,playing:true,updatedAt:Date.now()};
-            stateRef.current=next;lastLoadedRef.current=next.currentVideoId;player.loadVideoById(next.currentVideoId);postSync(next);
+            stateRef.current=next;lastLoadedRef.current=next.currentVideoId;
+            fadePendingRef.current=true;player.setVolume(0);player.loadVideoById(next.currentVideoId);postSync(next);
           }
-          if(event.data===window.YT.PlayerState.PLAYING){try{setSongTitle(player.getVideoData?.().title||'再生中');}catch{}}
+          if(event.data===window.YT.PlayerState.PLAYING){
+            if(fadePendingRef.current){
+              fadePendingRef.current=false;
+              if(fadeTimerRef.current)clearInterval(fadeTimerRef.current);
+              const started=Date.now();
+              fadeTimerRef.current=setInterval(()=>{
+                const progress=Math.min(1,(Date.now()-started)/1400);
+                const target=mutedRef.current?0:volumeRef.current;
+                player.setVolume(Math.round(target*progress));
+                if(progress>=1){clearInterval(fadeTimerRef.current);fadeTimerRef.current=null;}
+              },100);
+            }
+            try{setSongTitle(player.getVideoData?.().title||'再生中');}catch{}
+          }
         }
       }});
     };
@@ -346,7 +361,7 @@ function SharedRadio({sessionId}) {
       window.onYouTubeIframeAPIReady=()=>{if(typeof previous==='function')previous();createPlayer();};
       wait=setInterval(()=>{if(window.YT?.Player){clearInterval(wait);createPlayer();}},250);
     }
-    return ()=>{cancelled=true;if(wait)clearInterval(wait);playerRef.current?.destroy?.();playerRef.current=null;};
+    return ()=>{cancelled=true;if(wait)clearInterval(wait);if(fadeTimerRef.current)clearInterval(fadeTimerRef.current);playerRef.current?.destroy?.();playerRef.current=null;};
   },[]);
   useEffect(()=>{
     if(!radioReady)return;
@@ -361,6 +376,7 @@ function SharedRadio({sessionId}) {
       // repeated loadVideoById calls and audible stuttering.
       if(lastLoadedRef.current!==id){
         lastLoadedRef.current=id;
+        fadePendingRef.current=true;player.setVolume(0);
         player.loadVideoById({videoId:id,startSeconds:target});
         return;
       }
@@ -402,7 +418,7 @@ function SharedRadio({sessionId}) {
     },8000);
     return ()=>{clearInterval(timer);clearInterval(heartbeat);};
   },[radioReady,sessionId]);
-  useEffect(()=>{if(playerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
+  useEffect(()=>{volumeRef.current=volume;mutedRef.current=muted;if(playerRef.current&&!fadePendingRef.current&&!fadeTimerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
   function enableRadio(){
     localEnabledRef.current=true;setLocalEnabled(true);const player=playerRef.current;if(!player)return;
     const state=stateRef.current;

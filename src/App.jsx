@@ -501,6 +501,7 @@ function App() {
   const [recordSaving, setRecordSaving] = useState(false);
   const [recordMessage, setRecordMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
+  const [selectedChartKey, setSelectedChartKey] = useState('');
   const [leaderboardPeriod, setLeaderboardPeriod] = useState('day');
   const [leaderboardRows, setLeaderboardRows] = useState([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
@@ -1180,25 +1181,36 @@ function App() {
   const remaining=Math.max(0,routeKm-earnedKm);
   const eta=Math.max(0,routeSeconds-elapsed);
   const weeklyMode = recordsPeriod === 'weekly';
+  const monthlyMode = recordsPeriod === 'monthly';
   const periodDays = weeklyMode ? 56 : Number(recordsPeriod);
-  const chartDays = Array.from({length:weeklyMode ? 8 : periodDays}, (_,i) => {
+  const chartDays = Array.from({length:weeklyMode ? 8 : monthlyMode ? 12 : periodDays}, (_,i) => {
     const d = new Date(); d.setHours(0,0,0,0);
-    if (weeklyMode) {
+    let next, matching, key, label;
+    if (monthlyMode) {
+      d.setDate(1);
+      d.setMonth(d.getMonth()-(11-i));
+      next = new Date(d); next.setMonth(next.getMonth()+1);
+      key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+      label = (d.getMonth()+1)+'月';
+      matching = studyRecords.filter(r => { const t=new Date(r.endedAt); return t>=d && t<next; });
+    } else if (weeklyMode) {
       const mondayOffset = (d.getDay()+6)%7;
       d.setDate(d.getDate()-mondayOffset-(7*(7-i)));
-      const next = new Date(d); next.setDate(next.getDate()+7);
-      const matching = studyRecords.filter(r => { const t = new Date(r.endedAt); return t >= d && t < next; });
-      const colorSeconds = RECORD_COLORS.map(color=>matching.filter(r=>(r.color||recordColors[r.id]||RECORD_COLORS[0].value)===color.value).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0));
-      const seconds = colorSeconds.reduce((sum,value)=>sum+value,0);
-      return { key:d.toLocaleDateString('sv-SE'), label:(d.getMonth()+1)+'/'+d.getDate(), seconds, colorSeconds };
+      next = new Date(d); next.setDate(next.getDate()+7);
+      key = d.toLocaleDateString('sv-SE');
+      label = (d.getMonth()+1)+'/'+d.getDate();
+      matching = studyRecords.filter(r => { const t = new Date(r.endedAt); return t >= d && t < next; });
+    } else {
+      d.setDate(d.getDate()-(periodDays-1-i));
+      key = d.toLocaleDateString('sv-SE');
+      label = periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate());
+      matching = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key);
     }
-    d.setDate(d.getDate()-(periodDays-1-i));
-    const key = d.toLocaleDateString('sv-SE');
-    const matching = studyRecords.filter(r => new Date(r.endedAt).toLocaleDateString('sv-SE') === key);
     const colorSeconds = RECORD_COLORS.map(color=>matching.filter(r=>(r.color||recordColors[r.id]||RECORD_COLORS[0].value)===color.value).reduce((sum,r)=>sum+Number(r.durationSeconds||0),0));
     const seconds = colorSeconds.reduce((sum,value)=>sum+value,0);
-    return { key, label: periodDays===7 ? ['日','月','火','水','木','金','土'][d.getDay()] : String(d.getDate()), seconds, colorSeconds };
+    return { key, label, seconds, colorSeconds };
   });
+  const selectedChartDay = chartDays.find(day=>day.key===selectedChartKey) || chartDays[chartDays.length-1];
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
@@ -1371,7 +1383,7 @@ function App() {
       <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などで検索できるほか、10分刻みの所要時間検索も使えるよ。たとえば30分を選ぶと、出発地点から25〜35分で着ける観光地・駅・空港・都市などを探せるよ。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
       <div><h2>4. ドライブタイマー</h2><ol><li>ルートが表示されたら「出発する」を押す。</li><li>タイマーが動き、勉強時間に応じて車がルート上を進むよ。</li><li>道路別の速度目安は高速80km/h、国道・県道60km/h、その他45km/h。</li><li>地図は車を追いかける表示とルート全体を見る表示を切り替えられるよ。</li><li>目的地に到着すると自動で終了し、記録入力画面が開くよ。</li><li>途中で終えるときは「リタイア」。そこまでの時間を記録でき、車は元の出発地点に戻るよ。</li></ol><p>別アプリに切り替えたり画面を閉じたりしている間も、戻ったときに経過時間を計算して車の位置を更新するよ。ただしバックグラウンド中ずっと車を滑らかに動かし続ける仕組みではないよ。</p></div>
       <div><h2>5. 勉強記録の保存</h2><p>到着またはリタイア後、記録画面で入力できるよ。</p><ul><li><b>勉強した内容：</b>教科名に限らず自由入力。例：数学の二次関数、英単語、過去問。</li><li><b>グラフの色：</b>記録ごとに色を選択。分析グラフや最近の記録で区別しやすくなるよ。</li><li><b>勉強した場所：</b>自宅、図書館など自由入力。</li><li><b>メモ：</b>進み具合や気づいたことを記入。</li></ul><p>「記録して終了」で保存。「記録せず終了」では記録を保存せずに終了するよ。</p></div>
-      <div><h2>6. 勉強分析</h2><p>上部の「勉強分析」から開けるよ。日別7日、日別30日、週別8週のグラフで勉強時間を振り返れるよ。合計勉強時間や最近の勉強記録も確認でき、記録した内容・時間・日付・場所・ルート・メモが表示されるよ。</p></div>
+      <div><h2>6. 勉強分析</h2><p>上部の「勉強分析」から開けるよ。日別7日・30日、週別8週、月別12か月のグラフで勉強時間を振り返れるよ。合計勉強時間や最近の勉強記録も確認でき、記録した内容・時間・日付・場所・ルート・メモが表示されるよ。</p></div>
       <div><h2>7. 友達と一緒に勉強</h2><ol><li>メイン画面の「友達と一緒に勉強」でニックネームを入力。</li><li>「自分の車を友達に公開する」をONにする。</li><li>共有中のメンバーは参加者一覧と地図に表示されるよ。</li><li>ドライブを開始すると「勉強中」と表示され、仮想ルート上を車が進むよ。</li><li>共有をOFFにする、または接続が切れると相手の画面から車が消えるよ。</li></ol><p>共有されるのはニックネーム、仮想位置、走行状態、目的地、車の色、ネームフレーム、オーラ、足跡など。GPSや実際の現在地は使わないよ。共有をONにするとアプリ利用者に情報が見えるため、本名・住所・学校名など個人を特定できる情報をニックネームに使わないでね。</p></div>
       <div><h2>8. 車のカスタマイズ</h2><p>「車のカスタマイズ」で色見本を選ぶか、カラーピッカーから好きな色を選択。色は地図上の自分の車に反映され、共有中の友達の画面にも反映されるよ。車種選択はなく、車の形は共通だよ。</p></div>
       <div><h2>9. ガチャ・交換ショップ・コレクション</h2><ul><li><b>ポイント：</b>勉強1分につき1pt。1時間で60pt。</li><li><b>ガチャ：</b>1回100pt、10連1,000pt。10連はSR以上が最低1個確定。</li><li><b>排出率：</b>N 50%、R 30%、SR 15%、SSR 4%、UR 1%。</li><li><b>アイテム：</b>ネームフレーム、オーラ、足跡。フレームは車の上や参加者一覧、オーラは車の周囲、足跡は走行した道に表示されるよ。</li><li><b>重複：</b>N 1、R 3、SR 10、SSR 30、UR 100交換ptに変換。</li><li><b>ショップ価格：</b>N 10、R 30、SR 100、SSR 300、UR 1,000交換pt。</li><li><b>装備：</b>コレクションから所持アイテムを確認して装備。それぞれの種類から1つずつ装備できるよ。</li></ul></div>
@@ -1423,14 +1435,20 @@ function App() {
             <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・7日</button>
             <button type="button" onClick={()=>setRecordsPeriod('30')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='30'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・30日</button>
             <button type="button" onClick={()=>setRecordsPeriod('weekly')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='weekly'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>週別・8週</button>
+            <button type="button" onClick={()=>setRecordsPeriod('monthly')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='monthly'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>月別・12か月</button>
           </div>
           <div style={{display:'flex',alignItems:'end',gap:5,height:118,padding:'8px 2px 0',borderBottom:'1px solid #526176'}}>
-            {chartDays.map(day=><div key={day.key} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0}}>
+            {chartDays.map(day=><button key={day.key} type="button" onClick={()=>setSelectedChartKey(day.key)} aria-label={day.key+'の教科別統計を表示'} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0,padding:0,border:0,background:'transparent',color:'inherit',cursor:'pointer',outline:selectedChartDay?.key===day.key?'1px solid #f2b477':'none',borderRadius:5}}>
               <div style={{width:'75%',height:Math.max(day.seconds?5:2,day.seconds/chartMax*88),background:day.seconds?'transparent':'#34465c',borderRadius:'5px 5px 0 0',display:'flex',flexDirection:'column-reverse',overflow:'hidden'}}>{day.seconds>0&&day.colorSeconds.map((seconds,index)=>seconds>0?<div key={RECORD_COLORS[index].value} style={{height:(seconds/day.seconds*100)+'%',background:RECORD_COLORS[index].value,minHeight:1}}/>:null)}</div>
               <small style={{fontSize:10,color:'#aebdce'}}>{day.label}</small>
-            </div>)}
+            </button>)}
           </div>
           <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>{RECORD_COLORS.map(color=><span key={color.value} style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:11,color:'#c4d0dd'}}><i style={{width:9,height:9,borderRadius:3,background:color.value}}/>{color.name}</span>)}</div>
+          {selectedChartDay&&<div style={{marginTop:14,padding:13,borderRadius:12,background:'#101f32',border:'1px solid #526176'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><strong>{monthlyMode?selectedChartDay.label+'の教科別統計':weeklyMode?selectedChartDay.label+'週の教科別統計':selectedChartDay.key+'の教科別統計'}</strong><span style={{fontSize:12,color:'#f2b477'}}>合計 {Math.floor(selectedChartDay.seconds/3600)}時間{Math.floor(selectedChartDay.seconds%3600/60)}分</span></div>
+            <div style={{display:'grid',gap:9,marginTop:12}}>{RECORD_COLORS.map(color=>{const seconds=selectedChartDay.colorSeconds[RECORD_COLORS.indexOf(color)]||0;const percent=selectedChartDay.seconds?seconds/selectedChartDay.seconds*100:0;return <div key={color.value} style={{display:'grid',gridTemplateColumns:'52px minmax(0,1fr) auto',alignItems:'center',gap:8}}><strong style={{fontSize:12,color:color.value}}>{color.name}</strong><div style={{height:9,borderRadius:10,background:'#34465c',overflow:'hidden'}}><div style={{width:percent+'%',height:'100%',background:color.value,borderRadius:10}}/></div><span style={{fontSize:11,color:'#c4d0dd',whiteSpace:'nowrap'}}>{Math.floor(seconds/3600)}時間{Math.floor(seconds%3600/60)}分</span></div>})}</div>
+            <small style={{display:'block',marginTop:9,color:'#9fb0c2'}}>グラフの棒をタップすると、その期間の教科別内訳に切り替わるよ。</small>
+          </div>}
           <div style={{marginTop:12,display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <span style={{color:'#aebdce',fontSize:12}}>表示期間の合計</span><strong>{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)/3600)}時間{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)%3600/60)}分</strong>
           </div>

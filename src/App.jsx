@@ -333,7 +333,7 @@ function SharedRadio({sessionId}) {
             if(!queue.length)return;
             const nextIndex=((Number(current.currentIndex)||0)+1)%queue.length;
             const next={...current,currentIndex:nextIndex,currentVideoId:queue[nextIndex],positionSeconds:0,playing:true,updatedAt:Date.now()};
-            stateRef.current=next;player.loadVideoById(next.currentVideoId);postSync(next);
+            stateRef.current=next;lastLoadedRef.current=next.currentVideoId;player.loadVideoById(next.currentVideoId);postSync(next);
           }
           if(event.data===window.YT.PlayerState.PLAYING){try{setSongTitle(player.getVideoData?.().title||'再生中');}catch{}}
         }

@@ -953,3 +953,31 @@ body:has(.layout[style*="display: block"]),
  .nameplate-marker .distance-title-badge { min-height:15px; padding:1px 7px; font-size:8px; }
  .nameplate-marker .nameplate-frame { min-height:25px; }
 }
+
+
+/* Prominent cumulative distance: visible immediately above the map on dashboard. */
+.total-distance-banner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(240,190,112,.48);
+  border-radius: 13px;
+  background: linear-gradient(115deg, #20384b 0%, #182b3d 58%, #26394b 100%);
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+}
+.total-distance-banner-label { display:flex; align-items:center; gap:8px; color:#f2d39e; font-size:12px; font-weight:800; letter-spacing:.04em; }
+.total-distance-banner-label span:first-child { font-size:18px; }
+.total-distance-banner strong { grid-column:2; grid-row:1 / span 2; color:#fff2d5; font-size:clamp(22px,3vw,30px); line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.total-distance-banner strong small { font-size:.48em; color:#d8c49f; }
+.total-distance-banner-note { color:#a9bdcc; font-size:10px; }
+@media(max-width:700px) {
+  .total-distance-banner { margin:0 0 9px; padding:10px 13px; border-radius:11px; }
+  .total-distance-banner-label { font-size:11px; }
+  .total-distance-banner-label span:first-child { font-size:16px; }
+  .total-distance-banner strong { font-size:25px; }
+  .total-distance-banner-note { font-size:9px; }
+}

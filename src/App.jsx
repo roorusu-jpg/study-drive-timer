@@ -306,6 +306,106 @@ const RECORD_COLORS = [
   {name:'ピンク',value:'#e879a8'}
 ];
 
+
+function SharedRadio({sessionId}) {
+  const playerRef=useRef(null), playerHostRef=useRef(null), queueRef=useRef([]), stateRef=useRef(null);
+  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef('');
+  const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
+  const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
+  const [radioMessage,setRadioMessage]=useState('YouTubeラジオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
+  const api='https://study-drive-presence-api.onrender.com', playlistId='PLfbUb1usNvek';
+  async function postSync(next){
+    try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing})});}catch{}
+  }
+  useEffect(()=>{
+    let cancelled=false, wait=null;
+    const createPlayer=()=>{
+      if(cancelled||!playerHostRef.current||!window.YT?.Player||playerRef.current)return;
+      playerRef.current=new window.YT.Player(playerHostRef.current,{width:'100%',height:'100%',playerVars:{listType:'playlist',list:playlistId,playsinline:1,controls:0,disablekb:1,rel:0,iv_load_policy:3},events:{
+        onReady:event=>{
+          event.target.setVolume(35);event.target.setShuffle(true);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
+          setTimeout(()=>{if(!cancelled){const ids=event.target.getPlaylist?.()||[];if(ids.length)queueRef.current=ids;}},2200);
+        },
+        onStateChange:event=>{
+          const player=event.target;
+          if(event.data===window.YT.PlayerState.ENDED&&leaderRef.current){
+            const current=stateRef.current||{},queue=Array.isArray(current.queue)&&current.queue.length?current.queue:queueRef.current;
+            if(!queue.length)return;
+            const nextIndex=((Number(current.currentIndex)||0)+1)%queue.length;
+            const next={...current,currentIndex:nextIndex,currentVideoId:queue[nextIndex],positionSeconds:0,playing:true,updatedAt:Date.now()};
+            stateRef.current=next;player.loadVideoById(next.currentVideoId);postSync(next);
+          }
+          if(event.data===window.YT.PlayerState.PLAYING){try{setSongTitle(player.getVideoData?.().title||'再生中');}catch{}}
+        }
+      }});
+    };
+    if(window.YT?.Player)createPlayer();
+    else{
+      if(!document.querySelector('script[data-youtube-iframe-api]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.dataset.youtubeIframeApi='true';document.head.appendChild(script);}
+      const previous=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=()=>{if(typeof previous==='function')previous();createPlayer();};
+      wait=setInterval(()=>{if(window.YT?.Player){clearInterval(wait);createPlayer();}},250);
+    }
+    return ()=>{cancelled=true;if(wait)clearInterval(wait);playerRef.current?.destroy?.();playerRef.current=null;};
+  },[]);
+  useEffect(()=>{
+    if(!radioReady)return;
+    const applyState=state=>{
+      if(!state)return;stateRef.current=state;
+      const player=playerRef.current,id=state.currentVideoId;if(!id||!player)return;
+      const age=Math.max(0,(Date.now()-new Date(state.updatedAt||Date.now()).getTime())/1000);
+      const target=Math.max(0,Number(state.positionSeconds||0)+(state.playing?age:0));
+      const currentId=player.getVideoData?.().video_id||'';
+      if(currentId!==id||lastLoadedRef.current!==id){lastLoadedRef.current=id;player.loadVideoById({videoId:id,startSeconds:target});}
+      else if(Math.abs((player.getCurrentTime?.()||0)-target)>4)player.seekTo(target,true);
+      if(localEnabledRef.current&&state.playing)player.playVideo();else player.pauseVideo();
+      try{setSongTitle(player.getVideoData?.().title||'共有プレイリスト');}catch{}
+    };
+    const poll=async()=>{
+      try{
+        const response=await fetch(api+'/api/radio/state');if(!response.ok)throw new Error('radio state');
+        const data=await response.json();let state=data.state;
+        if(!state||!Array.isArray(state.queue)||!state.queue.length||!state.leaderActive){
+          const available=playerRef.current?.getPlaylist?.()||queueRef.current;
+          if(available.length){
+            const claim=await fetch(api+'/api/radio/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,queue:available})});
+            if(claim.ok){const result=await claim.json();leaderRef.current=result.leader===true;if(result.state)state={...result.state,playing:false,positionSeconds:0,updatedAt:new Date().toISOString(),leaderActive:true};}
+          }
+        }else leaderRef.current=state.leaderId===sessionId;
+        if(!state||!Array.isArray(state.queue)||!state.queue.length){setRadioMessage('プレイリストの曲情報を取得中…');return;}
+        queueRef.current=state.queue;
+        setRadioMessage(leaderRef.current?'共有ラジオの放送ホスト':'全員共通の放送に接続中');
+        applyState(state);
+      }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
+    };
+    poll();const timer=setInterval(poll,4000);
+    const heartbeat=setInterval(()=>{
+      if(!leaderRef.current||!playerRef.current)return;
+      const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;
+      const current=stateRef.current||{},next={...current,currentVideoId:videoId,currentIndex:Math.max(0,queueRef.current.indexOf(videoId)),positionSeconds:p.getCurrentTime?.()||0,playing:p.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
+      stateRef.current=next;postSync(next);try{setSongTitle(p.getVideoData?.().title||'再生中');}catch{}
+    },4000);
+    return ()=>{clearInterval(timer);clearInterval(heartbeat);};
+  },[radioReady,sessionId]);
+  useEffect(()=>{if(playerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
+  function enableRadio(){
+    localEnabledRef.current=true;setLocalEnabled(true);const player=playerRef.current;if(!player)return;
+    const state=stateRef.current;
+    if(leaderRef.current&&state){const next={...state,playing:true,positionSeconds:player.getCurrentTime?.()||0,updatedAt:Date.now()};stateRef.current=next;postSync(next);}
+    player.playVideo();
+  }
+  function pauseLocal(){localEnabledRef.current=false;setLocalEnabled(false);playerRef.current?.pauseVideo?.();}
+  return <section className="shared-radio">
+    <div className="shared-radio-heading"><div><span className="radio-eyebrow">STUDY DRIVE RADIO</span><h2>📻 みんなの共有ラジオ</h2><p>同じプレイリストをシャッフル。曲と再生位置をみんなで同期するよ。</p></div><span className="radio-live"><i/> LIVE</span></div>
+    <div className="shared-radio-body"><div className="radio-player-frame"><div ref={playerHostRef}/></div><div className="radio-controls">
+      <div className="radio-song"><small>NOW PLAYING</small><strong>{songTitle}</strong><span>{radioMessage}</span></div>
+      <div className="radio-actions"><button type="button" className="radio-start" disabled={!radioReady} onClick={localEnabled?pauseLocal:enableRadio}>{localEnabled?'⏸ この端末で停止':'▶ ラジオを聴く'}</button>
+        <label className="radio-volume">音量 <input type="range" min="0" max="100" value={muted?0:volume} onChange={e=>{setVolume(Number(e.target.value));setMuted(false);}}/><button type="button" onClick={()=>setMuted(v=>!v)}>{muted?'🔇':'🔊'}</button></label></div>
+      <div className="radio-note">指定プレイリストをシャッフル再生・音量は端末ごとに別設定</div>
+    </div></div>
+  </section>;
+}
+
 function App() {
   const savedStateRef = useRef(null);
   const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
@@ -1070,6 +1170,7 @@ function App() {
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><div className="top-pill">👥 参加中 <b>{presenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{presenceUsers.filter(u=>u.running).length}</b>人</div></div></header>
+    <SharedRadio sessionId={sessionId}/>
     {page === 'home' && <main className="layout">
       <section className="main-column">
         <div className="countdown-stack"><FlipCountdown title="私立入試まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="公立入試まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>

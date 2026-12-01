@@ -382,13 +382,14 @@ function SharedRadio({sessionId}) {
       }
       const playerState=player.getPlayerState?.();
       // Do not repeatedly call play/pause while the iframe is buffering.
-      if(localEnabledRef.current&&state.playing){
+      if(localEnabledRef.current){
+        // Listening is a per-device choice. Do not let a temporary false
+        // shared "playing" heartbeat (for example during buffering) pause
+        // this device's player; only the user's local stop button pauses it.
         if(playerState===window.YT.PlayerState.PAUSED||playerState===window.YT.PlayerState.UNSTARTED||playerState===window.YT.PlayerState.CUED)player.playVideo();
         // Small timing differences are normal. Correct only substantial drift
         // while already playing, rather than seeking on every poll.
-        else if(playerState===window.YT.PlayerState.PLAYING&&Math.abs((player.getCurrentTime?.()||0)-target)>12)player.seekTo(target,true);
-      }else if(playerState===window.YT.PlayerState.PLAYING){
-        player.pauseVideo();
+        else if(playerState===window.YT.PlayerState.PLAYING&&state.playing&&Math.abs((player.getCurrentTime?.()||0)-target)>12)player.seekTo(target,true);
       }
       try{setSongTitle(player.getVideoData?.().title||'共有プレイリスト');}catch{}
     };

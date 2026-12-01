@@ -299,11 +299,12 @@ function FlipCountdown({title,target}) {
 }
 
 const RECORD_COLORS = [
-  {name:'オレンジ',value:'#e9a15d'},
-  {name:'ブルー',value:'#55a9e8'},
-  {name:'グリーン',value:'#55b987'},
-  {name:'パープル',value:'#b68adf'},
-  {name:'ピンク',value:'#e879a8'}
+  {name:'国語',value:'#e9a15d'},
+  {name:'数学',value:'#55a9e8'},
+  {name:'英語',value:'#55b987'},
+  {name:'理科',value:'#b68adf'},
+  {name:'社会',value:'#e879a8'},
+  {name:'その他',value:'#d5bd62'}
 ];
 
 
@@ -492,7 +493,7 @@ function App() {
   const [history, setHistory] = useState(() => saved?.history || safeHistory());
   const [studyRecords, setStudyRecords] = useState([]);
   const [pendingTrip, setPendingTrip] = useState(null);
-  const [recordSubject, setRecordSubject] = useState('');
+  const [recordSubject, setRecordSubject] = useState('国語');
   const [recordLocation, setRecordLocation] = useState('');
   const [recordNote, setRecordNote] = useState('');
   const [recordColor, setRecordColor] = useState(RECORD_COLORS[0].value);
@@ -1454,8 +1455,10 @@ function App() {
         <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY SESSION COMPLETE</div>
         <h2 style={{margin:'6px 0 4px'}}>勉強を記録しよう</h2>
         <p style={{margin:'0 0 16px',color:'#b7c5d5',fontSize:13}}>{pendingTrip.reason}・{Math.floor(pendingTrip.durationSeconds/3600)}時間{Math.floor(pendingTrip.durationSeconds%3600/60)}分・{pendingTrip.km.toFixed(1)} km</p>
-        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した内容（自由入力）
-          <input value={recordSubject} onChange={e=>setRecordSubject(e.target.value)} maxLength={300} placeholder="例：数学の二次関数、英単語" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した教科
+          <select value={recordSubject} onChange={e=>{setRecordSubject(e.target.value);const selected=RECORD_COLORS.find(c=>c.name===e.target.value);if(selected)setRecordColor(selected.value);}} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}>
+            {RECORD_COLORS.map(subject=><option key={subject.value} value={subject.name}>{subject.name}</option>)}
+          </select>
         </label>
         <div style={{marginBottom:14}}><div style={{fontSize:13,marginBottom:8}}>グラフの色</div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{RECORD_COLORS.map(color=><button key={color.value} type="button" aria-label={color.name} title={color.name} onClick={()=>setRecordColor(color.value)} style={{width:34,height:34,borderRadius:50,background:color.value,border:recordColor===color.value?'3px solid #fff':'2px solid #526176',outline:recordColor===color.value?'2px solid '+color.value:'none',cursor:'pointer'}}/>)}<span style={{alignSelf:'center',fontSize:12,color:'#b7c5d5'}}>{RECORD_COLORS.find(color=>color.value===recordColor)?.name}</span></div></div>
         <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した場所（自由入力）

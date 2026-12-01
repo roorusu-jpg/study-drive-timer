@@ -385,3 +385,6 @@ footer span{color:#b5c0c7}
 /* Allow the map welcome hint to receive taps and dismiss */
 .map-hint-dismissible{pointer-events:auto;cursor:pointer;touch-action:manipulation;}
 .map-hint-dismissible:active{transform:translate(-50%,-50%) scale(.98);}
+
+/* Smoothly fade collectible footprints during their final seconds */
+.footprint-glyph{transition:opacity .22s linear;}

@@ -352,6 +352,7 @@ function App() {
   const [error, setError] = useState('');
   const [tileProvider, setTileProvider] = useState(saved?.tileProvider || 'osm');
   const [tileError, setTileError] = useState(false);
+  const [mapHintDismissed, setMapHintDismissed] = useState(false);
   const [mapView, setMapView] = useState(saved?.mapView || 'overview');
   const [carColor, setCarColor] = useState(() => safeRead('sd_car_color', '#e85d4a'));
   
@@ -1096,7 +1097,7 @@ function App() {
               <button type="button" className={mapView==='overview'?'active':''} onClick={()=>setMapView('overview')} aria-pressed={mapView==='overview'}>🗺️ 全体表示</button>
             </div>}
             {tileError && <div className="map-hint"><span>📡</span><strong>地図を読み込めませんでした</strong><small>通信状態を確認して、ページを再読み込みしてね</small></div>}
-            {route.length===0 && !tileError && <div className="map-hint"><span>🗾</span><strong>日本のどこへ行こう？</strong><small>出発地と目的地を選んでルートを作成しよう</small></div>}
+            {route.length===0 && !tileError && !mapHintDismissed && <div className="map-hint map-hint-dismissible" role="button" tabIndex={0} aria-label="案内を閉じる" onClick={()=>setMapHintDismissed(true)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setMapHintDismissed(true);}}}><span>🗾</span><strong>日本のどこへ行こう？</strong><small>タップすると閉じる</small></div>}
           </div>
           <div className="map-legend"><span><i className="legend-dot start"></i>出発地</span><span><i className="legend-dot car"></i>あなたの車</span><span><i className="legend-line"></i>走行ルート</span><span><i className="legend-dot goal"></i>目的地</span></div>
         </div>

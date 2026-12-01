@@ -698,6 +698,8 @@ footer span{color:#b5c0c7}
 
 /* Analytics page must scroll independently from the fixed full-screen map shell. */
 .layout[style*="display: block"] {
+  background: linear-gradient(145deg, #172636 0%, #101c29 100%) !important;
+  color: #e9edf0;
   position: fixed !important;
   z-index: 20 !important;
   inset: 66px 0 0 !important;

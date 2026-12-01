@@ -380,3 +380,8 @@ footer span{color:#b5c0c7}
   .flip-digit{height:30px;font-size:18px}
   .flip-group>small{margin-top:3px;font-size:9px}
 }
+
+
+/* Allow the map welcome hint to receive taps and dismiss */
+.map-hint-dismissible{pointer-events:auto;cursor:pointer;touch-action:manipulation;}
+.map-hint-dismissible:active{transform:translate(-50%,-50%) scale(.98);}

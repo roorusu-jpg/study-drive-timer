@@ -720,3 +720,12 @@ footer span{color:#b5c0c7}
     padding: 12px 10px calc(180px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* Ensure the entire analytics viewport, including the area beside the content, stays dark. */
+.app-shell:has(.layout[style*="display: block"]) {
+  background: linear-gradient(145deg, #172636 0%, #101c29 100%) !important;
+}
+.app-shell:has(.layout[style*="display: block"]) > .layout[style*="display: block"] {
+  background: transparent !important;
+}

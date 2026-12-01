@@ -369,7 +369,7 @@ function SharedRadio({sessionId}) {
           const available=playerRef.current?.getPlaylist?.()||queueRef.current;
           if(available.length){
             const claim=await fetch(api+'/api/radio/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,queue:available})});
-            if(claim.ok){const result=await claim.json();leaderRef.current=result.leader===true;if(result.state)state={...result.state,playing:false,positionSeconds:0,updatedAt:new Date().toISOString(),leaderActive:true};}
+            if(claim.ok){const result=await claim.json();leaderRef.current=result.leader===true;if(result.state)state={...result.state,updatedAt:new Date().toISOString(),leaderActive:true};}
           }
         }else leaderRef.current=state.leaderId===sessionId;
         if(!state||!Array.isArray(state.queue)||!state.queue.length){setRadioMessage('プレイリストの曲情報を取得中…');return;}

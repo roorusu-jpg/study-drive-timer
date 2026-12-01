@@ -572,3 +572,101 @@ footer span{color:#b5c0c7}
   .countdown-stack { width: min(270px, calc(100vw - 16px)); }
   .global-radio-overlay .shared-radio-body { grid-template-columns: 78px minmax(0, 1fr); }
 }
+
+
+/* Mobile/tablet portrait: use non-overlapping screen zones */
+@media (max-width: 700px) {
+  .topbar {
+    height: 104px !important;
+    min-height: 104px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-content: center !important;
+  }
+  .topbar .brand { flex: 0 0 auto; }
+  .topbar .page-nav {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    margin: 2px 0 0 !important;
+  }
+  .topbar .page-nav button { flex: 0 0 auto !important; }
+
+  /* The map title is redundant on a narrow screen; keep the camera switch. */
+  .map-heading { display: none !important; }
+  .map-view-switch { top: 112px !important; right: 8px !important; }
+
+  /* Countdown occupies its own lane directly below the header. */
+  .countdown-stack {
+    position: fixed !important;
+    z-index: 900 !important;
+    top: 154px !important;
+    bottom: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    gap: 5px !important;
+  }
+  .countdown-board { padding: 6px 8px 5px !important; }
+  .countdown-board-head { margin-bottom: 3px !important; }
+  .flip-digit { height: 23px !important; font-size: 14px !important; }
+  .flip-group > small { margin-top: 2px !important; font-size: 7px !important; }
+
+  /* Controls scroll in a dedicated middle lane, never over the countdown or radio. */
+  .side-column {
+    position: fixed !important;
+    z-index: 1000 !important;
+    top: 355px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(142px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 0 0 4px !important;
+    gap: 7px !important;
+  }
+  .map-legend, .map-credit { display: none !important; }
+
+  /* Keep the YouTube iframe alive but out of the way; playback and controls remain. */
+  .global-radio-overlay {
+    z-index: 1800 !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: 360px !important;
+  }
+  .global-radio-overlay .shared-radio { padding: 8px 10px !important; }
+  .global-radio-overlay .shared-radio-heading { margin-bottom: 5px !important; }
+  .global-radio-overlay .shared-radio-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 4px !important;
+  }
+  .global-radio-overlay .radio-player-frame {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-width: 1px !important;
+    min-height: 1px !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+  .global-radio-overlay .radio-controls { gap: 4px !important; }
+  .global-radio-overlay .radio-song strong { font-size: 9px !important; }
+  .global-radio-overlay .radio-note { display: none !important; }
+}
+
+@media (max-width: 700px) and (max-height: 700px) {
+  .countdown-stack { top: 148px !important; }
+  .side-column { top: 330px !important; }
+  .global-radio-overlay .radio-note { display: none !important; }
+}

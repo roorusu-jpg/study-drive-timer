@@ -694,3 +694,27 @@ footer span{color:#b5c0c7}
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Analytics page must scroll independently from the fixed full-screen map shell. */
+.layout[style*="display: block"] {
+  position: fixed !important;
+  z-index: 20 !important;
+  inset: 66px 0 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 24px max(4vw, 16px) 180px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 700px) {
+  .layout[style*="display: block"] {
+    inset: 104px 0 0 !important;
+    padding: 12px 10px calc(180px + env(safe-area-inset-bottom)) !important;
+  }
+}

@@ -1323,7 +1323,7 @@ function App() {
           </div>
           <div className="map-legend"><span><i className="legend-dot start"></i>出発地</span><span><i className="legend-dot car"></i>あなたの車</span><span><i className="legend-line"></i>走行ルート</span><span><i className="legend-dot goal"></i>目的地</span></div>
         </div>
-        <div className="stats-grid"><div className="stat-card"><span>走行した距離</span><strong>{earnedKm.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>目的地まで</span><strong>{remaining.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>勉強した時間</span><strong>{Math.floor(elapsed/3600)}<small>時間</small> {Math.floor(elapsed%3600/60)}<small>分</small></strong></div></div>
+        <div className="stats-grid"><div className="stat-card"><span>今回走行した距離</span><strong>{earnedKm.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>目的地まで</span><strong>{remaining.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>勉強した時間</span><strong>{Math.floor(elapsed/3600)}<small>時間</small> {Math.floor(elapsed%3600/60)}<small>分</small></strong></div><div className="stat-card total-distance-card"><span>🏆 累計走行距離</span><strong>{totalDistanceKm.toFixed(1)}<small> km</small></strong></div></div>
       </section>
       <aside className="side-column">
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>

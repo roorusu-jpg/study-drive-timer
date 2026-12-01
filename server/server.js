@@ -123,5 +123,55 @@ app.post('/api/study-records', async (req, res) => {
   } catch (error) { console.error(error); res.status(503).json({ error: 'record_save_failed' }); }
 });
 
+
+app.get('/api/radio/state', async (_req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT playlist_id AS "playlistId", queue, current_index AS "currentIndex",
+        current_video_id AS "currentVideoId",
+        GREATEST(0, position_seconds + CASE WHEN playing THEN EXTRACT(EPOCH FROM (now()-updated_at)) ELSE 0 END) AS "positionSeconds",
+        playing, leader_id AS "leaderId", (lease_until > now()) AS "leaderActive",
+        updated_at AS "updatedAt"
+      FROM radio_state WHERE id=1
+    `);
+    res.json({ state: result.rows[0] || null });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'radio_unavailable' }); }
+});
+app.post('/api/radio/claim', async (req, res) => {
+  const body = req.body || {};
+  const sessionId = String(body.sessionId || '');
+  if (!/^[a-f0-9-]{20,40}$/i.test(sessionId)) return res.status(400).json({ error: 'invalid_session' });
+  const queue = Array.isArray(body.queue) ? body.queue.filter(id => /^[a-zA-Z0-9_-]{6,20}$/.test(String(id))).slice(0, 300) : [];
+  try {
+    const result = await pool.query(`
+      UPDATE radio_state SET
+        queue = CASE WHEN jsonb_array_length(queue)=0 AND $2::jsonb <> '[]'::jsonb THEN $2::jsonb ELSE queue END,
+        current_index = CASE WHEN current_video_id='' AND jsonb_array_length($2::jsonb)>0 THEN 0 ELSE current_index END,
+        current_video_id = CASE WHEN current_video_id='' AND jsonb_array_length($2::jsonb)>0 THEN $3 ELSE current_video_id END,
+        leader_id=$1, lease_until=now()+interval '12 seconds', updated_at=now()
+      WHERE id=1 AND (lease_until < now() OR leader_id=$1)
+      RETURNING leader_id AS "leaderId", queue, current_index AS "currentIndex", current_video_id AS "currentVideoId"
+    `, [sessionId, JSON.stringify(queue), queue[0] || '']);
+    res.json({ leader: result.rowCount > 0, state: result.rows[0] || null });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'radio_claim_failed' }); }
+});
+app.post('/api/radio/sync', async (req, res) => {
+  const body = req.body || {};
+  const sessionId = String(body.sessionId || '');
+  const videoId = String(body.currentVideoId || '');
+  const currentIndex = Math.max(0, Math.min(299, Math.floor(Number(body.currentIndex) || 0)));
+  const position = Math.max(0, Math.min(86400, Number(body.positionSeconds) || 0));
+  if (!/^[a-f0-9-]{20,40}$/i.test(sessionId) || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return res.status(400).json({ error: 'invalid_radio_state' });
+  try {
+    const result = await pool.query(`
+      UPDATE radio_state SET current_index=$2, current_video_id=$3, position_seconds=$4,
+        playing=$5, lease_until=now()+interval '12 seconds', updated_at=now()
+      WHERE id=1 AND leader_id=$1 AND lease_until > now()
+      RETURNING updated_at
+    `, [sessionId, currentIndex, videoId, position, body.playing === true]);
+    res.json({ ok: result.rowCount > 0, leader: result.rowCount > 0 });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'radio_sync_failed' }); }
+});
+
 const port = process.env.PORT || 10000;
 app.listen(port, () => console.log('Study Drive presence API listening on', port));

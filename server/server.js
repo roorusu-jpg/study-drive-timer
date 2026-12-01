@@ -42,7 +42,8 @@ app.post('/api/presence', async (req, res) => {
     })) : [];
     const studyDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.studyDate || '') ? raw.studyDate : '';
     const studySecondsToday = Number.isFinite(Number(raw.studySecondsToday)) ? Math.max(0, Math.min(86400, Math.floor(Number(raw.studySecondsToday)))) : 0;
-    const safeCustomization = { carColor, carModel, equippedItems, footprints, studyDate, studySecondsToday };
+    const totalDistanceKm = Number.isFinite(Number(raw.totalDistanceKm)) ? Math.max(0, Math.min(10000000, Number(raw.totalDistanceKm))) : 0;
+    const safeCustomization = { carColor, carModel, equippedItems, footprints, studyDate, studySecondsToday, totalDistanceKm };
     await pool.query("INSERT INTO drive_presence(session_id,nickname,lat,lon,running,destination,customization,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,now()) ON CONFLICT(session_id) DO UPDATE SET nickname=EXCLUDED.nickname,lat=EXCLUDED.lat,lon=EXCLUDED.lon,running=EXCLUDED.running,destination=EXCLUDED.destination,customization=EXCLUDED.customization,updated_at=now()", [sessionId, cleanName, lat, lon, running === true, String(destination || '').slice(0, 60), JSON.stringify(safeCustomization)]);
     res.json({ ok: true });
   } catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }

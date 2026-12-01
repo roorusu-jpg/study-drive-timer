@@ -443,3 +443,132 @@ footer span{color:#b5c0c7}
  .global-radio-overlay .shared-radio-body{grid-template-columns:100px minmax(0,1fr);gap:8px}
  .global-radio-overlay .radio-volume input{width:42px}
 }
+
+
+/* Mobile layout pass: reserve separate lanes for header, map tools, countdown, controls and radio */
+@media (max-width: 700px) {
+  .topbar {
+    height: 104px;
+    min-height: 104px;
+    padding: 7px 10px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: space-between;
+    gap: 2px 8px;
+  }
+  .topbar .brand {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .topbar > .top-pill,
+  .topbar > div:last-child {
+    display: none !important;
+  }
+  .topbar .page-nav {
+    order: 2;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    margin: 3px 0 0;
+    padding: 0 0 2px;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topbar .page-nav::-webkit-scrollbar { display: none; }
+  .topbar .page-nav button {
+    flex: 0 0 auto;
+    padding: 7px 9px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .map-heading {
+    top: 112px;
+    left: 8px;
+    max-width: calc(100vw - 16px);
+  }
+  .map-view-switch {
+    top: 160px !important;
+    right: 8px;
+    left: auto;
+  }
+  .map-view-switch button { padding: 6px 8px; font-size: 9px; }
+
+  .countdown-stack {
+    top: 204px;
+    bottom: auto;
+    left: 8px;
+    width: min(292px, calc(100vw - 16px));
+    gap: 5px;
+  }
+  .countdown-board { padding: 6px 8px 5px; }
+  .countdown-board-head { margin-bottom: 3px; gap: 5px; }
+  .countdown-board-head strong { font-size: 10px; }
+  .countdown-board-head small { font-size: 8px; }
+  .flip-countdown { gap: 4px; }
+  .flip-digit { height: 24px; font-size: 14px; }
+  .flip-group > small { margin-top: 2px; font-size: 7px; }
+
+  .side-column {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 36dvh;
+    padding: 0 0 3px;
+    gap: 7px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .map-legend,
+  .map-credit { display: none !important; }
+
+  .global-radio-overlay {
+    left: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: min(300px, calc(100vw - 16px));
+  }
+  .global-radio-overlay .shared-radio {
+    padding: 8px;
+  }
+  .global-radio-overlay .shared-radio-body {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .global-radio-overlay .radio-song strong { font-size: 9px; }
+  .global-radio-overlay .radio-actions { gap: 4px; }
+  .global-radio-overlay .radio-start { padding: 6px 7px; font-size: 9px; }
+  .global-radio-overlay .radio-volume input { width: 38px; }
+
+  .gacha-page {
+    inset: 104px 0 0;
+    padding: 14px 10px calc(150px + env(safe-area-inset-bottom));
+  }
+  .layout[style*="display: block"] {
+    position: fixed;
+    inset: 104px 0 0;
+    width: auto;
+    height: auto;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px 10px calc(150px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-left: 8px; padding-right: 8px; }
+  .topbar .page-nav { gap: 4px; }
+  .topbar .page-nav button { padding: 6px 7px; font-size: 9px; }
+  .countdown-stack { width: min(270px, calc(100vw - 16px)); }
+  .global-radio-overlay .shared-radio-body { grid-template-columns: 78px minmax(0, 1fr); }
+}

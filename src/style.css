@@ -670,3 +670,27 @@ footer span{color:#b5c0c7}
   .side-column { top: 330px !important; }
   .global-radio-overlay .radio-note { display: none !important; }
 }
+
+
+/* Countdown belongs to the page flow, never floats over the map. */
+.countdown-stack {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 16px !important;
+  grid-template-columns: 1fr 1fr !important;
+}
+@media (max-width: 700px) {
+  .countdown-stack {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    margin: 0 0 12px !important;
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -356,9 +356,24 @@ function SharedRadio({sessionId}) {
       const age=Math.max(0,(Date.now()-new Date(state.updatedAt||Date.now()).getTime())/1000);
       const target=Math.max(0,Number(state.positionSeconds||0)+(state.playing?age:0));
       const currentId=player.getVideoData?.().video_id||'';
-      if(currentId!==id||lastLoadedRef.current!==id){lastLoadedRef.current=id;player.loadVideoById({videoId:id,startSeconds:target});}
-      else if(Math.abs((player.getCurrentTime?.()||0)-target)>4)player.seekTo(target,true);
-      if(localEnabledRef.current&&state.playing)player.playVideo();else player.pauseVideo();
+      // Track changes alone trigger a load. While YouTube is buffering, getVideoData()
+      // can briefly return an empty/old ID; using that as a second condition caused
+      // repeated loadVideoById calls and audible stuttering.
+      if(lastLoadedRef.current!==id){
+        lastLoadedRef.current=id;
+        player.loadVideoById({videoId:id,startSeconds:target});
+        return;
+      }
+      const playerState=player.getPlayerState?.();
+      // Do not repeatedly call play/pause while the iframe is buffering.
+      if(localEnabledRef.current&&state.playing){
+        if(playerState===window.YT.PlayerState.PAUSED||playerState===window.YT.PlayerState.UNSTARTED||playerState===window.YT.PlayerState.CUED)player.playVideo();
+        // Small timing differences are normal. Correct only substantial drift
+        // while already playing, rather than seeking on every poll.
+        else if(playerState===window.YT.PlayerState.PLAYING&&Math.abs((player.getCurrentTime?.()||0)-target)>12)player.seekTo(target,true);
+      }else if(playerState===window.YT.PlayerState.PLAYING){
+        player.pauseVideo();
+      }
       try{setSongTitle(player.getVideoData?.().title||'共有プレイリスト');}catch{}
     };
     const poll=async()=>{
@@ -378,13 +393,13 @@ function SharedRadio({sessionId}) {
         applyState(state);
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
-    poll();const timer=setInterval(poll,4000);
+    poll();const timer=setInterval(poll,8000);
     const heartbeat=setInterval(()=>{
       if(!leaderRef.current||!playerRef.current)return;
       const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;
       const current=stateRef.current||{},next={...current,currentVideoId:videoId,currentIndex:Math.max(0,queueRef.current.indexOf(videoId)),positionSeconds:p.getCurrentTime?.()||0,playing:p.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
       stateRef.current=next;postSync(next);try{setSongTitle(p.getVideoData?.().title||'再生中');}catch{}
-    },4000);
+    },8000);
     return ()=>{clearInterval(timer);clearInterval(heartbeat);};
   },[radioReady,sessionId]);
   useEffect(()=>{if(playerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);

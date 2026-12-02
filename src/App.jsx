@@ -60,7 +60,13 @@ const destinationSpots = [
   { name: '那覇空港', region: '沖縄県・空港', lat: 26.1958, lon: 127.6459 }
 ];
 
-const makeCarIcon = (color, model, heading, aura = null) => { const sizes = { compact:[30,38], sedan:[32,40], suv:[36,42], sports:[30,40] }; const [w,h] = sizes[model] || sizes.sedan; const body = model === 'sports' ? 'M16 3 Q23 5 24 13 L25 31 Q24 37 16 39 Q8 37 7 31 L8 13 Q9 5 16 3Z' : model === 'suv' ? 'M8 2 Q4 3 4 9 L4 33 Q4 39 9 40 L23 40 Q28 39 28 33 L28 9 Q28 3 24 2Z' : 'M9 2 Q5 3 5 9 L5 32 Q5 38 10 39 L22 39 Q27 38 27 32 L27 9 Q27 3 23 2Z'; const svg = `<svg viewBox="0 0 32 42" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg"><path d="${body}" fill="${color}" stroke="#172636" stroke-width="1.8"/><path d="M10 10 Q16 7 22 10 L23 17 L9 17Z" fill="#b9d8e5" stroke="#172636" stroke-width="1"/><path d="M9 26 L23 26 L22 32 Q16 35 10 32Z" fill="#8eafbf" stroke="#172636" stroke-width="1"/><path d="M3 11h3v7H3M26 11h3v7h-3M3 27h3v7H3M26 27h3v7h-3" fill="#172636"/><path d="M12 4h8" stroke="#fff4d6" stroke-width="2" stroke-linecap="round"/></svg>`; const iconSize=aura?[88,88]:[w,h]; const auraHtml=aura?`<span class="aura-visual car-aura-visual aura-${aura.id.replace('aura-','')}" style="--aura-color:${aura.color}"><i></i><b>✦</b><em>✧</em></span>`:''; return L.divIcon({className:'car-marker'+(aura?' has-aura':''),html:`${auraHtml}<div class="custom-car-rotor" style="transform:rotate(${heading}deg)">${svg}</div>`,iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]}); };
+const makeCarIcon = (color, model, heading, aura = null, carSpec = null) => {
+ const sizes={compact:[30,38],sedan:[32,40],suv:[36,42],sports:[30,40]},[w,h]=sizes[model]||sizes.sedan;
+ const svg=carSpec?carSvgMarkup(carSpec,color,38,56):'<svg viewBox="0 0 32 42" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg"><path d="M9 2 Q5 3 5 9 L5 32 Q5 38 10 39 L22 39 Q27 38 27 32 L27 9 Q27 3 23 2Z" fill="'+color+'" stroke="#172636" stroke-width="1.8"/><path d="M10 10 Q16 7 22 10 L23 17 L9 17Z" fill="#b9d8e5" stroke="#172636" stroke-width="1"/><path d="M9 26 L23 26 L22 32 Q16 35 10 32Z" fill="#8eafbf" stroke="#172636" stroke-width="1"/></svg>';
+ const iconSize=aura?[88,88]:carSpec?[56,72]:[w,h];
+ const auraHtml=aura?'<span class="aura-visual car-aura-visual aura-'+aura.id.replace('aura-','')+'" style="--aura-color:'+aura.color+'"><i></i><b>✦</b><em>✧</em></span>':'';
+ return L.divIcon({className:'car-marker'+(aura?' has-aura':''),html:auraHtml+'<div class="custom-car-rotor" style="transform:rotate('+heading+'deg)">'+svg+'</div>',iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]});
+};
 const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
@@ -120,7 +126,29 @@ const RARITY_META = {
   SSR:{label:'ダブルスーパーレア',duplicate:30,cost:300,color:'#e7b94d',rate:4},
   UR:{label:'ウルトラレア',duplicate:100,cost:1000,color:'#f08bd8',rate:1}
 };
+const CAR_CATALOG = [
+{id:'car-gr86',type:'car',rarity:'N',name:'トヨタ GR86',desc:'軽快なFRスポーツクーペ',mark:'🚗',color:'#e85d4a',shape:'coupe',accent:'#f7f0e5',spoiler:false},
+{id:'car-gt-r-r35',type:'car',rarity:'R',name:'日産 GT-R R35',desc:'力強いワイドボディのGTスポーツ',mark:'🏎️',color:'#d9e0e8',shape:'super',accent:'#e94b45',spoiler:true},
+{id:'car-civic-type-r',type:'car',rarity:'R',name:'ホンダ シビック TYPE R',desc:'大型リアウイングを備えたハッチバック',mark:'🚘',color:'#f1f2ed',shape:'hatch',accent:'#e94b45',spoiler:true},
+{id:'car-rx7-fd3s',type:'car',rarity:'SR',name:'マツダ RX-7 FD3S',desc:'流麗なロータリー・スポーツクーペ',mark:'🚗',color:'#d9433c',shape:'coupe',accent:'#f2d5b2',spoiler:true},
+{id:'car-gr-supra',type:'car',rarity:'SR',name:'トヨタ GRスープラ',desc:'ロングノーズの2シータースポーツ',mark:'🏎️',color:'#e6b53c',shape:'long',accent:'#f6eee0',spoiler:true},
+{id:'car-wrx-sti',type:'car',rarity:'SR',name:'スバル WRX STI',desc:'スポーティーな4ドアセダン',mark:'🚙',color:'#347ac2',shape:'sedan',accent:'#f3d35b',spoiler:true},
+{id:'car-silvia-s15',type:'car',rarity:'SSR',name:'日産 シルビア S15',desc:'シャープなシルエットのFRクーペ',mark:'🚗',color:'#f0f0e9',shape:'coupe',accent:'#d84c48',spoiler:true},
+{id:'car-evo-ix',type:'car',rarity:'SSR',name:'三菱 ランサーエボリューションIX',desc:'ラリー由来の迫力あるスポーツセダン',mark:'🚙',color:'#d94a43',shape:'sedan',accent:'#f0eee8',spoiler:true},
+{id:'car-aventador',type:'car',rarity:'UR',name:'ランボルギーニ アヴェンタドール',desc:'低く鋭いウェッジシェイプのスーパーカー',mark:'🏎️',color:'#e8c63f',shape:'super',accent:'#252d39',spoiler:false},
+{id:'car-911-gt3-rs',type:'car',rarity:'UR',name:'ポルシェ 911 GT3 RS',desc:'大型ウイングを備えたサーキット仕様',mark:'🏁',color:'#d94c42',shape:'round',accent:'#f5eee2',spoiler:true}
+];
+const getCarSpec = id => CAR_CATALOG.find(car=>car.id===id) || null;
+const carSvgMarkup = (car,color,width=38,height=56) => {
+ const paint=/^#[0-9a-f]{6}$/i.test(color||'')?color:(car?.color||'#e85d4a'),shape=car?.shape||'sedan';
+ const bodies={coupe:'M19 2 Q9 5 8 16 L5 39 Q5 49 13 52 L25 52 Q33 49 33 39 L30 16 Q29 5 19 2Z',super:'M19 2 L27 12 L32 38 Q33 49 25 53 L13 53 Q5 49 6 38 L11 12Z',hatch:'M19 2 Q8 4 7 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L31 15 Q30 4 19 2Z',long:'M19 1 Q10 4 9 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L29 15 Q28 4 19 1Z',sedan:'M19 2 Q8 4 8 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L30 15 Q30 4 19 2Z',round:'M19 2 Q8 4 7 15 L5 37 Q5 49 13 53 L25 53 Q33 49 33 37 L31 15 Q30 4 19 2Z'};
+ const roof=shape==='super'?'M12 17 Q19 13 26 17 L28 29 Q19 32 10 29Z':shape==='long'?'M12 17 Q19 14 26 17 L27 32 L11 32Z':'M11 16 Q19 12 27 16 L28 34 Q19 37 10 34Z';
+ const spoiler=car?.spoiler?'<path d="M8 5 L30 5 L32 8 L6 8Z" fill="'+(car.accent||'#202b38')+'" stroke="#111923" stroke-width="1"/>':'';
+ return '<svg viewBox="0 0 38 56" width="'+width+'" height="'+height+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="19" cy="29" rx="17" ry="26" fill="#000" opacity=".24"/><g fill="#101923"><rect x="2" y="15" width="5" height="12" rx="2"/><rect x="31" y="15" width="5" height="12" rx="2"/><rect x="2" y="37" width="5" height="12" rx="2"/><rect x="31" y="37" width="5" height="12" rx="2"/></g><path d="'+bodies[shape]+'" fill="'+paint+'" stroke="#172536" stroke-width="1.5"/><path d="'+roof+'" fill="#25394d" stroke="#101923" stroke-width="1.2"/><path d="M12 18 Q19 15 26 18 L26 24 Q19 26 12 24Z" fill="#b8d5e5" opacity=".92"/><path d="M11 35 Q19 38 27 35 L25 42 Q19 45 13 42Z" fill="#7694a8" stroke="#172536" stroke-width=".8"/><path d="M13 10 L25 10" stroke="'+(car?.accent||'#fff')+'" stroke-width="2" stroke-linecap="round"/><path d="M12 3 L15 7 M26 3 L23 7" stroke="#fff4d6" stroke-width="1.6" stroke-linecap="round"/>'+spoiler+'</svg>';
+};
+
 const ITEM_CATALOG = [
+  ...CAR_CATALOG,
   ...[['silver','シルバーライン','細い銀色のクラシックな枠','▱','#aeb8c2'],['wood','ウッドプレート','落ち着いた木目調','▤','#b98555'],['blue-line','ブルーライン','爽やかな青い縁取り','◇','#69aee8'],['pixel','ピクセル','レトロゲーム風ドット枠','▦','#9aa7b7'],['pop','ポップ','明るく楽しいカラフル枠','✦','#f09c78'],['classic','クラシック','深い紺色の上品な枠','❖','#8196aa']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'N',name,desc,mark,color})),
   ...[['aqua','アクアブルー','水色に光る近未来風','◇','#55b9e9'],['forest','フォレスト','葉っぱを思わせる緑の枠','❧','#55ad80'],['neon','ネオン','蛍光カラーのネオン枠','✧','#bd82ed'],['sunset','サンセット','夕焼け色のグラデーション','☼','#ed956d'],['checker','チェッカー','レーシングフラッグ模様','▧','#e5c15f']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'R',name,desc,mark,color})),
   ...[['mystic','ミスティック','紫の魔法と星の装飾','✦','#b66bdb'],['racing','レーシング','赤黒のスポーティーな枠','▰','#e66a59'],['flame','フレイム','燃えるような炎の装飾','♨','#ed8751'],['ice','アイス','氷の結晶が輝く枠','❄','#79c9ee']].map(([id,name,desc,mark,color])=>({id:'frame-'+id,type:'frame',rarity:'SR',name,desc,mark,color})),
@@ -129,7 +157,7 @@ const ITEM_CATALOG = [
   ...[['soft-glow','ソフトグロウ','淡い光が車を包む','◌','#aeb8c2'],['mint-ring','ミントリング','緑のリングがゆっくり脈動','◉','#a3c99a'],['blue-halo','ブルーヘイロー','青い円形オーラ','◉','#55a9e8'],['sun-ring','サンリング','太陽色の光輪','☼','#e8b85b'],['neon-pulse','ネオンパルス','ネオンの光が波打つ','◎','#c17de5'],['leaf-wind','リーフウィンド','葉っぱの風が周囲を回る','❧','#5eb987'],['arcane','アルケイン','紫の魔法陣が浮かぶ','✧','#b66bdb'],['flame-ring','フレイムリング','炎の輪が揺れる','♨','#ed8751'],['solar-crown','ソーラークラウン','金色の光が幾重にも輝く','✺','#e7b94d'],['cosmic-burst','コズミックバースト','星雲のような光が広がる','✦','#ef9bdc']].map(([id,name,desc,mark,color],i)=>({id:'aura-'+id,type:'aura',rarity:['N','N','R','R','SR','SR','SSR','SSR','UR','UR'][i],name,desc,mark,color,effect:i%2?'trail':'ring'})),
   ...[['dust','ダスト','銀白色のきらめきが残る','✧','#d9e8ff'],['soft-dot','ソフトドット','パールのような光が残る','◈','#c7dcf5'],['blue-star','ブルースター','鮮やかな青い星が輝く','✦','#4fc3ff'],['green-leaf','グリーンリーフ','小さな葉の模様が残る','❧','#62b58a'],['violet-spark','バイオレットスパーク','紫の魔法火花がきらめく','✧','#d18aff'],['red-flare','レッドフレア','赤い光のしずくが残る','◆','#e66a59'],['golden-star','ゴールデンスター','黄金の星が豪華に輝く','★','#ffd45e'],['ice-crystal','アイスクリスタル','氷の結晶が残る','❄','#79c9ee'],['rainbow','レインボー','虹色の光点が残る','✦','#df9bdc'],['celestial','セレスティアル','白金と虹色の星が舞う','✧','#fff0a8']].map(([id,name,desc,mark,color],i)=>({id:'trail-'+id,type:'trail',rarity:['N','N','R','R','SR','SR','SSR','SSR','UR','UR'][i],name,desc,mark,color}))
 ];
-const ITEM_TYPE_LABEL = {frame:'ネームフレーム',aura:'オーラ',trail:'足跡'};
+const ITEM_TYPE_LABEL = {frame:'ネームフレーム',aura:'オーラ',trail:'足跡',car:'車'};
 
 const DISTANCE_TITLES = [
   [10,'First Journey','🔰','#62c879'],
@@ -321,7 +349,16 @@ function ItemArtwork({item}) {
       </> : item.type==='aura' ? <>
         {item.id.includes('arcane')?<g filter="url(#artglow)"><circle cx="80" cy="56" r="43" fill="none" stroke={color} strokeWidth="1.8" strokeDasharray="3 3"/><circle cx="80" cy="56" r="34" fill="none" stroke={color} strokeWidth="2"/><path d="M80 22 L109 73 L51 73Z M80 90 L51 39 L109 39Z" fill="none" stroke={color} strokeWidth="1.6"/><circle cx="80" cy="56" r="17" fill="#142638" stroke={color} strokeWidth="2"/><path d="M80 40 L85 51 L97 56 L85 61 L80 73 L75 61 L63 56 L75 51Z" fill={color}/></g>:<><circle cx="80" cy="56" r="39" fill="none" stroke={color} strokeWidth="3" opacity=".35" filter="url(#artglow)"/><circle cx="80" cy="56" r="29" fill="none" stroke="url(#artshine)" strokeWidth="4" strokeDasharray={item.id.includes('neon')?'5 4':'none'} filter="url(#artglow)"/><circle cx="80" cy="56" r="17" fill="#142638" stroke={color} strokeWidth="2"/><path d="M80 43 L84 53 L95 56 L84 60 L80 70 L76 60 L65 56 L76 53Z" fill={color} opacity=".9"/>{Array.from({length:8},(_,i)=><circle key={i} cx={80+Math.cos(i*Math.PI/4)*47} cy={56+Math.sin(i*Math.PI/4)*37} r={i%2?2.5:3.5} fill={i%2?'#fff':color}/>)}</>}
         {stars&&<path d="M30 24 l4 9 9 4-9 4-4 9-4-9-9-4 9-4z M130 24 l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff"/>}
-      </> : <>
+      </> : item.type==='car' ? <g>
+        <ellipse cx="80" cy="58" rx="20" ry="47" fill="#000" opacity=".28"/>
+        <g fill="#101923"><rect x="52" y="27" width="8" height="22" rx="3"/><rect x="100" y="27" width="8" height="22" rx="3"/><rect x="52" y="66" width="8" height="22" rx="3"/><rect x="100" y="66" width="8" height="22" rx="3"/></g>
+        <path d="M80 10 Q58 13 57 34 L54 77 Q55 98 69 101 L91 101 Q105 98 106 77 L103 34 Q102 13 80 10Z" fill={color} stroke="#172536" strokeWidth="2"/>
+        <path d="M63 33 Q80 25 97 33 L99 53 Q80 59 61 53Z" fill="#263b50" stroke="#101923" strokeWidth="1.5"/>
+        <path d="M64 36 Q80 31 96 36 L96 45 Q80 49 64 45Z" fill="#b8d5e5"/>
+        <path d="M61 65 Q80 70 99 65 L95 82 Q80 89 65 82Z" fill="#7694a8" stroke="#172536" strokeWidth="1"/>
+        {item.spoiler?<path d="M57 16 L103 16 L107 22 L53 22Z" fill={item.accent} stroke="#172536" strokeWidth="2"/>:null}
+        <path d="M67 13 L74 19 M93 13 L86 19" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+      </g> : <>
         <path d="M20 83 Q48 16 80 56 T140 31" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={item.id.includes('checker')?'3 5':'none'} opacity=".7"/>
         {Array.from({length:7},(_,i)=><g key={i} transform={'translate('+(22+i*19)+','+(75-(i%3)*18)+')'} fill={color} filter="url(#artglow)">{gem||i%2===0?<path d="M0 -7 L6 0 L0 7 L-6 0Z"/>:<circle r={3+i%3}/>}</g>)}
         {rare==='SSR'||rare==='UR'?<><path d="M80 13 L84 25 L97 29 L84 33 L80 46 L76 33 L63 29 L76 25Z" fill="#fff"/><path d="M126 66 L130 75 L140 78 L130 81 L126 91 L122 81 L112 78 L122 75Z" fill={color}/></>:null}
@@ -615,6 +652,7 @@ function App() {
   const equippedFrame = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.frame);
   const equippedAura = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.aura);
   const equippedTrail = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.trail);
+  const equippedCar = getCarSpec(gachaData.equippedItems.car);
   const distanceTitle = getDistanceTitle(totalDistanceKm);
   const nameplateIcon = useMemo(()=>{
     const color=(equippedFrame&&equippedFrame.color)||'#aeb8c2';
@@ -626,19 +664,20 @@ function App() {
     return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,61]});
   },[equippedFrame?.id,nickname,distanceTitle?.name,distanceTitle?.color]);
   const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
-  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura), [carColor, carHeading, equippedAura?.id, equippedAura?.color]);
+  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura, equippedCar), [carColor, carHeading, equippedAura?.id, equippedAura?.color, equippedCar?.id]);
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
     const custom=u.customization&&typeof u.customization==='object'?u.customization:{};
     const frame=ITEM_CATALOG.find(item=>item.type==='frame'&&item.id===custom.equippedItems?.frame);
     const aura=ITEM_CATALOG.find(item=>item.type==='aura'&&item.id===custom.equippedItems?.aura);
+    const friendCar=getCarSpec(custom.equippedItems?.car);
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
-    const friendIcon=makeCarIcon(safeColor,'sedan',0,aura);
+    const friendIcon=makeCarIcon(safeColor,'sedan',0,aura,friendCar);
     const friendName=escapeHtml(u.nickname||'友達');
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
     const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
     const frameHtml=frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>';
     const frameIcon=L.divIcon({className:'nameplate-marker',html:titleHtml+frameHtml,iconSize:[190,52],iconAnchor:[95,61]});
-    const auraIcon=aura?L.divIcon({className:'map-aura-marker aura-'+aura.id.replace('aura-',''),html:'<span class="aura-visual" style="--aura-color:'+aura.color+'"><i></i><b>✦</b><em>✧</em></span>',iconSize:[88,88],iconAnchor:[44,44]}):null;
+    const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
       {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity),iconSize:[22,22],iconAnchor:[11,11]})} />:null)}
@@ -671,7 +710,7 @@ function App() {
       studyDate: tokyoToday, studySecondsToday: liveTodaySeconds,
       totalDistanceKm,
       carColor,
-      equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '' },
+      equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '', car: equippedCar?.id || '' },
       footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,createdAt:mark.createdAt}))
     }
   };
@@ -1406,7 +1445,7 @@ function App() {
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
         </div>
-        <div className="panel car-custom-panel"><div className="panel-title"><span className="panel-icon">🎨</span><div><h2>車のカスタマイズ</h2><p>自分だけのマイカーにしよう</p></div></div><div className="car-color-label">ボディカラー（自由に選択）</div><div className="car-color-custom"><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車の色を自由に選択" /><span>{carColor.toUpperCase()}</span></div><div className="car-color-options">{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div><p className="car-preview-note">色を自由に選べるよ。選んだ色は友達の画面にも反映されるよ。</p></div>
+        <div className="panel car-custom-panel"><div className="panel-title"><span className="panel-icon">🎨</span><div><h2>車のカスタマイズ</h2><p>自分だけのマイカーにしよう</p></div></div>{equippedCar&&<div className="car-equipped-label">装備中：{equippedCar.name}</div>}<div className="car-color-label">ボディカラー（自由に選択）</div><div className="car-color-custom"><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車の色を自由に選択" /><span>{carColor.toUpperCase()}</span></div><div className="car-color-options">{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div><p className="car-preview-note">色を自由に選べるよ。車種はガチャで獲得してガレージから装備できるよ。</p><button type="button" className="primary-btn" style={{marginTop:10}} onClick={()=>setPage('gacha')}>🎁 車ガチャ・コレクションへ</button></div>
         <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">👥</span><div><h2>友達と一緒に勉強</h2><p>仮想の車の位置だけを共有するよ</p></div></div>
           <label style={{display:'block',marginBottom:10}}>ニックネーム<input value={nickname} maxLength={16} onChange={e=>setNickname(e.target.value)} placeholder="例：ドライブ太郎" style={{display:'block',width:'100%',marginTop:6}} /></label>
@@ -1430,14 +1469,14 @@ function App() {
         </div>
         <div className="gacha-tabs"><button type="button" className={gachaTab==='draw'?'active':''} onClick={()=>setGachaTab('draw')}>✨ ガチャ</button><button type="button" className={gachaTab==='shop'?'active':''} onClick={()=>setGachaTab('shop')}>🛍️ 交換ショップ</button><button type="button" className={gachaTab==='collection'?'active':''} onClick={()=>setGachaTab('collection')}>🏆 コレクション</button></div>
         {gachaNotice&&<div className="gacha-notice">{gachaNotice}</div>}
-        {gachaTab==='draw'&&<section className="gacha-panel"><div className="gacha-banner"><div className="gacha-banner-glow">✦</div><div className="gacha-banner-title">STUDY DRIVE GACHA</div><p>ネームフレーム・オーラ・足跡を手に入れよう！</p><div className="gacha-rate-row">{RARITY_ORDER.slice().reverse().map(r=><span key={r} style={{color:RARITY_META[r].color}}>{r} {RARITY_META[r].rate}%</span>)}</div></div>
+        {gachaTab==='draw'&&<section className="gacha-panel"><div className="gacha-banner"><div className="gacha-banner-glow">✦</div><div className="gacha-banner-title">STUDY DRIVE GACHA</div><p>実在車種10台とネームフレーム・オーラ・足跡を手に入れよう！</p><div className="gacha-rate-row">{RARITY_ORDER.slice().reverse().map(r=><span key={r} style={{color:RARITY_META[r].color}}>{r} {RARITY_META[r].rate}%</span>)}</div></div>
           <div className="gacha-actions"><button type="button" onClick={()=>runGacha(1)} disabled={gachaData.studyPoints<100}>1回ガチャ <small>100 pt</small></button><button type="button" onClick={()=>runGacha(10)} disabled={gachaData.studyPoints<1000}>10連ガチャ <small>1,000 pt</small><em>SR以上1個確定</em></button></div><p className="gacha-footnote">10連ガチャは10個のうち最低1個がSR・SSR・URになるよ。</p>
           {gachaResults.length>0&&<div className="gacha-results"><h2>今回の結果</h2>{gachaResults.some(item=>item.rarity==='UR')&&<div className="gacha-ur-banner">✦ ✨ ULTRA RARE ✨ ✦<small>ウルトラレア獲得！</small></div>}<div className="gacha-item-grid">{gachaResults.map((item,index)=><div className={'gacha-item-card rarity-'+item.rarity.toLowerCase()+' '+(item.rarity==='UR'?'ur-card':'')} key={item.id+'-'+index} style={{'--item-color':item.color,'--reveal-delay':(index*75)+'ms'}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{item.duplicate?'重複 → +'+RARITY_META[item.rarity].duplicate+'交換pt':'NEW！'}</em><button type="button" onClick={()=>equipGachaItem(item)}>装備する</button></div>)}</div></div>}
         </section>}
-        {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
+        {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
         {gachaTab==='collection'&&<section className="gacha-panel">
-          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得したアイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
-          <div className="gacha-filter-row">{[['all','すべて'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
+          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
+          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
           {collectionCategory==='titles' ? (
             DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length===0
               ? <div className="gacha-empty">まだ称号は解放されていないよ。走行距離を伸ばして最初の称号を手に入れよう！<small style={{display:'block',marginTop:8,color:'#aebdce'}}>次の称号まであと {Math.max(0,DISTANCE_TITLES[0][0]-totalDistanceKm).toFixed(1)} km</small></div>
@@ -1461,7 +1500,7 @@ function App() {
     </main>}
 
     {page === 'garage' && <main className="gacha-page"><div className="gacha-content">
-      <div className="gacha-heading"><div><div className="gacha-eyebrow">MY GARAGE</div><h1>🚘 マイガレージ</h1><p>自分の車の色や、装備中のネームフレーム・オーラ・足跡をまとめて確認しよう。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">MY GARAGE</div><h1>🚘 マイガレージ</h1><p>車種を選んで、装備中のネームフレーム・オーラ・足跡もまとめて確認しよう。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
       <section className="gacha-panel" style={{display:'grid',gap:18}}>
         <div style={{textAlign:'center',padding:'20px 12px',borderRadius:16,background:'radial-gradient(circle at 50% 40%,#38516d 0,#17283d 65%)',border:'1px solid #526176'}}>
           <div style={{fontSize:12,letterSpacing:2,color:'#e8bd83'}}>YOUR CUSTOM CAR</div>
@@ -1486,6 +1525,7 @@ function App() {
           <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車体カラーを選択" style={{width:58,height:42,border:0,background:'transparent',cursor:'pointer'}}/><strong>{carColor.toUpperCase()}</strong></div>
           <div className="car-color-options" style={{marginTop:10}}>{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div>
         </div>
+        <div><h2>🚗 車種</h2>{equippedCar?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedCar.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedCar.rarity].color}}>{equippedCar.rarity}</span><ItemArtwork item={equippedCar}/><strong>{equippedCar.name}</strong><small>{equippedCar.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">まだガチャ車種を装備していないよ。ガチャで車を獲得してコレクションから装備しよう！</div>}</div>
         <div><h2>🏷️ ネームフレーム</h2>{equippedFrame?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedFrame.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedFrame.rarity].color}}>{equippedFrame.rarity}</span><ItemArtwork item={equippedFrame}/><strong>{equippedFrame.name}</strong><small>{equippedFrame.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">ネームフレームは未装備だよ。コレクションから選んで装備できるよ。</div>}</div>
         <div><h2>✨ オーラ</h2>{equippedAura?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedAura.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedAura.rarity].color}}>{equippedAura.rarity}</span><ItemArtwork item={equippedAura}/><strong>{equippedAura.name}</strong><small>{equippedAura.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">オーラは未装備だよ。</div>}</div>
         <div><h2>👣 足跡</h2>{equippedTrail?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedTrail.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedTrail.rarity].color}}>{equippedTrail.rarity}</span><ItemArtwork item={equippedTrail}/><strong>{equippedTrail.name}</strong><small>{equippedTrail.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">足跡アイテムは未装備だよ。</div>}</div>
@@ -1504,8 +1544,8 @@ function App() {
       <div><h2>5. 勉強記録の保存</h2><p>到着またはリタイア後、記録画面で入力できるよ。</p><ul><li><b>勉強した内容：</b>教科名に限らず自由入力。例：数学の二次関数、英単語、過去問。</li><li><b>グラフの色：</b>記録ごとに色を選択。分析グラフや最近の記録で区別しやすくなるよ。</li><li><b>勉強した場所：</b>自宅、図書館など自由入力。</li><li><b>メモ：</b>進み具合や気づいたことを記入。</li></ul><p>「記録して終了」で保存。「記録せず終了」では記録を保存せずに終了するよ。</p></div>
       <div><h2>6. 勉強分析</h2><p>上部の「勉強分析」から開けるよ。日別7日・30日、週別8週、月別12か月のグラフで勉強時間を振り返れるよ。合計勉強時間や最近の勉強記録も確認でき、記録した内容・時間・日付・場所・ルート・メモが表示されるよ。</p></div>
       <div><h2>7. 友達と一緒に勉強</h2><ol><li>メイン画面の「友達と一緒に勉強」でニックネームを入力。</li><li>「自分の車を友達に公開する」をONにする。</li><li>共有中のメンバーは参加者一覧と地図に表示されるよ。</li><li>ドライブを開始すると「勉強中」と表示され、仮想ルート上を車が進むよ。</li><li>共有をOFFにする、または接続が切れると相手の画面から車が消えるよ。</li></ol><p>共有されるのはニックネーム、仮想位置、走行状態、目的地、車の色、ネームフレーム、オーラ、足跡など。GPSや実際の現在地は使わないよ。共有をONにするとアプリ利用者に情報が見えるため、本名・住所・学校名など個人を特定できる情報をニックネームに使わないでね。</p></div>
-      <div><h2>8. 車のカスタマイズ</h2><p>「車のカスタマイズ」で色見本を選ぶか、カラーピッカーから好きな色を選択。色は地図上の自分の車に反映され、共有中の友達の画面にも反映されるよ。車種選択はなく、車の形は共通だよ。</p></div>
-      <div><h2>9. ガチャ・交換ショップ・コレクション</h2><ul><li><b>ポイント：</b>勉強1分につき1pt。1時間で60pt。</li><li><b>ガチャ：</b>1回100pt、10連1,000pt。10連はSR以上が最低1個確定。</li><li><b>排出率：</b>N 50%、R 30%、SR 15%、SSR 4%、UR 1%。</li><li><b>アイテム：</b>ネームフレーム、オーラ、足跡。フレームは車の上や参加者一覧、オーラは車の周囲、足跡は走行した道に表示されるよ。</li><li><b>重複：</b>N 1、R 3、SR 10、SSR 30、UR 100交換ptに変換。</li><li><b>ショップ価格：</b>N 10、R 30、SR 100、SSR 300、UR 1,000交換pt。</li><li><b>装備：</b>コレクションから所持アイテムを確認して装備。それぞれの種類から1つずつ装備できるよ。</li></ul></div>
+      <div><h2>8. 車のカスタマイズ</h2><p>車種はガチャで獲得してコレクションから装備。真上から見た車の形が地図とガレージに反映されるよ。ボディカラーは自由に変更でき、共有中の友達の画面にも反映されるよ。車種による走行性能の違いはないよ。</p></div>
+      <div><h2>9. ガチャ・交換ショップ・コレクション</h2><ul><li><b>ポイント：</b>勉強1分につき1pt。1時間で60pt。</li><li><b>ガチャ：</b>1回100pt、10連1,000pt。10連はSR以上が最低1個確定。</li><li><b>排出率：</b>N 50%、R 30%、SR 15%、SSR 4%、UR 1%。</li><li><b>アイテム：</b>実在車種10台、ネームフレーム、オーラ、足跡。車はガチャで獲得してガレージから装備できるよ。全車種で走行性能は共通だよ。フレームは車の上や参加者一覧、オーラは車の周囲、足跡は走行した道に表示されるよ。</li><li><b>重複：</b>N 1、R 3、SR 10、SSR 30、UR 100交換ptに変換。</li><li><b>ショップ価格：</b>N 10、R 30、SR 100、SSR 300、UR 1,000交換pt。</li><li><b>装備：</b>コレクションから所持アイテムを確認して装備。それぞれの種類から1つずつ装備できるよ。</li></ul></div>
       <div><h2>10. 入試カウントダウン</h2><p>メイン画面に「私立入試まで（1月17日）」と「公立入試まで（2月17日）」の2つのカウントダウンを表示。日・時・分・秒単位で残り時間を確認できるよ。</p></div>
       <div><h2>11. 保存されるデータと注意</h2><ul><li>ドライブ状態や車の色、ガチャポイント・所持アイテム・装備など一部の情報は利用中のブラウザに保存されるよ。</li><li>ガチャのポイント・アイテム・装備はブラウザごとに保存され、別端末とは共有されないよ。</li><li>勉強記録はブラウザごとの識別情報に紐づく仕組みで、ログインアカウントによる個人別管理ではないよ。ブラウザデータ削除や端末変更には注意してね。</li><li>友達との共有にはネット接続が必要。サーバーの起動に少し時間がかかる場合があるよ。</li><li>地図・ルート検索は外部サービスを利用しているため、通信状況やサービス側の状態で検索に失敗することがあるよ。</li></ul></div>
       <div><h2>12. 困ったとき</h2><ul><li><b>目的地が見つからない：</b>地名を短くする、施設名や住所で検索する。</li><li><b>ICが見つからない：</b>IC名ではなく地名の一部で検索する。</li><li><b>友達が表示されない：</b>ニックネーム入力と共有ON、通信状態を確認。</li><li><b>変更が反映されない：</b>少し待ってからページを再読み込み。</li><li><b>タイマーや車の位置がおかしい：</b>ページを再読み込みして状態を確認。</li></ul></div>

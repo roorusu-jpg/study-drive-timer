@@ -1019,3 +1019,38 @@ body:has(.layout[style*="display: block"]),
 @keyframes aura-core-pulse{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1.16);opacity:1}}
 .garage-aura-preview{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
 .garage-aura-preview:before,.garage-aura-preview:after,.garage-aura-preview i,.garage-aura-preview b,.garage-aura-preview em{position:absolute}
+
+/* Align every map aura exactly on the car marker's geographic anchor.
+   Reset the legacy 54px pulse-circle rule that otherwise offsets/scales the new 88px artwork. */
+.map-aura-marker {
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+.map-aura-marker .aura-visual {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+.map-aura-marker .aura-visual::before,
+.map-aura-marker .aura-visual::after {
+  box-sizing: border-box;
+}

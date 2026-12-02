@@ -1353,7 +1353,8 @@ function App() {
                   : '&copy; OpenStreetMap contributors &copy; CARTO'}
                 url={tileProvider === 'osm'
                   ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                  : 'https://{a-d}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                subdomains={tileProvider === 'osm' ? 'abc' : 'abcd'}
                 detectRetina={true}
                 maxNativeZoom={19}
                 maxZoom={20}

@@ -1350,11 +1350,11 @@ function App() {
                 key={tileProvider}
                 attribution={tileProvider === 'osm'
                   ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  : '&copy; OpenStreetMap contributors &copy; CARTO'}
+                  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}
                 url={tileProvider === 'osm'
                   ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
-                subdomains={tileProvider === 'osm' ? 'abc' : 'abcd'}
+                  : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                subdomains="abc"
                 detectRetina={true}
                 maxNativeZoom={19}
                 maxZoom={20}

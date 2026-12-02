@@ -1342,7 +1342,7 @@ function App() {
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="total-distance-banner"><div className="total-distance-banner-label"><span>🏆</span><span>累計走行距離</span></div><strong>{totalDistanceKm.toFixed(1)}<small> km</small></strong><span className="total-distance-banner-note">これまでに走った距離</span></div>
         <div className="map-card">
-          <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
+          <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><div className="map-heading-actions"><div className="tile-provider-switch" role="group" aria-label="地図の種類"><button type="button" className={tileProvider==='osm'?'active':''} onClick={()=>{setTileProvider('osm');setTileError(false);}} aria-pressed={tileProvider==='osm'}>OSM</button><button type="button" className={tileProvider==='carto'?'active':''} onClick={()=>{setTileProvider('carto');setTileError(false);}} aria-pressed={tileProvider==='carto'}>CARTO</button></div><span className="map-live">● MAP LIVE</span></div></div>
           <div className="map-wrap">
             <MapContainer center={[36.2,138.2]} zoom={5} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
               <MapResize />

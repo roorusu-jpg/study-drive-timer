@@ -266,6 +266,8 @@ app.post('/api/presence', async (req, res) => {
     ).map(mark=>({
       lat:mark.lat,lon:mark.lon,color:mark.color,
       mark:String(mark.mark || '•').replace(/[<>]/g,'').slice(0,3),
+      trailId:/^trail-[a-z0-9-]{1,32}$/.test(mark.trailId || '')?mark.trailId:'',
+      markerId:Number.isFinite(mark.markerId)?mark.markerId:Date.now(),
       createdAt:Number.isFinite(mark.createdAt)?mark.createdAt:Date.now()
     })) : [];
     const studyDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.studyDate || '') ? raw.studyDate : '';

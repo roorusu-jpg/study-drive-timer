@@ -71,7 +71,14 @@ const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>�
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 const exitIcIcon = L.divIcon({ className: 'ic-marker ic-exit-marker', html: '<span>⬇️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
-let lastGeocodeRequestAt = 0;
+const GEOCODE_API = 'https://study-drive-presence-api.onrender.com/api/geocode';
+async function fetchGeocode(query, limit = 5, extra = false) {
+  const params = new URLSearchParams({ q: query, limit: String(limit) });
+  if (extra) params.set('extratags', '1');
+  const response = await fetch(GEOCODE_API + '?' + params.toString());
+  if (!response.ok) throw new Error('地図検索サービスに接続できませんでした');
+  return response.json();
+}
 const safeRead = (key, fallback) => {
   try {
     const value = localStorage.getItem(key);
@@ -872,19 +879,7 @@ function App() {
       let found = null;
       try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
       if (!Array.isArray(found)) {
-        const wait = Math.max(0, 1100 - (Date.now() - lastGeocodeRequestAt));
-        if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-        lastGeocodeRequestAt = Date.now();
-        const params = new URLSearchParams({
-          q: query,
-          format: 'jsonv2',
-          limit: '5',
-          countrycodes: 'jp',
-          'accept-language': 'ja'
-        });
-        const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
-        if (!response.ok) throw new Error('検索サービスに接続できませんでした');
-        found = await response.json();
+        found = await fetchGeocode(query, 5);
         try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
       }
       setAddressResults(found.map(item => ({
@@ -1039,20 +1034,7 @@ function App() {
           let found = null;
           try { found = JSON.parse(safeRead(cacheKey, 'null')); } catch {}
           if (!Array.isArray(found)) {
-            const wait = Math.max(0, 1100 - (Date.now() - lastGeocodeRequestAt));
-            if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-            lastGeocodeRequestAt = Date.now();
-            const params = new URLSearchParams({
-              q: searchTerm,
-              format: 'jsonv2',
-              limit: '8',
-              countrycodes: 'jp',
-              'accept-language': 'ja',
-              extratags: '1'
-            });
-            const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString());
-            if (!response.ok) throw new Error('地図検索サービスに接続できませんでした（' + response.status + '）');
-            found = await response.json();
+            found = await fetchGeocode(searchTerm, 8, true);
             try { localStorage.setItem(cacheKey, JSON.stringify(found)); } catch {}
           }
           results = found.filter(item =>
@@ -1369,7 +1351,9 @@ function App() {
                 attribution={tileProvider === 'osm'
                   ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   : '&copy; OpenStreetMap contributors &copy; CARTO'}
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                url={tileProvider === 'osm'
+                  ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                  : 'https://{a-d}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
                 detectRetina={true}
                 maxNativeZoom={19}
                 maxZoom={20}

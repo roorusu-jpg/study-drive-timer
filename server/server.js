@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const app = express();
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 });
@@ -13,12 +13,21 @@ const nominatimCache = new Map();
 let rateLimitTableReady;
 async function ensureRateLimitTable() {
   if (!rateLimitTableReady) {
-    rateLimitTableReady = pool.query(`
-      CREATE TABLE IF NOT EXISTS external_api_rate_limits (
-        service TEXT PRIMARY KEY,
-        last_request_at TIMESTAMPTZ NOT NULL
-      )
-    `);
+    rateLimitTableReady = Promise.all([
+      pool.query(`
+        CREATE TABLE IF NOT EXISTS external_api_rate_limits (
+          service TEXT PRIMARY KEY,
+          last_request_at TIMESTAMPTZ NOT NULL
+        )
+      `),
+      pool.query(`
+        CREATE TABLE IF NOT EXISTS valhalla_response_cache (
+          cache_key TEXT PRIMARY KEY,
+          response JSONB NOT NULL,
+          expires_at TIMESTAMPTZ NOT NULL
+        )
+      `)
+    ]);
   }
   return rateLimitTableReady;
 }
@@ -52,6 +61,110 @@ async function withGlobalNominatimLimit(task) {
     client.release();
   }
 }
+
+
+// Reserve a request slot in PostgreSQL so all Render instances share one Valhalla limit.
+async function withGlobalValhallaInterval(task) {
+  await ensureRateLimitTable();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(730002)');
+    const previous = await client.query(
+      "SELECT last_request_at FROM external_api_rate_limits WHERE service = 'valhalla'"
+    );
+    if (previous.rowCount) {
+      const elapsed = Date.now() - new Date(previous.rows[0].last_request_at).getTime();
+      const wait = Math.max(0, 1100 - elapsed);
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    }
+    await client.query(`
+      INSERT INTO external_api_rate_limits (service, last_request_at)
+      VALUES ('valhalla', clock_timestamp())
+      ON CONFLICT (service) DO UPDATE SET last_request_at = EXCLUDED.last_request_at
+    `);
+    await client.query('COMMIT');
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch {}
+    throw error;
+  } finally {
+    client.release();
+  }
+  return task();
+}
+
+function validJapanPoint(point) {
+  return point && Number.isFinite(Number(point.lat)) && Number.isFinite(Number(point.lon)) &&
+    Number(point.lat) >= 20 && Number(point.lat) <= 50 &&
+    Number(point.lon) >= 120 && Number(point.lon) <= 155;
+}
+
+function validateValhallaRequest(kind, request) {
+  if (!request || typeof request !== 'object' || Array.isArray(request) || request.costing !== 'auto') return false;
+  if (kind === 'route') {
+    return Array.isArray(request.locations) && request.locations.length >= 2 &&
+      request.locations.length <= 5 && request.locations.every(validJapanPoint);
+  }
+  return Array.isArray(request.sources) && request.sources.length >= 1 && request.sources.length <= 5 &&
+    Array.isArray(request.targets) && request.targets.length >= 1 && request.targets.length <= 30 &&
+    request.sources.every(validJapanPoint) && request.targets.every(validJapanPoint);
+}
+
+async function handleValhallaRequest(kind, req, res) {
+  const request = req.body?.request;
+  if (!validateValhallaRequest(kind, request)) {
+    return res.status(400).json({ error: 'invalid_valhalla_request' });
+  }
+  const serialized = JSON.stringify(request);
+  if (Buffer.byteLength(serialized, 'utf8') > 7000) {
+    return res.status(413).json({ error: 'valhalla_request_too_large' });
+  }
+  const cacheKey = createHash('sha256').update(kind + ':' + serialized).digest('hex');
+  try {
+    await ensureRateLimitTable();
+    const cached = await pool.query(
+      'SELECT response FROM valhalla_response_cache WHERE cache_key=$1 AND expires_at > now()',
+      [cacheKey]
+    );
+    if (cached.rowCount) {
+      res.set('Cache-Control', 'public, max-age=300');
+      return res.json(cached.rows[0].response);
+    }
+    const data = await withGlobalValhallaInterval(async () => {
+      // Recheck after waiting for the shared slot in case another instance filled the cache.
+      const secondCheck = await pool.query(
+        'SELECT response FROM valhalla_response_cache WHERE cache_key=$1 AND expires_at > now()',
+        [cacheKey]
+      );
+      if (secondCheck.rowCount) return secondCheck.rows[0].response;
+      const upstream = new URL('https://valhalla1.openstreetmap.de/' + (kind === 'route' ? 'route' : 'sources_to_targets'));
+      upstream.searchParams.set('json', serialized);
+      const response = await fetch(upstream, {
+        headers: { 'X-Client-Id': 'study-drive-timer', 'Accept': 'application/json' },
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!response.ok) throw new Error('Valhalla returned ' + response.status);
+      const result = await response.json();
+      if (result?.error || (kind === 'route' && !result?.trip?.legs?.length) ||
+          (kind === 'matrix' && !Array.isArray(result?.sources_to_targets))) {
+        throw new Error('Valhalla returned an invalid route response');
+      }
+      const ttlHours = kind === 'route' ? 24 : 6;
+      await pool.query(
+        'INSERT INTO valhalla_response_cache(cache_key,response,expires_at) VALUES($1,$2::jsonb,now()+($3 * interval \'1 hour\')) ON CONFLICT(cache_key) DO UPDATE SET response=EXCLUDED.response, expires_at=EXCLUDED.expires_at',
+        [cacheKey, JSON.stringify(result), ttlHours]
+      );
+      return result;
+    });
+    res.set('Cache-Control', 'public, max-age=300').json(data);
+  } catch (error) {
+    console.error('Valhalla proxy error:', error);
+    res.status(502).json({ error: 'routing_unavailable' });
+  }
+}
+
+app.post('/api/valhalla/route', (req, res) => handleValhallaRequest('route', req, res));
+app.post('/api/valhalla/matrix', (req, res) => handleValhallaRequest('matrix', req, res));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/geocode', async (req, res) => {

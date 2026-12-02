@@ -584,7 +584,10 @@ function App() {
     return sum + (recordDay === tokyoToday ? Math.max(0, Number(record.durationSeconds) || 0) : 0);
   }, 0);
   const secondsSinceTokyoMidnight = Math.max(0, Math.floor((Date.now() - Date.parse(tokyoToday + 'T00:00:00+09:00')) / 1000));
-  const liveTodaySeconds = todayRecordedSeconds + (running ? Math.min(Math.max(0, displayElapsed), secondsSinceTokyoMidnight) : 0);
+  const dailyStudyStorageKey = 'sd_daily_study_seconds_' + tokyoToday;
+  const storedDailyStudySeconds = Math.max(0, Number(safeRead(dailyStudyStorageKey, '0')) || 0);
+  const completedTodaySeconds = Math.max(todayRecordedSeconds, storedDailyStudySeconds);
+  const liveTodaySeconds = completedTodaySeconds + (running ? Math.min(Math.max(0, displayElapsed), secondsSinceTokyoMidnight) : 0);
   const groupStudySeconds = presenceUsers.reduce((sum, user) => {
     const data = user.customization && typeof user.customization === 'object' ? user.customization : {};
     return sum + (data.studyDate === tokyoToday ? Math.max(0, Number(data.studySecondsToday) || 0) : 0);
@@ -1179,6 +1182,15 @@ function App() {
         if(earnedPoints>0) setGachaNotice('勉強時間に応じて '+earnedPoints+' pt 獲得したよ！');
       }
     }
+    const tripEndedAt = new Date(trip.endedAt || Date.now());
+    const tripTokyoDate = tripEndedAt.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+    const tripDailyKey = 'sd_daily_study_seconds_' + tripTokyoDate;
+    try {
+      const savedDailySeconds = Math.max(0, Number(localStorage.getItem(tripDailyKey)) || 0);
+      const recordedDailySeconds = tripTokyoDate === tokyoToday ? todayRecordedSeconds : 0;
+      const nextDailySeconds = Math.max(savedDailySeconds, recordedDailySeconds) + Math.max(0, Number(trip.durationSeconds) || 0);
+      localStorage.setItem(tripDailyKey, String(nextDailySeconds));
+    } catch {}
     setHistory(h=>[{from:trip.from,to:trip.to+(trip.reason==='リタイア'?'（リタイア）':''),km:trip.km,minutes:Math.floor(trip.durationSeconds/60),date:new Date(trip.endedAt).toLocaleDateString('ja-JP')},...h].slice(0,30));
     setTotalDistanceKm(current=>{const next=current+Math.max(0,Number(trip.km)||0);try{localStorage.setItem('sd_total_distance_km',String(next));}catch{}return next;});
     if (trip.reason === '到着') {

@@ -584,6 +584,8 @@ function App() {
   const [motionElapsed, setMotionElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
   const [running, setRunning] = useState(saved?.running || false);
   const [busy, setBusy] = useState(false);
+  const routeSearchLockRef = useRef(false);
+  const timeSearchLockRef = useRef(false);
   const [error, setError] = useState('');
   const [tileError, setTileError] = useState(false);
   const [mapHintDismissed, setMapHintDismissed] = useState(false);
@@ -913,10 +915,12 @@ function App() {
     setError('');
   }
   async function searchByTravelTime() {
+    if (timeSearchLockRef.current) return;
     if (icMode === 'manual') {
       setTimeSearchMessage('時間検索ではICの手動指定は使えないため、高速道路IC設定を「自動」にしてね。');
       return;
     }
+    timeSearchLockRef.current = true;
     setTimeSearchBusy(true);
     setTimeSearchMessage('近くのスポットと道路の所要時間を検索中…');
     setTimeSearchResults([]);
@@ -969,7 +973,7 @@ function App() {
       setTimeSearchMessage(matches.length ? `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分で到着できるスポットが${matches.length}件見つかったよ。` : `${timeSearchMinutes-5}〜${timeSearchMinutes+5}分の範囲にスポットが見つからなかったよ。別の時間で試してね。`);
     } catch (e) {
       setTimeSearchMessage(e.message || '時間検索に失敗したよ。少し時間をおいて再試行してね。');
-    } finally { setTimeSearchBusy(false); }
+    } finally { timeSearchLockRef.current = false; setTimeSearchBusy(false); }
   }
   function chooseTimeSearchResult(item) {
     setCustomGoal({name:item.name,region:item.region || '時間検索',lat:item.lat,lon:item.lon,address:item.address || item.region || '時間検索で選択'});
@@ -1079,7 +1083,9 @@ function App() {
     setIcMessage('ICを設定したよ');
   }
   async function makeRoute() {
+    if (routeSearchLockRef.current) return;
     if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
+    routeSearchLockRef.current = true;
     setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setMapView('overview');setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     try {
       const costingOptions={auto:{}};
@@ -1184,7 +1190,7 @@ function App() {
     } catch(e) {
       setError(e.message||'道路ルートを取得できませんでした。通信を確認して、もう一度試してね。');
       setRouteInfoMessage('');
-    } finally { setBusy(false); }
+    } finally { routeSearchLockRef.current = false; setBusy(false); }
   }
   function beginTripEnd(reason) {
     if (!running || pendingTrip) return;

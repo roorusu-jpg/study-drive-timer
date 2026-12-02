@@ -39,7 +39,6 @@ async function ensureRateLimitTable() {
           PRIMARY KEY (metric_date, kind)
         )
       `)
-    )
     ]);
   }
   return rateLimitTableReady;

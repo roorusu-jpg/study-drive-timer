@@ -103,6 +103,45 @@ app.get('/api/leaderboard', async (req, res) => {
   } catch (error) { console.error(error); res.status(503).json({ error: 'leaderboard_unavailable' }); }
 });
 
+
+app.get('/api/leaderboard/:ownerId', async (req, res) => {
+  const ownerId = String(req.params.ownerId || '');
+  const period = String(req.query.period || 'day');
+  if (!/^[a-f0-9-]{20,40}$/i.test(ownerId)) return res.status(400).json({ error: 'invalid_owner' });
+  if (!['day', 'week', 'month', 'total'].includes(period)) return res.status(400).json({ error: 'invalid_period' });
+  let rangeSql = '';
+  if (period === 'day') rangeSql = "AND ended_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('day', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 day') AT TIME ZONE 'Asia/Tokyo'";
+  if (period === 'week') rangeSql = "AND ended_at >= date_trunc('week', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('week', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 week') AT TIME ZONE 'Asia/Tokyo'";
+  if (period === 'month') rangeSql = "AND ended_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 month') AT TIME ZONE 'Asia/Tokyo'";
+  try {
+    const summary = await pool.query(
+      `SELECT COALESCE(MAX(NULLIF(nickname, '')), 'ゲスト-' || LEFT(owner_id, 4)) AS nickname,
+        COALESCE(SUM(duration_seconds),0)::bigint AS "studySeconds",
+        COUNT(*)::integer AS "sessionCount",
+        COALESCE(SUM(distance_km),0)::numeric(12,1) AS "distanceKm"
+       FROM study_records WHERE owner_id=$1 AND duration_seconds > 0 ${rangeSql}`,
+      [ownerId]
+    );
+    const subjects = await pool.query(
+      `SELECT COALESCE(NULLIF(subject,''),'内容未入力') AS subject,
+        SUM(duration_seconds)::bigint AS "studySeconds",
+        COUNT(*)::integer AS "sessionCount"
+       FROM study_records WHERE owner_id=$1 AND duration_seconds > 0 ${rangeSql}
+       GROUP BY COALESCE(NULLIF(subject,''),'内容未入力')
+       ORDER BY SUM(duration_seconds) DESC`,
+      [ownerId]
+    );
+    const recent = await pool.query(
+      `SELECT COALESCE(NULLIF(subject,''),'内容未入力') AS subject,
+        duration_seconds AS "durationSeconds", ended_at AS "endedAt"
+       FROM study_records WHERE owner_id=$1 AND duration_seconds > 0 ${rangeSql}
+       ORDER BY ended_at DESC LIMIT 8`,
+      [ownerId]
+    );
+    res.json({ period, profile: { ...summary.rows[0], subjects: subjects.rows, recentRecords: recent.rows } });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'leaderboard_profile_unavailable' }); }
+});
+
 app.post('/api/study-records', async (req, res) => {
   const body = req.body || {};
   const ownerId = String(body.ownerId || '');

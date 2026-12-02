@@ -561,6 +561,10 @@ function App() {
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardMessage, setLeaderboardMessage] = useState('');
   const [leaderboardReload, setLeaderboardReload] = useState(0);
+  const [selectedLeaderboardPlayer, setSelectedLeaderboardPlayer] = useState(null);
+  const [leaderboardPlayerProfile, setLeaderboardPlayerProfile] = useState(null);
+  const [leaderboardProfileLoading, setLeaderboardProfileLoading] = useState(false);
+  const [leaderboardProfileMessage, setLeaderboardProfileMessage] = useState('');
   const [page, setPage] = useState('home');
   const [gachaData,setGachaData] = useState(loadGachaState);
   const [gachaTab,setGachaTab] = useState('draw');
@@ -734,6 +738,19 @@ function App() {
     })();
     return () => { active = false; };
   }, [page, leaderboardPeriod, leaderboardReload, nickname, sessionId]);
+  useEffect(() => {
+    if (!selectedLeaderboardPlayer) { setLeaderboardPlayerProfile(null); setLeaderboardProfileMessage(''); return; }
+    let active = true;
+    setLeaderboardProfileLoading(true);
+    setLeaderboardPlayerProfile(null);
+    setLeaderboardProfileMessage('');
+    fetch('https://study-drive-presence-api.onrender.com/api/leaderboard/' + encodeURIComponent(selectedLeaderboardPlayer.ownerId) + '?period=' + encodeURIComponent(leaderboardPeriod))
+      .then(response => { if (!response.ok) throw new Error('詳細を読み込めません'); return response.json(); })
+      .then(data => { if (active) setLeaderboardPlayerProfile(data.profile || null); })
+      .catch(() => { if (active) setLeaderboardProfileMessage('プレイヤーの詳細を読み込めませんでした。'); })
+      .finally(() => { if (active) setLeaderboardProfileLoading(false); });
+    return () => { active = false; };
+  }, [selectedLeaderboardPlayer, leaderboardPeriod]);
   useEffect(() => {
     let active = true;
     fetch('https://study-drive-presence-api.onrender.com/api/study-records?ownerId=' + encodeURIComponent(sessionId))
@@ -1518,7 +1535,7 @@ function App() {
               const seconds=Number(row.studySeconds||0)%60;
               const mine=row.ownerId===sessionId;
               const medal=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);
-              return <div key={row.ownerId} style={{display:'grid',gridTemplateColumns:'48px minmax(0,1fr) auto',alignItems:'center',gap:10,padding:'13px 12px',borderRadius:12,border:mine?'1px solid #e9a15d':'1px solid #34465c',background:mine?'#3b3040':'#17283d'}}>
+              return <div key={row.ownerId} role="button" tabIndex={0} aria-label={row.nickname||'プレイヤー'} onClick={()=>setSelectedLeaderboardPlayer({ownerId:row.ownerId,nickname:row.nickname||'ゲスト'})} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setSelectedLeaderboardPlayer({ownerId:row.ownerId,nickname:row.nickname||'ゲスト'});}}} style={{display:'grid',gridTemplateColumns:'48px minmax(0,1fr) auto',alignItems:'center',gap:10,padding:'13px 12px',borderRadius:12,border:mine?'1px solid #e9a15d':'1px solid #34465c',background:mine?'#3b3040':'#17283d',cursor:'pointer',transition:'border-color .15s,transform .15s'}}>
                 <div style={{fontSize:index<3?25:16,fontWeight:900,textAlign:'center',color:'#f2c58f'}}>{medal}</div>
                 <div style={{minWidth:0}}><strong style={{display:'block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{row.nickname||'ゲスト'}</strong><small style={{color:'#aebdce'}}>{mine?'あなた':'勉強を積み重ね中'}</small></div>
                 <div style={{textAlign:'right',whiteSpace:'nowrap'}}><strong style={{color:'#f2b477',fontSize:15}}>{hours}時間{minutes}分</strong><small style={{display:'block',color:'#aebdce',fontSize:10}}>{seconds}秒</small></div>
@@ -1531,6 +1548,27 @@ function App() {
           <p>・ログイン認証のないランキングなので、記録の正確性を完全に保証するものではないよ。</p>
         </div>
       </section>
+      {selectedLeaderboardPlayer&&<div role="presentation" onClick={()=>setSelectedLeaderboardPlayer(null)} style={{position:'fixed',inset:0,zIndex:2600,background:'rgba(3,8,16,.78)',display:'grid',placeItems:'center',padding:14}}>
+        <section role="dialog" aria-modal="true" aria-label="プレイヤー詳細" onClick={event=>event.stopPropagation()} style={{width:'min(100%,560px)',maxHeight:'85dvh',overflowY:'auto',background:'#17283d',border:'1px solid #526176',borderRadius:18,padding:20,boxShadow:'0 20px 60px rgba(0,0,0,.45)'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:14}}>
+            <div><small style={{color:'#e9a15d',fontWeight:800,letterSpacing:1}}>PLAYER PROFILE</small><h2 style={{margin:'4px 0 0',fontSize:22}}>{selectedLeaderboardPlayer.nickname}</h2></div>
+            <button type="button" className="gacha-back" onClick={()=>setSelectedLeaderboardPlayer(null)}>✕ 閉じる</button>
+          </div>
+          {leaderboardProfileLoading?<div className="gacha-empty">詳細を読み込み中…</div>:leaderboardProfileMessage?<div className="gacha-empty">{leaderboardProfileMessage}</div>:leaderboardPlayerProfile&&<>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:9,marginBottom:18}}>
+              <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>勉強時間</small><strong style={{display:'block',fontSize:20,color:'#f2b477',marginTop:5}}>{Math.floor(Number(leaderboardPlayerProfile.studySeconds||0)/3600)}時間{Math.floor(Number(leaderboardPlayerProfile.studySeconds||0)%3600/60)}分</strong></div>
+              <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>勉強回数</small><strong style={{display:'block',fontSize:20,marginTop:5}}>{Number(leaderboardPlayerProfile.sessionCount||0)}回</strong></div>
+              <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>走行距離</small><strong style={{display:'block',fontSize:20,marginTop:5}}>{Number(leaderboardPlayerProfile.distanceKm||0).toFixed(1)} km</strong></div>
+              <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>集計期間</small><strong style={{display:'block',fontSize:17,marginTop:5}}>{{day:'今日',week:'今週',month:'今月',total:'総合'}[leaderboardPeriod]}</strong></div>
+            </div>
+            <h3 style={{fontSize:16,margin:'0 0 10px'}}>📚 教科別の勉強時間</h3>
+            {leaderboardPlayerProfile.subjects?.length?leaderboardPlayerProfile.subjects.map(subject=><div key={subject.subject} style={{display:'flex',justifyContent:'space-between',gap:12,padding:'9px 0',borderBottom:'1px solid #34465c'}}><span>{subject.subject}</span><strong style={{color:'#f2b477',whiteSpace:'nowrap'}}>{Math.floor(Number(subject.studySeconds||0)/3600)}時間{Math.floor(Number(subject.studySeconds||0)%3600/60)}分</strong></div>):<p style={{color:'#aebdce'}}>この期間の記録はまだないよ。</p>}
+            <h3 style={{fontSize:16,margin:'18px 0 10px'}}>🕒 最近の勉強記録</h3>
+            {leaderboardPlayerProfile.recentRecords?.length?leaderboardPlayerProfile.recentRecords.map((record,index)=><div key={record.endedAt+'-'+index} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid #34465c'}}><div><strong>{record.subject}</strong><small style={{display:'block',color:'#aebdce',marginTop:3}}>{record.endedAt?new Date(record.endedAt).toLocaleDateString('ja-JP'):''}</small></div><strong style={{color:'#f2b477',whiteSpace:'nowrap'}}>{Math.floor(Number(record.durationSeconds||0)/3600)}時間{Math.floor(Number(record.durationSeconds||0)%3600/60)}分</strong></div>):<p style={{color:'#aebdce'}}>最近の記録はまだないよ。</p>}
+          </>}
+          <p style={{fontSize:11,color:'#8294a9',lineHeight:1.6,margin:'16px 0 0'}}>公開プロフィールには勉強時間・教科・回数・走行距離のみ表示され、メモや場所などの個人情報は表示されないよ。</p>
+        </section>
+      </div>}
     </div></main>}
 
     {page === 'analytics' && <main className="layout" style={{display:'block',maxWidth:1000,margin:'0 auto'}}>

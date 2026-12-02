@@ -9,7 +9,56 @@ const allowed = (process.env.ALLOWED_ORIGIN || '').split(',').map(x => x.trim())
 app.use(cors({ origin(origin, cb) { if (!origin || !allowed.length || allowed.includes(origin)) return cb(null, true); cb(new Error('Origin not allowed')); } }));
 app.use(express.json({ limit: '8kb' }));
 
+const nominatimCache = new Map();
+let nominatimQueue = Promise.resolve();
+let lastNominatimRequestAt = 0;
+function enqueueNominatimRequest(task) {
+  const current = nominatimQueue.then(async () => {
+    const wait = Math.max(0, 1100 - (Date.now() - lastNominatimRequestAt));
+    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    lastNominatimRequestAt = Date.now();
+    return task();
+  });
+  nominatimQueue = current.catch(() => {});
+  return current;
+}
+
 app.get('/health', (_req, res) => res.json({ ok: true }));
+app.get('/api/geocode', async (req, res) => {
+  const query = String(req.query.q || '').trim();
+  const limit = Math.max(1, Math.min(8, Number(req.query.limit) || 5));
+  const extraTags = req.query.extratags === '1';
+  if (!query || query.length > 200) return res.status(400).json({ error: 'invalid_query' });
+  const cacheKey = query.toLocaleLowerCase('ja-JP') + ':' + limit + ':' + (extraTags ? '1' : '0');
+  const cached = nominatimCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return res.json(cached.data);
+  try {
+    const params = new URLSearchParams({
+      q: query, format: 'jsonv2', limit: String(limit),
+      countrycodes: 'jp', 'accept-language': 'ja'
+    });
+    if (extraTags) params.set('extratags', '1');
+    const data = await enqueueNominatimRequest(async () => {
+      const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), {
+        headers: {
+          'User-Agent': 'StudyDriveTimer/1.0 (+https://github.com/roorusu-jpg/study-drive-timer)',
+          'Accept-Language': 'ja'
+        }
+      });
+      if (!response.ok) throw new Error('Nominatim returned ' + response.status);
+      return response.json();
+    });
+    nominatimCache.set(cacheKey, { data, expiresAt: Date.now() + 12 * 60 * 60 * 1000 });
+    if (nominatimCache.size > 500) {
+      for (const [key, value] of nominatimCache) if (value.expiresAt <= Date.now()) nominatimCache.delete(key);
+      while (nominatimCache.size > 500) nominatimCache.delete(nominatimCache.keys().next().value);
+    }
+    res.set('Cache-Control', 'public, max-age=300').json(data);
+  } catch (error) {
+    console.error('Nominatim proxy error:', error);
+    res.status(502).json({ error: 'geocoding_unavailable' });
+  }
+});
 app.get('/api/presence', async (_req, res) => {
   try {
     await pool.query("DELETE FROM drive_presence WHERE updated_at < now() - interval '90 seconds'");

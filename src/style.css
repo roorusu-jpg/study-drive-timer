@@ -1262,3 +1262,13 @@ body:has(.layout[style*="display: block"]),
     animation:none !important;
   }
 }
+
+
+/* Keep collectible trail marks visually balanced as the map zooms out. */
+.footprint-zoom {
+  display: grid;
+  place-items: center;
+  transform: scale(var(--footprint-zoom-scale, 1));
+  transform-origin: center;
+  will-change: transform;
+}

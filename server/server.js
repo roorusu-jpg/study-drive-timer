@@ -29,7 +29,8 @@ app.post('/api/presence', async (req, res) => {
     const equippedItems = raw.equippedItems && typeof raw.equippedItems === 'object' ? {
       frame: String(raw.equippedItems.frame || '').slice(0,40),
       aura: String(raw.equippedItems.aura || '').slice(0,40),
-      trail: String(raw.equippedItems.trail || '').slice(0,40)
+      trail: String(raw.equippedItems.trail || '').slice(0,40),
+      car: String(raw.equippedItems.car || '').slice(0,40)
     } : {};
     const footprints = Array.isArray(raw.footprints) ? raw.footprints.slice(-12).filter(mark =>
       mark && Number.isFinite(mark.lat) && Number.isFinite(mark.lon) &&

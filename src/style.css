@@ -1187,7 +1187,4 @@ body:has(.layout[style*="display: block"]),
 
 /* Map tile provider selector */
 .map-heading-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.tile-provider-switch{display:flex;align-items:center;gap:3px;padding:3px;background:#eaf0f5;border:1px solid #d5e0e8;border-radius:9px}
-.tile-provider-switch button{border:0;border-radius:6px;padding:6px 9px;background:transparent;color:#526779;font-size:10px;font-weight:800;cursor:pointer;line-height:1.2}
-.tile-provider-switch button.active{background:#fff;color:#176b9b;box-shadow:0 1px 4px #18364b26}
-@media(max-width:480px){.map-heading-actions{gap:5px}.tile-provider-switch{padding:2px}.tile-provider-switch button{padding:6px 7px;font-size:9px}.map-live{font-size:8px;padding:6px 7px}}
+@media(max-width:480px){.map-live{font-size:8px;padding:6px 7px}}

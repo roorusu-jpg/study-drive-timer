@@ -1506,12 +1506,7 @@ function App() {
           <div style={{fontSize:12,letterSpacing:2,color:'#e8bd83'}}>YOUR CUSTOM CAR</div>
           <div style={{position:'relative',display:'inline-grid',placeItems:'center',width:150,height:100,margin:'12px auto'}}>
             {equippedAura&&<span className={'garage-aura-preview aura-'+equippedAura.id.replace('aura-','')} style={{'--aura-color':equippedAura.color}}><i/><b>✦</b><em>✧</em></span>}
-            <svg viewBox="0 0 42 72" width="48" height="82" style={{position:'relative',filter:'drop-shadow(0 5px 7px #0008)'}}>
-              <path d="M12 3 Q21 -1 30 3 L36 14 L39 57 Q38 67 30 69 L12 69 Q4 67 3 57 L6 14Z" fill={carColor} stroke="#e8eef5" strokeWidth="1.8"/>
-              <path d="M10 17 Q21 12 32 17 L34 30 L8 30Z" fill="#b9d8e5" stroke="#172636" strokeWidth="1.4"/>
-              <path d="M8 42 L34 42 L31 55 Q21 60 11 55Z" fill="#7894a7" stroke="#172636" strokeWidth="1.2"/>
-              <path d="M3 17h5v10H3M34 17h5v10h-5M3 47h5v10H3M34 47h5v10h-5" fill="#101b29"/>
-            </svg>
+            {equippedCar?<div style={{position:'relative',filter:'drop-shadow(0 5px 7px #0008)'}} dangerouslySetInnerHTML={{__html:carSvgMarkup(equippedCar,carColor,58,84)}}/>:<svg viewBox="0 0 42 72" width="48" height="82" style={{position:'relative',filter:'drop-shadow(0 5px 7px #0008)'}}><path d="M12 3 Q21 -1 30 3 L36 14 L39 57 Q38 67 30 69 L12 69 Q4 67 3 57 L6 14Z" fill={carColor} stroke="#e8eef5" strokeWidth="1.8"/><path d="M10 17 Q21 12 32 17 L34 30 L8 30Z" fill="#b9d8e5" stroke="#172636" strokeWidth="1.4"/><path d="M8 42 L34 42 L31 55 Q21 60 11 55Z" fill="#7894a7" stroke="#172636" strokeWidth="1.2"/><path d="M3 17h5v10H3M34 17h5v10h-5M3 47h5v10H3M34 47h5v10h-5" fill="#101b29"/></svg>}
           </div>
           <div style={{margin:'4px auto 0',maxWidth:340}}>
             <div className="garage-nameplate-preview">{distanceTitle&&<span className="distance-title-badge" style={{'--title-color':distanceTitle.color}}><i>{distanceTitle.mark}</i><b>{distanceTitle.name}</b></span>}<span className={'nameplate-frame '+(equippedFrame?'rarity-'+equippedFrame.rarity.toLowerCase()+' '+equippedFrame.id:'')} style={{'--frame-color':equippedFrame?.color||'#aeb8c2',display:'inline-flex',alignItems:'center',gap:10,padding:'7px 18px',border:'2px solid '+(equippedFrame?.color||'#aeb8c2'),borderRadius:10,background:'#101c2beF',color:'#fff',fontWeight:800,boxShadow:equippedFrame?'0 0 14px '+equippedFrame.color:'none'}}>

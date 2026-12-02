@@ -723,7 +723,7 @@ function App() {
     const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
-      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity,mark.id),iconSize:[26,26],iconAnchor:[11,11]})} />:null)}
+      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity,mark.trailId),iconSize:[26,26],iconAnchor:[11,11]})} />:null)}
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
       <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
     </React.Fragment>;
@@ -741,7 +741,7 @@ function App() {
         const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
         // 車の現在位置に足跡が遅れないよう、短い間隔・細かい移動距離で追加する。
         if(moved<0.02) return kept;
-        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity,id:equippedTrail.id}].slice(-40);
+        return [...kept,{markerId:now,trailId:equippedTrail.id,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity}].slice(-40);
       });
     },250);
     return ()=>clearInterval(timer);
@@ -754,7 +754,7 @@ function App() {
       totalDistanceKm,
       carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '', car: equippedCar?.id || '' },
-      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,id:mark.id,createdAt:mark.createdAt}))
+      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,trailId:mark.trailId,markerId:mark.markerId,createdAt:mark.createdAt}))
     }
   };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
@@ -1405,7 +1405,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地</Popup></Marker>{friendMarkers}</>}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地</Popup></Marker>{friendMarkers}</>}
             </MapContainer>
             
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">

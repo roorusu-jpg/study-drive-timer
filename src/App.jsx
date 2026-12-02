@@ -885,6 +885,7 @@ function App() {
     if (running && routeKm > 0 && elapsed - routeElapsedOffset >= routeSeconds) beginTripEnd('到着');
   }, [running, elapsed, routeElapsedOffset, routeKm, routeSeconds]);
   async function searchAddress() {
+    if (running) { setAddressMessage('ドライブ中はルート検索できないよ。ドライブ終了後に検索してね。'); return; }
     const query = addressQuery.trim();
     if (!query) { setAddressMessage('住所やスポット名を入力してね'); return; }
     setAddressBusy(true); setAddressMessage('検索中…'); setAddressResults([]);
@@ -909,6 +910,7 @@ function App() {
     } finally { setAddressBusy(false); }
   }
   function chooseAddress(item) {
+    if (running) return;
     setCustomGoal({ name: item.name, region: '住所から指定', lat: item.lat, lon: item.lon, address: item.address });
     setTo(item.name);
     setAddressQuery(item.address);
@@ -918,7 +920,7 @@ function App() {
     setError('');
   }
   async function searchByTravelTime() {
-    if (timeSearchLockRef.current) return;
+    if (running || timeSearchLockRef.current) return;
     if (icMode === 'manual') {
       setTimeSearchMessage('時間検索ではICの手動指定は使えないため、高速道路IC設定を「自動」にしてね。');
       return;
@@ -979,6 +981,7 @@ function App() {
     } finally { timeSearchLockRef.current = false; setTimeSearchBusy(false); }
   }
   function chooseTimeSearchResult(item) {
+    if (running) return;
     setCustomGoal({name:item.name,region:item.region || '時間検索',lat:item.lat,lon:item.lon,address:item.address || item.region || '時間検索で選択'});
     setTo(item.name);
     setAddressQuery('');
@@ -988,6 +991,7 @@ function App() {
     setError('');
   }
   async function searchIC(which) {
+    if (running) { setIcMessage('ドライブ中はIC検索できないよ。ドライブ終了後に検索してね。'); return; }
     const query = (which === 'entry' ? entryQuery : exitQuery).trim();
     if (!query) { setIcMessage('IC名や地名を入力してね（例：幕張）'); return; }
     setIcBusy(true);
@@ -1080,12 +1084,14 @@ function App() {
     }
   }
   function chooseIC(which, item) {
+    if (running) return;
     const selected = {name:item.name, address:item.address, lat:item.lat, lon:item.lon};
     if (which === 'entry') { setEntryIC(selected); setEntryQuery(item.name); setEntryResults([]); }
     else { setExitIC(selected); setExitQuery(item.name); setExitResults([]); }
     setIcMessage('ICを設定したよ');
   }
   async function makeRoute() {
+    if (running) { setRouteInfoMessage('ドライブ中はルート検索できないよ。到着またはリタイア後に新しいルートを設定してね。'); return; }
     if (routeSearchLockRef.current) return;
     const wasRunning = running;
     const elapsedAtSearch = wasRunning && runStartedAtRef.current !== null
@@ -1395,7 +1401,9 @@ function App() {
       </section>
       <aside className="side-column">
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
-          {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney}>旅のスタート地点を設定し直す</button></div>}
+          {running && <p className="address-message" role="status" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>🔒 ドライブ中はルート検索をロック中。到着またはリタイア後に新しいルートを設定できるよ。</p>}
+          <fieldset disabled={running || busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+          {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney} disabled={running}>旅のスタート地点を設定し直す</button></div>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
           <label>ルートの決め方<select value={routeMode} onChange={e=>setRouteMode(e.target.value)}>{routeModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
           <div className="ic-settings">
@@ -1441,6 +1449,7 @@ function App() {
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
           {error&&<p className="error">{error}</p>}{routeInfoMessage&&<p className="address-message">{routeInfoMessage}</p>}
           {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
+          </fieldset>
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>
@@ -1538,7 +1547,7 @@ function App() {
       <section className="gacha-panel" style={{display:'grid',gap:18}}>
       <div><h2>1. STUDY DRIVEとは</h2><p>勉強した時間を、車で日本を旅する時間に変える勉強タイマーだよ。出発地と目的地を決めてドライブを開始すると、勉強時間に応じて地図上の車が進むよ。目的地への到着や途中リタイアのタイミングで勉強記録を残せるよ。</p></div>
       <div><h2>2. 最初の使い方</h2><ol><li>メイン画面で地図と現在の出発地を確認。</li><li>目的地を検索して選び、ルートを作成。</li><li>必要に応じてルート設定や高速道路IC設定を調整。</li><li>「出発する」を押して勉強スタート。勉強時間に応じて車が進むよ。</li></ol></div>
-      <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などで検索できるほか、10分刻みの所要時間検索も使えるよ。たとえば30分を選ぶと、出発地点から25〜35分で着ける観光地・駅・空港・都市などを探せるよ。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
+      <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>ドライブ中：</b>走行中の誤操作を防ぐため、目的地変更・住所検索・所要時間検索・IC検索・ルート作成はロックされるよ。到着またはリタイアしてドライブを終了してから次のルートを設定してね。</li><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などで検索できるほか、10分刻みの所要時間検索も使えるよ。たとえば30分を選ぶと、出発地点から25〜35分で着ける観光地・駅・空港・都市などを探せるよ。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
       <div><h2>4. ドライブタイマー</h2><ol><li>ルートが表示されたら「出発する」を押す。</li><li>タイマーが動き、勉強時間に応じて車がルート上を進むよ。</li><li>道路別の速度目安は高速80km/h、国道・県道60km/h、その他45km/h。</li><li>地図は車を追いかける表示とルート全体を見る表示を切り替えられるよ。</li><li>目的地に到着すると自動で終了し、記録入力画面が開くよ。</li><li>途中で終えるときは「リタイア」。そこまでの時間を記録でき、車は元の出発地点に戻るよ。</li></ol><p>別アプリに切り替えたり画面を閉じたりしている間も、戻ったときに経過時間を計算して車の位置を更新するよ。ただしバックグラウンド中ずっと車を滑らかに動かし続ける仕組みではないよ。</p></div>
       <div><h2>5. 勉強記録の保存</h2><p>到着またはリタイア後、記録画面で入力できるよ。</p><ul><li><b>勉強した内容：</b>教科名に限らず自由入力。例：数学の二次関数、英単語、過去問。</li><li><b>グラフの色：</b>記録ごとに色を選択。分析グラフや最近の記録で区別しやすくなるよ。</li><li><b>勉強した場所：</b>自宅、図書館など自由入力。</li><li><b>メモ：</b>進み具合や気づいたことを記入。</li></ul><p>「記録して終了」で保存。「記録せず終了」では記録を保存せずに終了するよ。</p></div>
       <div><h2>6. 勉強分析</h2><p>上部の「勉強分析」から開けるよ。日別7日・30日、週別8週、月別12か月のグラフで勉強時間を振り返れるよ。合計勉強時間や最近の勉強記録も確認でき、記録した内容・時間・日付・場所・ルート・メモが表示されるよ。</p></div>

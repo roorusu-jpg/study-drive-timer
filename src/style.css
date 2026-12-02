@@ -1054,3 +1054,33 @@ body:has(.layout[style*="display: block"]),
 .map-aura-marker .aura-visual::after {
   box-sizing: border-box;
 }
+
+/* Render the aura inside the exact same Leaflet icon box as its car.
+   This removes any independent-marker anchor/rounding drift while keeping the car above it. */
+.car-marker.has-aura {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.car-marker.has-aura .car-aura-visual {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: 0 !important;
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0 !important;
+  transform: none !important;
+  pointer-events: none !important;
+}
+.car-marker.has-aura .custom-car-rotor {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+}

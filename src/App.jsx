@@ -233,17 +233,37 @@ const loadGachaState = () => {
   } catch { return {studyPoints:0,exchangePoints:0,pointRemainderSeconds:0,ownedItems:[],equippedItems:{}}; }
 };
 const escapeHtml = value => String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const footprintPairSvg = (color, rarity='N') => {
+const trailStyleFor = id => ['trail-dust','trail-blue-star','trail-golden-star','trail-celestial'].includes(id)
+  ? 'star'
+  : ['trail-soft-dot','trail-violet-spark','trail-red-flare','trail-rainbow'].includes(id)
+    ? 'light'
+    : 'geometry';
+const trailEffectSvg = (color, rarity='N', id='') => {
   const safeColor=/^#[0-9a-f]{6}$/i.test(color||'')?color:'#cbd5e1';
   const safeRarity=['N','R','SR','SSR','UR'].includes(String(rarity).toUpperCase())?String(rarity).toUpperCase():'N';
-  return '<svg class="footprint-pair rarity-'+safeRarity.toLowerCase()+'" viewBox="0 0 44 44" aria-hidden="true">'
-    +'<g fill="'+safeColor+'" stroke="rgba(255,255,255,.88)" stroke-width="1.1" stroke-linejoin="round">'
-    +'<path d="M12 3.5 C7.8 3.5 5.2 8 5.5 13.2 C5.8 18.8 8.3 24.2 11.8 25.4 C15.5 26.8 18.8 21.9 19 16 C19.2 9.8 16.2 3.5 12 3.5 Z"/>'
-    +'<path d="M11.8 24.2 C8.7 25.1 7.3 29.3 8.1 33.4 C8.8 37.3 11.3 40.2 14.1 39.4 C17 38.6 18 34.7 16.9 30.6 C16 27 14.1 23.5 11.8 24.2 Z"/>'
-    +'<path d="M31.5 10.5 C27.3 10.2 24.4 14.3 24.2 19.5 C24 25.1 26.2 30.7 29.7 32.1 C33.3 33.6 36.9 28.9 37.4 23 C37.9 16.8 35.7 10.8 31.5 10.5 Z"/>'
-    +'<path d="M29.6 30.8 C26.5 31.5 24.8 35.6 25.4 39.7 C26 43.1 28.3 45.2 31.1 44.4 C34.1 43.6 35.2 39.8 34.3 35.7 C33.6 32.2 31.8 30.1 29.6 30.8 Z"/>'
-    +'</g><g fill="'+safeColor+'" opacity=".96"><circle cx="7.1" cy="4.2" r="2.1"/><circle cx="11.7" cy="1.9" r="2.4"/><circle cx="16.1" cy="3.8" r="2"/><circle cx="26.2" cy="11.8" r="1.9"/><circle cx="31.2" cy="8.2" r="2.4"/><circle cx="36.2" cy="10.7" r="1.9"/></g></svg>';
+  const style=trailStyleFor(id);
+  const star='M0 -7 L1.9 -2.1 L7 0 L1.9 2.1 L0 7 L-1.9 2.1 L-7 0 L-1.9 -2.1Z';
+  let shapes='';
+  if(style==='star') {
+    shapes='<g fill="'+safeColor+'" stroke="#fff" stroke-opacity=".72" stroke-width=".8">'
+      +'<path d="'+star+'" transform="translate(12 12) scale(1.05)"/>'
+      +'<path d="'+star+'" transform="translate(31 27) scale(.82)"/>'
+      +'<path d="'+star+'" transform="translate(13 35) scale(.48)"/>'
+      +'</g><g fill="#fff"><circle cx="29" cy="8" r="1.5"/><circle cx="5" cy="25" r="1.2"/></g>';
+  } else if(style==='light') {
+    shapes='<g fill="'+safeColor+'">'
+      +'<circle cx="11" cy="12" r="5.2" opacity=".88"/><circle cx="31" cy="26" r="4.1" opacity=".8"/><circle cx="13" cy="35" r="2.8" opacity=".72"/>'
+      +'</g><g fill="#fff" opacity=".9"><circle cx="9.5" cy="10.5" r="1.5"/><circle cx="29.8" cy="24.8" r="1.2"/><circle cx="12" cy="34" r=".9"/></g>';
+  } else {
+    shapes='<g fill="'+safeColor+'" stroke="#fff" stroke-opacity=".78" stroke-width="1" stroke-linejoin="round">'
+      +'<path d="M12 4 L20 12 L12 20 L4 12Z"/>'
+      +'<path d="M31 19 L38 23 L38 31 L31 35 L24 31 L24 23Z"/>'
+      +'<path d="M12 29 L17 34 L12 39 L7 34Z" opacity=".8"/>'
+      +'</g>';
+  }
+  return '<svg class="footprint-pair trail-'+style+' rarity-'+safeRarity.toLowerCase()+'" viewBox="0 0 44 44" aria-hidden="true">'+shapes+'</svg>';
 };
+const footprintPairSvg = (color, rarity='N', id='') => trailEffectSvg(color,rarity,id);
 const weightedRandomItem = minRarity => {
   const entries=RARITY_ORDER.slice().reverse().map(r=>({rarity:r,weight:RARITY_META[r].rate}));
   const allowed=minRarity?entries.filter(x=>RARITY_ORDER.indexOf(x.rarity)<=RARITY_ORDER.indexOf(minRarity)):entries;
@@ -377,7 +397,7 @@ function ItemArtwork({item}) {
       </> : item.type==='aura' ? <>
         {item.id.includes('arcane')?<g filter="url(#artglow)"><circle cx="80" cy="56" r="43" fill="none" stroke={color} strokeWidth="1.8" strokeDasharray="3 3"/><circle cx="80" cy="56" r="34" fill="none" stroke={color} strokeWidth="2"/><path d="M80 22 L109 73 L51 73Z M80 90 L51 39 L109 39Z" fill="none" stroke={color} strokeWidth="1.6"/><circle cx="80" cy="56" r="17" fill="#142638" stroke={color} strokeWidth="2"/><path d="M80 40 L85 51 L97 56 L85 61 L80 73 L75 61 L63 56 L75 51Z" fill={color}/></g>:<><circle cx="80" cy="56" r="39" fill="none" stroke={color} strokeWidth="3" opacity=".35" filter="url(#artglow)"/><circle cx="80" cy="56" r="29" fill="none" stroke="url(#artshine)" strokeWidth="4" strokeDasharray={item.id.includes('neon')?'5 4':'none'} filter="url(#artglow)"/><circle cx="80" cy="56" r="17" fill="#142638" stroke={color} strokeWidth="2"/><path d="M80 43 L84 53 L95 56 L84 60 L80 70 L76 60 L65 56 L76 53Z" fill={color} opacity=".9"/>{Array.from({length:8},(_,i)=><circle key={i} cx={80+Math.cos(i*Math.PI/4)*47} cy={56+Math.sin(i*Math.PI/4)*37} r={i%2?2.5:3.5} fill={i%2?'#fff':color}/>)}</>}
         {stars&&<path d="M30 24 l4 9 9 4-9 4-4 9-4-9-9-4 9-4z M130 24 l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff"/>}
-      </> : item.type==='car' ? <image href={'/cars/'+item.id+'.png'} x="42" y="3" width="76" height="106" preserveAspectRatio="xMidYMid meet"/> : <>
+      </> : item.type==='car' ? <image href={'/cars/'+item.id+'.png'} x="42" y="3" width="76" height="106" preserveAspectRatio="xMidYMid meet"/> : item.type==='trail' ? <g filter="url(#artglow)">{trailStyleFor(item.id)==='star' ? <><path d="M49 25 L55 39 L70 45 L55 51 L49 66 L43 51 L28 45 L43 39Z M111 47 L115 57 L126 61 L115 65 L111 75 L107 65 L96 61 L107 57Z M78 75 L81 82 L89 85 L81 88 L78 96 L75 88 L67 85 L75 82Z" fill={color} stroke="#fff" strokeOpacity=".8" strokeWidth="1.5"/><circle cx="123" cy="25" r="3" fill="#fff"/><circle cx="31" cy="78" r="2.5" fill="#fff"/></> : trailStyleFor(item.id)==='light' ? <><circle cx="49" cy="42" r="13" fill={color} opacity=".82"/><circle cx="103" cy="65" r="10" fill={color} opacity=".75"/><circle cx="72" cy="83" r="6" fill={color} opacity=".72"/><circle cx="45" cy="38" r="4" fill="#fff" opacity=".85"/><circle cx="100" cy="62" r="3" fill="#fff" opacity=".8"/><circle cx="70" cy="81" r="2" fill="#fff"/></> : <><path d="M48 23 L66 41 L48 59 L30 41Z M108 42 L124 51 L124 69 L108 78 L92 69 L92 51Z M66 72 L77 83 L66 94 L55 83Z" fill={color} stroke="#fff" strokeOpacity=".82" strokeWidth="2" strokeLinejoin="round"/><path d="M48 31 L58 41 L48 51 L38 41Z M108 50 L117 55 L117 65 L108 70 L99 65 L99 55Z" fill="#fff" opacity=".28"/></>}</g> : <>
         <path d="M20 83 Q48 16 80 56 T140 31" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={item.id.includes('checker')?'3 5':'none'} opacity=".7"/>
         {Array.from({length:7},(_,i)=><g key={i} transform={'translate('+(22+i*19)+','+(75-(i%3)*18)+')'} fill={color} filter="url(#artglow)">{gem||i%2===0?<path d="M0 -7 L6 0 L0 7 L-6 0Z"/>:<circle r={3+i%3}/>}</g>)}
         {rare==='SSR'||rare==='UR'?<><path d="M80 13 L84 25 L97 29 L84 33 L80 46 L76 33 L63 29 L76 25Z" fill="#fff"/><path d="M126 66 L130 75 L140 78 L130 81 L126 91 L122 81 L112 78 L122 75Z" fill={color}/></>:null}
@@ -703,7 +723,7 @@ function App() {
     const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
-      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity),iconSize:[22,22],iconAnchor:[11,11]})} />:null)}
+      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity,mark.id),iconSize:[26,26],iconAnchor:[11,11]})} />:null)}
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
       <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
     </React.Fragment>;
@@ -721,7 +741,7 @@ function App() {
         const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
         // 車の現在位置に足跡が遅れないよう、短い間隔・細かい移動距離で追加する。
         if(moved<0.02) return kept;
-        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity}].slice(-40);
+        return [...kept,{id:now,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity,id:equippedTrail.id}].slice(-40);
       });
     },250);
     return ()=>clearInterval(timer);
@@ -734,7 +754,7 @@ function App() {
       totalDistanceKm,
       carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '', car: equippedCar?.id || '' },
-      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,createdAt:mark.createdAt}))
+      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,id:mark.id,createdAt:mark.createdAt}))
     }
   };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);
@@ -1385,7 +1405,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity)+'</span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地</Popup></Marker>{friendMarkers}</>}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.id} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地</Popup></Marker>{friendMarkers}</>}
             </MapContainer>
             
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">

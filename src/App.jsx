@@ -72,6 +72,16 @@ const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', 
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 const exitIcIcon = L.divIcon({ className: 'ic-marker ic-exit-marker', html: '<span>⬇️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 const GEOCODE_API = 'https://study-drive-presence-api.onrender.com/api/geocode';
+const VALHALLA_API = 'https://study-drive-presence-api.onrender.com/api/valhalla';
+async function fetchValhalla(kind, request) {
+  const response = await fetch(VALHALLA_API + '/' + kind, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ request })
+  });
+  if (!response.ok) throw new Error('道路ルート検索サービスに接続できませんでした。少し待って再試行してね。');
+  return response.json();
+}
 async function fetchGeocode(query, limit = 5, extra = false) {
   const params = new URLSearchParams({ q: query, limit: String(limit) });
   if (extra) params.set('extratags', '1');
@@ -948,10 +958,7 @@ function App() {
         targets:nearby.map(item=>({lat:item.lat,lon:item.lon})),
         costing:'auto', costing_options:costingOptions, units:'kilometers'
       };
-      const matrixUrl = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=' + encodeURIComponent(JSON.stringify(matrixRequest));
-      const matrixResponse = await fetch(matrixUrl,{headers:{'X-Client-Id':'study-drive-timer'}});
-      if (!matrixResponse.ok) throw new Error('道路の所要時間を取得できませんでした。もう一度試してね。');
-      const matrix = await matrixResponse.json();
+      const matrix = await fetchValhalla('matrix', matrixRequest);
       const rows = matrix.sources_to_targets?.[0] || [];
       const lower = (timeSearchMinutes-5)*60;
       const upper = (timeSearchMinutes+5)*60;
@@ -1100,10 +1107,7 @@ function App() {
           units:'kilometers',
           directions_options:{units:'kilometers',language:'ja-JP'}
         };
-        const endpoint='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(request));
-        const response=await fetch(endpoint,{headers:{'X-Client-Id':'study-drive-timer'}});
-        if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
-        const result=await response.json();
+        const result=await fetchValhalla('route', request);
         if(result.error||!result.trip?.legs?.length) throw new Error(result.error||'区間の道路ルートが見つかりませんでした');
         return result;
       };
@@ -1139,10 +1143,7 @@ function App() {
           units:'kilometers',
           directions_options:{units:'kilometers',language:'ja-JP'}
         };
-        const endpoint='https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(request));
-        const response=await fetch(endpoint,{headers:{'X-Client-Id':'study-drive-timer'}});
-        if(!response.ok) throw new Error('ルート検索サーバーに接続できませんでした');
-        const data=await response.json();
+        const data=await fetchValhalla('route', request);
         if(data.error||!data.trip?.legs?.length) throw new Error(data.error||'この条件でルートが見つかりませんでした');
         legs=data.trip.legs;
         coords=legs.flatMap((leg,index) => {

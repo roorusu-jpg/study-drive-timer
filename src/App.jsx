@@ -775,7 +775,7 @@ function App() {
     if (runStartedAtRef.current === null) runStartedAtRef.current = Date.now() - elapsed * 1000;
     const syncElapsed = () => {
       if (runStartedAtRef.current !== null) {
-        setElapsed(Math.max(0, (Date.now() - runStartedAtRef.current) / 1000));
+        setElapsed(Math.min(routeSeconds, Math.max(0, (Date.now() - runStartedAtRef.current) / 1000)));
       }
     };
     syncElapsed();
@@ -792,7 +792,7 @@ function App() {
       window.removeEventListener('focus', handleReturn);
       window.removeEventListener('pageshow', handleReturn);
     };
-  }, [running]);
+  }, [running, routeSeconds]);
   useEffect(() => {
     if (!running) {
       setMotionElapsed(elapsed);
@@ -801,12 +801,12 @@ function App() {
     const startedAt = performance.now() - elapsed * 1000;
     let frameId;
     const animate = now => {
-      setMotionElapsed((now - startedAt) / 1000);
+      setMotionElapsed(Math.min(routeSeconds, (now - startedAt) / 1000));
       frameId = requestAnimationFrame(animate);
     };
     frameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameId);
-  }, [running]);
+  }, [running, routeSeconds]);
   useEffect(() => {
     if (running && routeKm > 0 && elapsed >= routeSeconds) beginTripEnd('到着');
   }, [running, elapsed, routeKm, routeSeconds]);
@@ -1158,7 +1158,7 @@ function App() {
     setPendingTrip({
       reason, from: start.name, to: goal.name,
       km: Math.min(earnedKm, routeKm),
-      durationSeconds: Math.max(0, Math.floor(elapsed)),
+      durationSeconds: Math.max(0, Math.floor(Math.min(elapsed, routeSeconds))),
       endedAt: new Date().toISOString()
     });
     setRecordSubject('');

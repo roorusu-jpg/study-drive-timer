@@ -42,3 +42,24 @@ npm run dev
 各公開サービスには利用ポリシー、容量制限、稼働状況の制約があります。無料公開エンドポイントを無制限・SLA付きのサービスとして扱わず、利用者数やリクエスト量が増えた場合は専用ホスティングまたは商用サービスへの移行を検討してください。
 
 地図データの著作権表示を維持してください。OpenStreetMapデータはODbLライセンスに基づき、地図表示ではOpenStreetMap contributorsへの帰属表示が必要です。
+
+## Valhalla usage monitoring
+
+The API stores daily aggregate routing metrics in PostgreSQL table `valhalla_daily_metrics`.
+Metrics are grouped by Tokyo calendar date and request kind (`route` or `matrix`):
+
+- `requests`: total successful cache hits and upstream successes, plus recorded proxy errors
+- `cache_hits`: requests served from the response cache
+- `upstream_calls`: requests sent to the public Valhalla service
+- `errors`: proxy/upstream errors recorded by the handler
+- `last_request_at`: timestamp of the latest recorded request
+
+Only aggregate counters are stored; route coordinates, addresses, and destinations are not included.
+The table can be inspected through the Neon SQL editor or an authorized database connection. Example:
+
+```sql
+SELECT metric_date, kind, requests, cache_hits, upstream_calls, errors,
+       ROUND(100.0 * cache_hits / NULLIF(requests, 0), 1) AS cache_hit_percent
+FROM valhalla_daily_metrics
+ORDER BY metric_date DESC, kind;
+```

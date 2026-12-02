@@ -31,6 +31,7 @@ npm run dev
 - 走行距離レートは1時間あたり10〜200kmで調整可能
 - 地図表示はOpenStreetMap標準タイル（公式URL）を使用
 - 住所・地名検索はAPIサーバー経由でNominatimを利用し、PostgreSQLの共有ロックで全APIインスタンス横断のリクエスト間隔（最低1.1秒）を制御し、サーバー内12時間キャッシュとブラウザ側キャッシュを併用
+- Valhallaのルート検索・所要時間検索はAPIサーバー経由で実行し、PostgreSQLの共有ロックで全APIインスタンス横断のリクエスト間隔（最低1.1秒）を制御。ルート結果は24時間、所要時間検索結果は6時間PostgreSQLにキャッシュ
 
 ## 外部サービスと利用条件
 - OpenStreetMap標準タイル：`https://tile.openstreetmap.org`

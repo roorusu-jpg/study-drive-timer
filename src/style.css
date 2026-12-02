@@ -1084,3 +1084,10 @@ body:has(.layout[style*="display: block"]),
   width: 100% !important;
   height: 100% !important;
 }
+
+
+/* Top-down collectible cars in gacha cards. */
+.art-car svg { overflow: visible; }
+.art-car { min-height: 112px; }
+.art-car > span { font-size: 18px; }
+.art-car.art-ur { box-shadow: inset 0 0 24px rgba(255,220,130,.14), 0 0 18px rgba(230,190,90,.12); }

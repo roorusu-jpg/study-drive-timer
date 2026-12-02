@@ -26,7 +26,19 @@ async function ensureRateLimitTable() {
           response JSONB NOT NULL,
           expires_at TIMESTAMPTZ NOT NULL
         )
-      `)
+      ,
+      pool.query(`
+        CREATE TABLE IF NOT EXISTS valhalla_daily_metrics (
+          metric_date DATE NOT NULL,
+          kind TEXT NOT NULL,
+          requests BIGINT NOT NULL DEFAULT 0,
+          cache_hits BIGINT NOT NULL DEFAULT 0,
+          upstream_calls BIGINT NOT NULL DEFAULT 0,
+          errors BIGINT NOT NULL DEFAULT 0,
+          last_request_at TIMESTAMPTZ,
+          PRIMARY KEY (metric_date, kind)
+        )
+      ``)
     ]);
   }
   return rateLimitTableReady;
@@ -62,6 +74,26 @@ async function withGlobalNominatimLimit(task) {
   }
 }
 
+
+// Store aggregate counters only; route coordinates and destinations are never logged.
+async function recordValhallaMetric(kind, metric) {
+  try {
+    await pool.query(`
+      INSERT INTO valhalla_daily_metrics
+        (metric_date, kind, requests, cache_hits, upstream_calls, errors, last_request_at)
+      VALUES ((now() AT TIME ZONE 'Asia/Tokyo')::date, $1, 1,
+        $2, $3, $4, now())
+      ON CONFLICT (metric_date, kind) DO UPDATE SET
+        requests = valhalla_daily_metrics.requests + 1,
+        cache_hits = valhalla_daily_metrics.cache_hits + EXCLUDED.cache_hits,
+        upstream_calls = valhalla_daily_metrics.upstream_calls + EXCLUDED.upstream_calls,
+        errors = valhalla_daily_metrics.errors + EXCLUDED.errors,
+        last_request_at = now()
+    `, [kind, metric === 'cache_hit' ? 1 : 0, metric === 'upstream' ? 1 : 0, metric === 'error' ? 1 : 0]);
+  } catch (error) {
+    console.error('Valhalla metrics write failed:', error.message);
+  }
+}
 
 // Reserve a request slot in PostgreSQL so all Render instances share one Valhalla limit.
 async function withGlobalValhallaInterval(task) {
@@ -127,6 +159,7 @@ async function handleValhallaRequest(kind, req, res) {
       [cacheKey]
     );
     if (cached.rowCount) {
+      await recordValhallaMetric(kind, 'cache_hit');
       res.set('Cache-Control', 'public, max-age=300');
       return res.json(cached.rows[0].response);
     }
@@ -145,6 +178,7 @@ async function handleValhallaRequest(kind, req, res) {
       });
       if (!response.ok) throw new Error('Valhalla returned ' + response.status);
       const result = await response.json();
+      await recordValhallaMetric(kind, 'upstream');
       if (result?.error || (kind === 'route' && !result?.trip?.legs?.length) ||
           (kind === 'matrix' && !Array.isArray(result?.sources_to_targets))) {
         throw new Error('Valhalla returned an invalid route response');
@@ -158,7 +192,8 @@ async function handleValhallaRequest(kind, req, res) {
     });
     res.set('Cache-Control', 'public, max-age=300').json(data);
   } catch (error) {
-    console.error('Valhalla proxy error:', error);
+    await recordValhallaMetric(kind, 'error');
+    console.error('Valhalla proxy error:', error.message);
     res.status(502).json({ error: 'routing_unavailable' });
   }
 }

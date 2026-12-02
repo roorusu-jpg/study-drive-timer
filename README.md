@@ -5,7 +5,7 @@
 ## 技術構成
 - React + Vite
 - Leaflet / React-Leaflet：地図表示
-- OpenStreetMap標準タイル / CARTO Voyagerタイル：地図画像
+- OpenStreetMap標準タイル：地図画像
 - Valhalla：道路ルート・所要時間検索
 - Nominatim：住所・地名・高速道路IC検索（バックエンド経由）
 - Overpass API：周辺スポット検索
@@ -29,16 +29,15 @@ npm run dev
 - 勉強時間に応じて走行距離と車の位置が進む
 - タイマー・進捗・走行記録をブラウザに保存
 - 走行距離レートは1時間あたり10〜200kmで調整可能
-- 地図表示はOpenStreetMap標準タイルとCARTO Voyagerを切り替え可能
+- 地図表示はOpenStreetMap標準タイルを使用
 - 住所・地名検索はAPIサーバー経由でNominatimを利用し、サーバー内でリクエストを直列化（最低1.1秒間隔）・12時間キャッシュ
 
 ## 外部サービスと利用条件
 - OpenStreetMap標準タイル：`https://tile.openstreetmap.org`
-- CARTO Voyagerタイル：`https://basemaps.cartocdn.com`
 - Valhalla公開デモ：`https://valhalla1.openstreetmap.de`
 - Nominatim：`https://nominatim.openstreetmap.org`
 - Overpass API：`https://overpass-api.de`
 
 各公開サービスには利用ポリシー、容量制限、稼働状況の制約があります。無料公開エンドポイントを無制限・SLA付きのサービスとして扱わず、利用者数やリクエスト量が増えた場合は専用ホスティングまたは商用サービスへの移行を検討してください。
 
-地図データの著作権表示を維持してください。OpenStreetMapデータはODbLライセンスに基づき、地図表示ではOpenStreetMap contributorsへの帰属表示が必要です。CARTOタイルを使う場合も、OpenStreetMapおよびCARTOの帰属表示を表示します。
+地図データの著作権表示を維持してください。OpenStreetMapデータはODbLライセンスに基づき、地図表示ではOpenStreetMap contributorsへの帰属表示が必要です。

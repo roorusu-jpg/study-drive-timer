@@ -757,7 +757,7 @@ function App() {
         const kept=previous.filter(mark=>now-mark.createdAt<8000);
         const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
         // 車の現在位置に足跡が遅れないよう、短い間隔・細かい移動距離で追加する。
-        if(moved<0.02) return kept;
+        if(moved<0.04) return kept;
         return [...kept,{markerId:now,trailId:equippedTrail.id,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity}].slice(-40);
       });
     },250);

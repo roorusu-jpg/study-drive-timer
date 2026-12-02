@@ -1199,3 +1199,66 @@ body:has(.layout[style*="display: block"]),
 .footprint-pair.rarity-ssr,.footprint-pair.rarity-ur { opacity:.9; }
 .art-trail svg { overflow:visible; }
 .art-trail .trail-star,.art-trail .trail-light,.art-trail .trail-geometry { transform-origin:center; }
+
+
+/* A little more life in collectible trails without increasing particle count. */
+@keyframes trail-float {
+  0%,100% { transform:translateY(0) scale(.97); opacity:.88; }
+  50% { transform:translateY(-3px) scale(1.08); opacity:1; }
+}
+@keyframes trail-twinkle {
+  0%,100% { transform:scale(.55) rotate(0deg); opacity:.28; }
+  45% { transform:scale(1.25) rotate(45deg); opacity:1; }
+  70% { transform:scale(.8) rotate(90deg); opacity:.62; }
+}
+@keyframes trail-glow {
+  0%,100% { filter:drop-shadow(0 1px 2px rgba(0,0,0,.58)) drop-shadow(0 0 3px currentColor); }
+  50% { filter:drop-shadow(0 1px 2px rgba(0,0,0,.58)) drop-shadow(0 0 7px currentColor); }
+}
+.footprint-glyph {
+  position:relative !important;
+  animation:trail-float 2.35s ease-in-out infinite !important;
+}
+.footprint-glyph::before,
+.footprint-glyph::after {
+  content:"" !important;
+  display:block !important;
+  position:absolute !important;
+  z-index:2 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:#fff !important;
+  box-shadow:0 0 5px currentColor,0 0 9px currentColor !important;
+  pointer-events:none !important;
+}
+.footprint-glyph::before {
+  width:6px !important;
+  height:6px !important;
+  top:0 !important;
+  right:0 !important;
+  inset:auto 0 auto auto !important;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%) !important;
+  animation:trail-twinkle 1.8s ease-in-out infinite !important;
+}
+.footprint-glyph::after {
+  width:4px !important;
+  height:4px !important;
+  left:0 !important;
+  bottom:2px !important;
+  inset:auto auto 2px 0 !important;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%) !important;
+  animation:trail-twinkle 2.3s ease-in-out .55s infinite !important;
+}
+.footprint-pair { opacity:.88 !important; animation:trail-glow 2.8s ease-in-out infinite; }
+.footprint-pair.rarity-n { animation-duration:3.2s; }
+.footprint-pair.rarity-r { animation-duration:2.8s; }
+.footprint-pair.rarity-sr { opacity:.94 !important; animation-duration:2.45s; }
+.footprint-pair.rarity-ssr { opacity:1 !important; animation-duration:2.1s; }
+.footprint-pair.rarity-ur { opacity:1 !important; animation-duration:1.8s; }
+.footprint-marker.rarity-ssr .footprint-glyph::before,
+.footprint-marker.rarity-ur .footprint-glyph::before { width:7px !important; height:7px !important; }
+@media (prefers-reduced-motion: reduce) {
+  .footprint-glyph,.footprint-glyph::before,.footprint-glyph::after,.footprint-pair {
+    animation:none !important;
+  }
+}

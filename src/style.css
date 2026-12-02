@@ -999,3 +999,23 @@ body:has(.layout[style*="display: block"]),
     width: min(270px, calc(100vw - 20px));
   }
 }
+
+
+/* Distinct animated aura styles */
+.map-aura-marker{background:transparent!important;border:0!important;pointer-events:none;overflow:visible}
+.aura-visual,.garage-aura-preview{position:absolute;inset:0;display:block;width:88px;height:88px;color:var(--aura-color);filter:drop-shadow(0 0 5px var(--aura-color))}
+.aura-visual:before,.garage-aura-preview:before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--aura-color);border-radius:50%;opacity:.8;animation:aura-spin 12s linear infinite}
+.aura-visual:after,.garage-aura-preview:after{content:"";position:absolute;inset:19px;border:2px solid var(--aura-color);border-left-color:transparent;border-right-color:transparent;border-radius:50%;opacity:.85;animation:aura-spin-reverse 7s linear infinite}
+.aura-visual i,.garage-aura-preview i{position:absolute;inset:27px;border:1px solid var(--aura-color);transform:rotate(45deg);opacity:.9;animation:aura-spin 10s linear infinite}
+.aura-visual b,.garage-aura-preview b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;color:var(--aura-color);text-shadow:0 0 10px var(--aura-color);animation:aura-core-pulse 2s ease-in-out infinite}
+.aura-visual em,.garage-aura-preview em{position:absolute;inset:0;display:grid;place-items:start center;padding-top:1px;font-size:13px;font-style:normal;color:#fff;text-shadow:0 0 8px var(--aura-color);animation:aura-spin 5s linear infinite}
+.aura-arcane .aura-visual:before,.aura-arcane:before{inset:5px;border:1px solid var(--aura-color);border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 12deg,color-mix(in srgb,var(--aura-color) 75%,transparent) 13deg 14deg,transparent 15deg 30deg);mask:radial-gradient(circle,transparent 54%,#000 56% 59%,transparent 61%)}
+.aura-arcane .aura-visual:after,.aura-arcane:after{inset:15px;border-style:dotted;border-width:2px}
+.aura-solar-crown .aura-visual:before,.aura-cosmic-burst .aura-visual:before{border-style:double;border-width:4px}
+.aura-flame-ring .aura-visual:after{border-color:#ffbd6b transparent #ff6b43 transparent;filter:drop-shadow(0 0 5px #ff7b35)}
+.aura-leaf-wind .aura-visual em{font-size:20px}
+@keyframes aura-spin{to{transform:rotate(360deg)}}
+@keyframes aura-spin-reverse{to{transform:rotate(-360deg)}}
+@keyframes aura-core-pulse{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1.16);opacity:1}}
+.garage-aura-preview{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.garage-aura-preview:before,.garage-aura-preview:after,.garage-aura-preview i,.garage-aura-preview b,.garage-aura-preview em{position:absolute}

@@ -26,7 +26,7 @@ async function ensureRateLimitTable() {
           response JSONB NOT NULL,
           expires_at TIMESTAMPTZ NOT NULL
         )
-      ,
+      `),
       pool.query(`
         CREATE TABLE IF NOT EXISTS valhalla_daily_metrics (
           metric_date DATE NOT NULL,
@@ -38,7 +38,8 @@ async function ensureRateLimitTable() {
           last_request_at TIMESTAMPTZ,
           PRIMARY KEY (metric_date, kind)
         )
-      ``)
+      `)
+    )
     ]);
   }
   return rateLimitTableReady;

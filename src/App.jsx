@@ -1347,8 +1347,7 @@ function App() {
               <MapResize />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                subdomains="abc"
+                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 detectRetina={true}
                 maxNativeZoom={19}
                 maxZoom={20}

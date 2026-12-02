@@ -1197,5 +1197,5 @@ body:has(.layout[style*="display: block"]),
 .footprint-pair { display:block !important; width:25px !important; height:25px !important; overflow:visible !important; opacity:.76; filter:drop-shadow(0 1px 2px rgba(0,0,0,.58)) !important; }
 .footprint-pair.rarity-r,.footprint-pair.rarity-sr,.footprint-pair.rarity-ssr,.footprint-pair.rarity-ur { filter:drop-shadow(0 1px 2px rgba(0,0,0,.58)) !important; }
 .footprint-pair.rarity-ssr,.footprint-pair.rarity-ur { opacity:.9; }
-.item-art-trail svg { overflow:visible; }
-.item-art-trail .trail-star,.item-art-trail .trail-light,.item-art-trail .trail-geometry { transform-origin:center; }
+.art-trail svg { overflow:visible; }
+.art-trail .trail-star,.art-trail .trail-light,.art-trail .trail-geometry { transform-origin:center; }

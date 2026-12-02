@@ -575,7 +575,6 @@ function App() {
   const [running, setRunning] = useState(saved?.running || false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [tileProvider, setTileProvider] = useState(saved?.tileProvider || 'osm');
   const [tileError, setTileError] = useState(false);
   const [mapHintDismissed, setMapHintDismissed] = useState(false);
   const [mapView, setMapView] = useState(saved?.mapView || 'overview');
@@ -816,7 +815,7 @@ function App() {
         localStorage.setItem('sd_drive_state', JSON.stringify({
           from, currentLocation, to, customGoal, addressQuery, addressMessage,
           route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
-          roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView,
+          roadProfile, routeInfoMessage, elapsed, running, mapView,
           history, carColor, savedAt: Date.now()
         }));
       } catch (storageError) {
@@ -826,7 +825,7 @@ function App() {
     saveState();
     window.addEventListener('pagehide', saveState);
     return () => window.removeEventListener('pagehide', saveState);
-  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, running, tileProvider, mapView, history]);
+  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, running, mapView, history]);
   useEffect(() => {
     if (!running) {
       runStartedAtRef.current = null;
@@ -1342,18 +1341,13 @@ function App() {
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="total-distance-banner"><div className="total-distance-banner-label"><span>🏆</span><span>累計走行距離</span></div><strong>{totalDistanceKm.toFixed(1)}<small> km</small></strong><span className="total-distance-banner-note">これまでに走った距離</span></div>
         <div className="map-card">
-          <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><div className="map-heading-actions"><div className="tile-provider-switch" role="group" aria-label="地図の種類"><button type="button" className={tileProvider==='osm'?'active':''} onClick={()=>{setTileProvider('osm');setTileError(false);}} aria-pressed={tileProvider==='osm'}>OSM</button><button type="button" className={tileProvider==='carto'?'active':''} onClick={()=>{setTileProvider('carto');setTileError(false);}} aria-pressed={tileProvider==='carto'}>CARTO</button></div><span className="map-live">● MAP LIVE</span></div></div>
+          <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
           <div className="map-wrap">
             <MapContainer center={[36.2,138.2]} zoom={5} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
               <MapResize />
               <TileLayer
-                key={tileProvider}
-                attribution={tileProvider === 'osm'
-                  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}
-                url={tileProvider === 'osm'
-                  ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                  : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 subdomains="abc"
                 detectRetina={true}
                 maxNativeZoom={19}

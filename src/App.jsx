@@ -143,7 +143,7 @@ const carSvgMarkup = (car,color,width=38,height=56) => {
  const paint=/^#[0-9a-f]{6}$/i.test(color||'')?color:(car?.color||'#e85d4a'),shape=car?.shape||'sedan';
  const bodies={coupe:'M19 2 Q9 5 8 16 L5 39 Q5 49 13 52 L25 52 Q33 49 33 39 L30 16 Q29 5 19 2Z',super:'M19 2 L27 12 L32 38 Q33 49 25 53 L13 53 Q5 49 6 38 L11 12Z',hatch:'M19 2 Q8 4 7 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L31 15 Q30 4 19 2Z',long:'M19 1 Q10 4 9 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L29 15 Q28 4 19 1Z',sedan:'M19 2 Q8 4 8 15 L6 40 Q6 50 13 53 L25 53 Q32 50 32 40 L30 15 Q30 4 19 2Z',round:'M19 2 Q8 4 7 15 L5 37 Q5 49 13 53 L25 53 Q33 49 33 37 L31 15 Q30 4 19 2Z'};
  const roof=shape==='super'?'M12 17 Q19 13 26 17 L28 29 Q19 32 10 29Z':shape==='long'?'M12 17 Q19 14 26 17 L27 32 L11 32Z':'M11 16 Q19 12 27 16 L28 34 Q19 37 10 34Z';
- const spoiler=car?.spoiler?'<path d="M8 5 L30 5 L32 8 L6 8Z" fill="'+(car.accent||'#202b38')+'" stroke="#111923" stroke-width="1"/>':'';
+ const spoiler=car?.spoiler?'<path d="M8 48 L30 48 L32 52 L6 52Z" fill="'+(car.accent||'#202b38')+'" stroke="#111923" stroke-width="1"/>':'';
  return '<svg viewBox="0 0 38 56" width="'+width+'" height="'+height+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="19" cy="29" rx="17" ry="26" fill="#000" opacity=".24"/><g fill="#101923"><rect x="2" y="15" width="5" height="12" rx="2"/><rect x="31" y="15" width="5" height="12" rx="2"/><rect x="2" y="37" width="5" height="12" rx="2"/><rect x="31" y="37" width="5" height="12" rx="2"/></g><path d="'+bodies[shape]+'" fill="'+paint+'" stroke="#172536" stroke-width="1.5"/><path d="'+roof+'" fill="#25394d" stroke="#101923" stroke-width="1.2"/><path d="M12 18 Q19 15 26 18 L26 24 Q19 26 12 24Z" fill="#b8d5e5" opacity=".92"/><path d="M11 35 Q19 38 27 35 L25 42 Q19 45 13 42Z" fill="#7694a8" stroke="#172536" stroke-width=".8"/><path d="M13 10 L25 10" stroke="'+(car?.accent||'#fff')+'" stroke-width="2" stroke-linecap="round"/><path d="M12 3 L15 7 M26 3 L23 7" stroke="#fff4d6" stroke-width="1.6" stroke-linecap="round"/>'+spoiler+'</svg>';
 };
 
@@ -356,7 +356,7 @@ function ItemArtwork({item}) {
         <path d="M63 33 Q80 25 97 33 L99 53 Q80 59 61 53Z" fill="#263b50" stroke="#101923" strokeWidth="1.5"/>
         <path d="M64 36 Q80 31 96 36 L96 45 Q80 49 64 45Z" fill="#b8d5e5"/>
         <path d="M61 65 Q80 70 99 65 L95 82 Q80 89 65 82Z" fill="#7694a8" stroke="#172536" strokeWidth="1"/>
-        {item.spoiler?<path d="M57 16 L103 16 L107 22 L53 22Z" fill={item.accent} stroke="#172536" strokeWidth="2"/>:null}
+        {item.spoiler?<path d="M57 88 L103 88 L107 94 L53 94Z" fill={item.accent} stroke="#172536" strokeWidth="2"/>:null}
         <path d="M67 13 L74 19 M93 13 L86 19" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
       </g> : <>
         <path d="M20 83 Q48 16 80 56 T140 31" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={item.id.includes('checker')?'3 5':'none'} opacity=".7"/>

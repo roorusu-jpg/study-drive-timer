@@ -581,6 +581,8 @@ function App() {
   const [roadProfile, setRoadProfile] = useState(saved?.roadProfile || null);
   const [routeInfoMessage, setRouteInfoMessage] = useState(saved?.routeInfoMessage || '');
   const [elapsed, setElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
+  const [routeElapsedOffset, setRouteElapsedOffset] = useState(() => Math.max(0, Number(saved?.routeElapsedOffset) || 0));
+  const [distanceBeforeReroute, setDistanceBeforeReroute] = useState(() => Math.max(0, Number(saved?.distanceBeforeReroute) || 0));
   const [motionElapsed, setMotionElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
   const [running, setRunning] = useState(saved?.running || false);
   const [busy, setBusy] = useState(false);
@@ -649,8 +651,9 @@ function App() {
     const data = user.customization && typeof user.customization === 'object' ? user.customization : {};
     return sum + (data.studyDate === tokyoToday ? Math.max(0, Number(data.studySecondsToday) || 0) : 0);
   }, 0);
-  const progress = routeSeconds ? Math.min(100, displayElapsed / routeSeconds * 100) : 0;
-  const earnedKm = roadProfile ? (() => { let time=displayElapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
+  const routeProgressElapsed = Math.max(0, displayElapsed - routeElapsedOffset);
+  const progress = routeSeconds ? Math.min(100, routeProgressElapsed / routeSeconds * 100) : 0;
+  const earnedKm = roadProfile ? (() => { let time=routeProgressElapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
   const currentPoint = useMemo(() => {
     if (!route.length) return [start.lat,start.lon];
     const lengths = [];
@@ -827,7 +830,7 @@ function App() {
         localStorage.setItem('sd_drive_state', JSON.stringify({
           from, currentLocation, to, customGoal, addressQuery, addressMessage,
           route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
-          roadProfile, routeInfoMessage, elapsed, running, mapView,
+          roadProfile, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView,
           history, carColor, savedAt: Date.now()
         }));
       } catch (storageError) {
@@ -837,7 +840,7 @@ function App() {
     saveState();
     window.addEventListener('pagehide', saveState);
     return () => window.removeEventListener('pagehide', saveState);
-  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, running, mapView, history]);
+  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
   useEffect(() => {
     if (!running) {
       runStartedAtRef.current = null;
@@ -846,7 +849,7 @@ function App() {
     if (runStartedAtRef.current === null) runStartedAtRef.current = Date.now() - elapsed * 1000;
     const syncElapsed = () => {
       if (runStartedAtRef.current !== null) {
-        setElapsed(Math.min(routeSeconds, Math.max(0, (Date.now() - runStartedAtRef.current) / 1000)));
+        setElapsed(Math.max(0, (Date.now() - runStartedAtRef.current) / 1000));
       }
     };
     syncElapsed();
@@ -872,15 +875,15 @@ function App() {
     const startedAt = performance.now() - elapsed * 1000;
     let frameId;
     const animate = now => {
-      setMotionElapsed(Math.min(routeSeconds, (now - startedAt) / 1000));
+      setMotionElapsed(Math.max(0, (now - startedAt) / 1000));
       frameId = requestAnimationFrame(animate);
     };
     frameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameId);
   }, [running, routeSeconds]);
   useEffect(() => {
-    if (running && routeKm > 0 && elapsed >= routeSeconds) beginTripEnd('到着');
-  }, [running, elapsed, routeKm, routeSeconds]);
+    if (running && routeKm > 0 && elapsed - routeElapsedOffset >= routeSeconds) beginTripEnd('到着');
+  }, [running, elapsed, routeElapsedOffset, routeKm, routeSeconds]);
   async function searchAddress() {
     const query = addressQuery.trim();
     if (!query) { setAddressMessage('住所やスポット名を入力してね'); return; }
@@ -1084,9 +1087,18 @@ function App() {
   }
   async function makeRoute() {
     if (routeSearchLockRef.current) return;
-    if(Math.abs(start.lat-goal.lat)<0.00001 && Math.abs(start.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
+    const wasRunning = running;
+    const elapsedAtSearch = wasRunning && runStartedAtRef.current !== null
+      ? Math.max(elapsed, (Date.now() - runStartedAtRef.current) / 1000)
+      : elapsed;
+    const positionAtSearch = wasRunning ? currentPointRef.current : [start.lat, start.lon];
+    const routeStart = wasRunning
+      ? { ...start, name: '現在地', lat: positionAtSearch[0], lon: positionAtSearch[1] }
+      : start;
+    const distanceAtSearch = wasRunning ? distanceBeforeReroute + earnedKm : 0;
+    if(Math.abs(routeStart.lat-goal.lat)<0.00001 && Math.abs(routeStart.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
     routeSearchLockRef.current = true;
-    setBusy(true);setError('');setRouteInfoMessage('Valhallaで道路条件に合うルートを検索中…');setRunning(false);setMapView('overview');setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setBusy(true);setError('');setRouteInfoMessage(wasRunning ? 'ドライブを続けながら、現在地から新しいルートを検索中…' : 'Valhallaで道路条件に合うルートを検索中…');
     try {
       const costingOptions={auto:{}};
       if(routeMode==='general') {
@@ -1125,7 +1137,7 @@ function App() {
         // 手動IC指定では、ICまで・IC間・ICから先を別々に検索する。
         // 前後は高速道路を避け、IC間だけ高速道路を優先する。
         const [approach, highway, departure] = await Promise.all([
-          requestLeg(start, entryIC, {use_highways:0.0,use_tolls:0.0}),
+          requestLeg(routeStart, entryIC, {use_highways:0.0,use_tolls:0.0}),
           requestLeg(entryIC, exitIC, {use_highways:1.0,use_tolls:1.0}),
           requestLeg(exitIC, goal, {use_highways:0.0,use_tolls:0.0})
         ]);
@@ -1141,7 +1153,7 @@ function App() {
           distanceKm+=Number(part.trip.summary?.length ?? partLegs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
         }
       } else {
-        const locations=[{lat:start.lat,lon:start.lon,type:'break'},{lat:goal.lat,lon:goal.lon,type:'break'}];
+        const locations=[{lat:routeStart.lat,lon:routeStart.lon,type:'break'},{lat:goal.lat,lon:goal.lon,type:'break'}];
         const request={
           locations,
           costing:'auto',
@@ -1171,6 +1183,9 @@ function App() {
       setRoute(coords);
       setRouteKm(distanceKm);
       setRoadProfile(profile);
+      setRouteElapsedOffset(wasRunning ? elapsedAtSearch : 0);
+      setDistanceBeforeReroute(distanceAtSearch);
+      if (wasRunning) setRouteInfoMessage('ドライブを継続中！現在地から新しいルートに切り替えたよ。');
       if(icMode==='manual') {
         setRouteInfoMessage('出発地から' + entryIC.name + 'までは一般道優先、IC間は高速道路優先、' + exitIC.name + 'から目的地までも一般道優先で検索したよ。');
       } else if(routeMode==='general') {
@@ -1198,8 +1213,8 @@ function App() {
     setRunning(false);
     setPendingTrip({
       reason, from: start.name, to: goal.name,
-      km: Math.min(earnedKm, routeKm),
-      durationSeconds: Math.max(0, Math.floor(Math.min(elapsed, routeSeconds))),
+      km: Math.min(distanceBeforeReroute + earnedKm, distanceBeforeReroute + routeKm),
+      durationSeconds: Math.max(0, Math.floor(elapsed)),
       endedAt: new Date().toISOString()
     });
     setRecordSubject('');
@@ -1241,7 +1256,7 @@ function App() {
       setCurrentLocation({name:start.name,region:start.region || '住所から指定',lat:start.lat,lon:start.lon,address:start.address || ''});
       setAddressMessage('リタイアしたので、出発地点の「' + start.name + '」に戻ったよ。次の目的地を選んでね。');
     }
-    setElapsed(0);setMotionElapsed(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
+    setElapsed(0);setMotionElapsed(0);setRouteElapsedOffset(0);setDistanceBeforeReroute(0);setRoute([]);setRouteKm(0);setRoadProfile(null);
     setCustomGoal(null);
     setPendingTrip(null);
   }
@@ -1305,7 +1320,7 @@ function App() {
     setCurrentLocation(null); setFrom('千葉'); setRoadProfile(null);
   }
   const remaining=Math.max(0,routeKm-earnedKm);
-  const eta=Math.max(0,routeSeconds-elapsed);
+  const eta=Math.max(0,routeSeconds-routeProgressElapsed);
   const weeklyMode = recordsPeriod === 'weekly';
   const monthlyMode = recordsPeriod === 'monthly';
   const periodDays = weeklyMode ? 56 : Number(recordsPeriod);

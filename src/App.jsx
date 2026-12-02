@@ -714,7 +714,8 @@ function App() {
     const aura=ITEM_CATALOG.find(item=>item.type==='aura'&&item.id===custom.equippedItems?.aura);
     const friendCar=getCarSpec(custom.equippedItems?.car);
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
-    const friendIcon=makeCarIcon(safeColor,'sedan',0,aura,friendCar);
+    const friendHeading=Number.isFinite(Number(custom.heading))?((Number(custom.heading)%360)+360)%360:0;
+     const friendIcon=makeCarIcon(safeColor,'sedan',friendHeading,aura,friendCar);
     const friendName=escapeHtml(u.nickname||'友達');
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
     const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
@@ -723,7 +724,7 @@ function App() {
     const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
-      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+index} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker',html:footprintPairSvg(mark.color,mark.rarity,mark.trailId),iconSize:[26,26],iconAnchor:[11,11]})} />:null)}
+      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+(mark.markerId||index)} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-glyph">'+footprintPairSvg(mark.color,mark.rarity,mark.trailId)+'</span>',iconSize:[26,26],iconAnchor:[13,13]})} />:null)}
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
       <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
     </React.Fragment>;
@@ -750,6 +751,7 @@ function App() {
   presencePayloadRef.current = {
     lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
     customization: {
+      heading: carHeading,
       studyDate: tokyoToday, studySecondsToday: liveTodaySeconds,
       totalDistanceKm,
       carColor,

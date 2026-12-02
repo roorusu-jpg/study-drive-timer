@@ -10,17 +10,47 @@ app.use(cors({ origin(origin, cb) { if (!origin || !allowed.length || allowed.in
 app.use(express.json({ limit: '8kb' }));
 
 const nominatimCache = new Map();
-let nominatimQueue = Promise.resolve();
-let lastNominatimRequestAt = 0;
-function enqueueNominatimRequest(task) {
-  const current = nominatimQueue.then(async () => {
-    const wait = Math.max(0, 1100 - (Date.now() - lastNominatimRequestAt));
-    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-    lastNominatimRequestAt = Date.now();
-    return task();
-  });
-  nominatimQueue = current.catch(() => {});
-  return current;
+let rateLimitTableReady;
+async function ensureRateLimitTable() {
+  if (!rateLimitTableReady) {
+    rateLimitTableReady = pool.query(`
+      CREATE TABLE IF NOT EXISTS external_api_rate_limits (
+        service TEXT PRIMARY KEY,
+        last_request_at TIMESTAMPTZ NOT NULL
+      )
+    `);
+  }
+  return rateLimitTableReady;
+}
+// A PostgreSQL advisory lock coordinates the limit across every API instance.
+async function withGlobalNominatimLimit(task) {
+  await ensureRateLimitTable();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(730001)');
+    const previous = await client.query(
+      "SELECT last_request_at FROM external_api_rate_limits WHERE service = 'nominatim'"
+    );
+    if (previous.rowCount) {
+      const elapsed = Date.now() - new Date(previous.rows[0].last_request_at).getTime();
+      const wait = Math.max(0, 1100 - elapsed);
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    }
+    await client.query(`
+      INSERT INTO external_api_rate_limits (service, last_request_at)
+      VALUES ('nominatim', clock_timestamp())
+      ON CONFLICT (service) DO UPDATE SET last_request_at = EXCLUDED.last_request_at
+    `);
+    const result = await task();
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch {}
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
@@ -38,7 +68,7 @@ app.get('/api/geocode', async (req, res) => {
       countrycodes: 'jp', 'accept-language': 'ja'
     });
     if (extraTags) params.set('extratags', '1');
-    const data = await enqueueNominatimRequest(async () => {
+    const data = await withGlobalNominatimLimit(async () => {
       const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), {
         headers: {
           'User-Agent': 'StudyDriveTimer/1.0 (+https://github.com/roorusu-jpg/study-drive-timer)',

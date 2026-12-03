@@ -69,7 +69,19 @@ const makeCarIcon = (color, model, heading, aura = null, carSpec = null, trail =
  const trailHtml=trail?'<span class="car-nitro-trail rarity-'+String(trail.rarity||'N').toLowerCase()+' trail-'+trailStyleFor(trail.id)+' trail-item-'+trailKey+'" style="--trail-color:'+trail.color+'"><i></i><b></b><em></em></span>':'';
  return L.divIcon({className:'car-marker'+(aura?' has-aura':'')+(trail?' has-nitro-trail':''),html:auraHtml+'<div class="custom-car-rotor" style="transform:rotate('+((Number(heading)||0)+180)+'deg)">'+trailHtml+svg+'</div>',iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]});
 };
-const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
+const StableCarMarker = ({position,color,heading,aura=null,carSpec=null,trail=null,zIndexOffset=0,children}) => {
+ const icon = useMemo(
+  () => makeCarIcon(color,'sedan',0,aura,carSpec,trail),
+  [color,aura?.id,aura?.color,carSpec?.id,trail?.id,trail?.color,trail?.rarity]
+ );
+ const markerRef = useRef(null);
+ useEffect(() => {
+  const element = markerRef.current?.getElement?.();
+  const rotor = element?.querySelector('.custom-car-rotor');
+  if (rotor) rotor.style.transform = 'rotate('+((Number(heading)||0)+180)+'deg)';
+ },[heading,icon]);
+ return <Marker ref={markerRef} position={position} icon={icon} zIndexOffset={zIndexOffset}>{children}</Marker>;
+};
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
 const entryIcIcon = L.divIcon({ className: 'ic-marker ic-entry-marker', html: '<span>⬆️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
 const exitIcIcon = L.divIcon({ className: 'ic-marker ic-exit-marker', html: '<span>⬇️</span>', iconSize: [34, 38], iconAnchor: [17, 34] });
@@ -817,7 +829,7 @@ function App() {
     }
     return 0;
   }, [route, earnedKm]);
-  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura, equippedCar, running?equippedTrail:null), [carColor, carHeading, equippedAura?.id, equippedAura?.color, equippedCar?.id, equippedTrail?.id, running]);
+
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
     const custom=u.customization&&typeof u.customization==='object'?u.customization:{};
     const frame=ITEM_CATALOG.find(item=>item.type==='frame'&&item.id===custom.equippedItems?.frame);
@@ -826,7 +838,7 @@ function App() {
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
     const friendHeading=Number.isFinite(Number(custom.heading))?((Number(custom.heading)%360)+360)%360:0;
      const friendTrail=ITEM_CATALOG.find(item=>item.type==='trail'&&item.id===custom.equippedItems?.trail);
-     const friendIcon=makeCarIcon(safeColor,'sedan',friendHeading,aura,friendCar,u.running?friendTrail:null);
+
     const friendName=escapeHtml(u.nickname||'友達');
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
     const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
@@ -837,7 +849,7 @@ function App() {
     return <React.Fragment key={u.id}>
       
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
-      <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(u.running?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
+      <StableCarMarker position={[u.lat,u.lon]} color={safeColor} heading={friendHeading} aura={aura} carSpec={friendCar} trail={u.running?friendTrail:null}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(u.running?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></StableCarMarker>
     </React.Fragment>;
   });
 
@@ -1515,7 +1527,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></Marker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><Marker position={currentPoint} icon={carIcon} zIndexOffset={1000}><Popup>現在地</Popup></Marker>{friendMarkers}</>}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></StableCarMarker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地</Popup></StableCarMarker>{friendMarkers}</>}
             </MapContainer>
             
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">

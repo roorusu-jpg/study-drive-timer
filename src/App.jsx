@@ -857,7 +857,7 @@ function App() {
     };
     const timer=setInterval(tick,1000);
     return ()=>clearInterval(timer);
-  },[running,municipalityLoadStatus,municipalityFeatures,currentPoint[0],currentPoint[1]]);
+  },[running,municipalityLoadStatus,municipalityFeatures]);
   const processedTripIdsRef = useRef(new Set());
   const tickRef = useRef(null);
   const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);

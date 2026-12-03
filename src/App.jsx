@@ -384,13 +384,6 @@ const CAR_DESIGNS = {
 const carSvgMarkup = (car,color,width=38,height=56) => {
  const safeId=CAR_CATALOG.some(item=>item.id===car?.id)?car.id:'car-gr86';
  const filter=carImageFilter(car,color);
- if(safeId==='car-gt-r-r35'){
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="'+width+'" height="'+height+'" role="img" aria-label="日産 GT-R R35" style="display:block;width:'+width+'px;height:'+height+'px;overflow:visible;filter:'+filter+'">'+
-   '<image href="/cars/'+safeId+'.png" x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid meet"/>'+
-   '<path d="M38 42 L122 42 L125 60 L35 60Z" fill="#294b61" stroke="#172536" stroke-width="2" stroke-linejoin="round"/>'+
-   '<path d="M39 44 L120 44 L121 48 L38 48Z" fill="#b8d4e2" opacity=".58"/>'+
-  '</svg>';
- }
  return '<img src="/cars/'+safeId+'.png" width="'+width+'" height="'+height+'" alt="" draggable="false" style="display:block;width:'+width+'px;height:'+height+'px;object-fit:contain;max-width:none;filter:'+filter+'"/>';
 };
 const carArtworkMarkup = (car,color) => carSvgMarkup(car,color,160,160);

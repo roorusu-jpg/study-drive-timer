@@ -616,7 +616,14 @@ function SharedRadio({sessionId}) {
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
     poll();const timer=setInterval(poll,8000);const playlistRefreshTimer=setInterval(()=>{if(leaderRef.current&&playerRef.current)refreshPlaylistNow(playerRef.current);},3*60*60*1000);
-    return ()=>{clearInterval(timer);clearInterval(playlistRefreshTimer);};
+    // Keep the shared track/leader lease alive, but never publish or correct playback position.
+    const heartbeat=setInterval(()=>{
+      if(!leaderRef.current||!playerRef.current)return;
+      const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;
+      const current=stateRef.current||{},next={...current,currentVideoId:videoId,currentIndex:Math.max(0,queueRef.current.indexOf(videoId)),positionSeconds:0,playing:p.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
+      stateRef.current=next;postSync(next);try{setSongTitle(p.getVideoData?.().title||'再生中');}catch{}
+    },8000);
+    return ()=>{clearInterval(timer);clearInterval(heartbeat);clearInterval(playlistRefreshTimer);};
   },[radioReady,sessionId]);
   useEffect(()=>{volumeRef.current=volume;mutedRef.current=muted;if(playerRef.current&&!fadePendingRef.current&&!fadeTimerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
   function enableRadio(){

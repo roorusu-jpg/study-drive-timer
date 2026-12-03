@@ -1374,7 +1374,7 @@ body:has(.layout[style*="display: block"]),
   border-radius:50% !important;
   background:#fff !important;
   box-shadow:0 0 4px #fff,0 0 9px var(--trail-color),0 0 14px var(--trail-color) !important;
-  opacity:0 !important;
+  opacity:0;
 }
 .car-nitro-trail i { left:7px !important; top:25px !important; animation:shooting-star-a 1.05s linear infinite !important; }
 .car-nitro-trail b { left:23px !important; top:28px !important; animation:shooting-star-b 1.05s linear .35s infinite !important; }

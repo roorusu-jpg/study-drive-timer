@@ -1626,3 +1626,14 @@ body:has(.layout[style*="display: block"]),
   width:120px !important;
   height:120px !important;
 }
+
+
+/* Keep the diamond aura ring's 45-degree starting angle across a full rotation. */
+.car-marker.has-aura .car-aura-visual i,
+.garage-aura-preview i {
+  animation-name:aura-diamond-full-spin !important;
+}
+@keyframes aura-diamond-full-spin {
+  from { transform:rotate(45deg); }
+  to { transform:rotate(405deg); }
+}

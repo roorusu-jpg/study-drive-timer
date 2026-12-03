@@ -742,7 +742,7 @@ function App() {
     return <React.Fragment key={u.id}>
       {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+(mark.markerId||index)} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph">'+footprintPairSvg(mark.color,mark.rarity,mark.trailId)+'</span></span>',iconSize:[26,26],iconAnchor:[13,13]})} />:null)}
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
-      <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.running?"🚙 勉強ドライブ中":"参加中"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
+      <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(u.running?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
     </React.Fragment>;
   });
 

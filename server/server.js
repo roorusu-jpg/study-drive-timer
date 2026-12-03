@@ -400,6 +400,34 @@ app.post('/api/study-records', async (req, res) => {
 });
 
 
+app.post('/api/radio/refresh-playlist', async (req, res) => {
+  const queue = Array.isArray(req.body?.queue)
+    ? req.body.queue.filter(id => /^[a-zA-Z0-9_-]{6,20}$/.test(String(id))).slice(0, 300)
+    : [];
+  if (!queue.length) return res.status(400).json({ error: 'empty_playlist' });
+  try {
+    const result = await pool.query(`
+      UPDATE radio_state SET
+        queue = $1::jsonb,
+        current_index = COALESCE((
+          SELECT ordinality - 1
+          FROM jsonb_array_elements_text($1::jsonb) WITH ORDINALITY AS item(value, ordinality)
+          WHERE item.value = radio_state.current_video_id
+          LIMIT 1
+        ), 0),
+        current_video_id = CASE
+          WHEN $1::jsonb ? radio_state.current_video_id THEN radio_state.current_video_id
+          ELSE $2
+        END,
+        position_seconds = CASE WHEN $1::jsonb ? radio_state.current_video_id THEN position_seconds ELSE 0 END,
+        updated_at = now()
+      WHERE id = 1
+      RETURNING current_index AS "currentIndex", current_video_id AS "currentVideoId", queue
+    `, [JSON.stringify(queue), queue[0]]);
+    res.json({ ok: result.rowCount > 0, state: result.rows[0] || null });
+  } catch (error) { console.error(error); res.status(503).json({ error: 'radio_playlist_refresh_failed' }); }
+});
+
 app.get('/api/radio/state', async (_req, res) => {
   try {
     const result = await pool.query(`
@@ -441,9 +469,18 @@ app.post('/api/radio/sync', async (req, res) => {
   if (!/^[a-f0-9-]{20,40}$/i.test(sessionId) || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return res.status(400).json({ error: 'invalid_radio_state' });
   try {
     const result = await pool.query(`
-      UPDATE radio_state SET current_index=$2, current_video_id=$3, position_seconds=$4,
-        playing=$5, queue=CASE WHEN $6::jsonb <> '[]'::jsonb THEN $6::jsonb ELSE queue END,
-        lease_until=now()+interval '12 seconds', updated_at=now()
+      UPDATE radio_state SET
+        queue=CASE WHEN $6::jsonb <> '[]'::jsonb THEN $6::jsonb ELSE queue END,
+        current_video_id=CASE
+          WHEN $6::jsonb <> '[]'::jsonb AND NOT ($6::jsonb ? $3) THEN ($6::jsonb->>0)
+          ELSE $3
+        END,
+        current_index=CASE
+          WHEN $6::jsonb <> '[]'::jsonb AND NOT ($6::jsonb ? $3) THEN 0
+          ELSE $2
+        END,
+        position_seconds=CASE WHEN $6::jsonb <> '[]'::jsonb AND NOT ($6::jsonb ? $3) THEN 0 ELSE $4 END,
+        playing=$5, lease_until=now()+interval '12 seconds', updated_at=now()
       WHERE id=1 AND leader_id=$1 AND lease_until > now()
       RETURNING updated_at
     `, [sessionId, currentIndex, videoId, position, body.playing === true, JSON.stringify(queue)]);

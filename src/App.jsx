@@ -469,7 +469,7 @@ function SharedRadio({sessionId}) {
   const volumeRef=useRef(35), mutedRef=useRef(false), fadePendingRef=useRef(false), fadeTimerRef=useRef(null);
   const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
   const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
-  const [radioMessage,setRadioMessage]=useState('YouTubeラジオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
+  const [radioMessage,setRadioMessage]=useState('YouTubeオーディオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
   const api='https://study-drive-presence-api.onrender.com', playlistId='PLfbUb1usNvek';
   async function postSync(next){
     try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing,queue:queueRef.current})});}catch{}
@@ -508,7 +508,7 @@ function SharedRadio({sessionId}) {
       if(cancelled||!playerHostRef.current||!window.YT?.Player||playerRef.current)return;
       playerRef.current=new window.YT.Player(playerHostRef.current,{width:'100%',height:'100%',playerVars:{listType:'playlist',list:playlistId,playsinline:1,controls:0,disablekb:1,rel:0,iv_load_policy:3},events:{
         onReady:event=>{
-          event.target.setVolume(35);event.target.setShuffle(false);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
+          event.target.setVolume(35);event.target.setShuffle(false);setRadioReady(true);setRadioMessage('共有オーディオに接続したよ');
           setTimeout(()=>{if(!cancelled)refreshPlaylistNow(event.target);},2600);
         },
         onStateChange:event=>{
@@ -614,7 +614,7 @@ function SharedRadio({sessionId}) {
         }else leaderRef.current=state.leaderId===sessionId;
         if(!state||!Array.isArray(state.queue)||!state.queue.length){setRadioMessage('プレイリストの曲情報を取得中…');return;}
         queueRef.current=state.queue;
-        setRadioMessage(leaderRef.current?'共有ラジオの放送ホスト':'全員共通の放送に接続中');
+        setRadioMessage(leaderRef.current?'共有オーディオの再生管理':'全員共通のオーディオに接続中');
         applyState(state);
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
@@ -636,10 +636,10 @@ function SharedRadio({sessionId}) {
   }
   function pauseLocal(){localEnabledRef.current=false;setLocalEnabled(false);playerRef.current?.pauseVideo?.();}
   return <section className="shared-radio">
-    <div className="shared-radio-heading"><div><span className="radio-eyebrow">STUDY DRIVE RADIO</span><h2>📻 みんなの共有ラジオ</h2><p>同じプレイリストをシャッフル。曲と再生位置をみんなで同期するよ。</p></div><span className="radio-live"><i/> LIVE</span></div>
+    <div className="shared-radio-heading"><div><span className="radio-eyebrow">STUDY DRIVE RADIO</span><h2>🎧 みんなのオーディオ</h2><p>同じプレイリストをシャッフル再生。曲と再生位置をみんなで同期するよ。</p></div><span className="radio-live"><i/> LIVE</span></div>
     <div className="shared-radio-body"><div className="radio-player-frame"><div ref={playerHostRef}/></div><div className="radio-controls">
       <div className="radio-song"><small>NOW PLAYING</small><strong>{songTitle}</strong><span>{radioMessage}</span></div>
-      <div className="radio-actions"><button type="button" className="radio-start" disabled={!radioReady} onClick={localEnabled?pauseLocal:enableRadio}>{localEnabled?'⏸ この端末で停止':'▶ ラジオを聴く'}</button>
+      <div className="radio-actions"><button type="button" className="radio-start" disabled={!radioReady} onClick={localEnabled?pauseLocal:enableRadio}>{localEnabled?'⏸ この端末で停止':'▶ オーディオを聴く'}</button>
         <label className="radio-volume">音量 <input type="range" min="0" max="100" value={muted?0:volume} onChange={e=>{setVolume(Number(e.target.value));setMuted(false);}}/><button type="button" onClick={()=>setMuted(v=>!v)}>{muted?'🔇':'🔊'}</button></label></div>
       <div className="radio-note">指定プレイリストをシャッフル再生・音量は端末ごとに別設定</div>
     </div></div>

@@ -472,7 +472,7 @@ function SharedRadio({sessionId}) {
   const [radioMessage,setRadioMessage]=useState('YouTubeオーディオに接続中…'), [songTitle,setSongTitle]=useState('プレイリストを読み込み中');
   const api='https://study-drive-presence-api.onrender.com', playlistId='PLfbUb1usNvek';
   async function postSync(next){
-    try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing,queue:queueRef.current})});}catch{}
+    try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:0,playing:next.playing,queue:queueRef.current})});}catch{}
   }
   async function refreshPlaylistNow(player){
     if(!player||playlistRefreshLockRef.current)return;
@@ -577,7 +577,7 @@ function SharedRadio({sessionId}) {
       if(!state)return;stateRef.current=state;
       const player=playerRef.current,id=state.currentVideoId;if(!id||!player)return;
       const age=Math.max(0,(Date.now()-new Date(state.updatedAt||Date.now()).getTime())/1000);
-      const target=Math.max(0,Number(state.positionSeconds||0)+(state.playing?age:0));
+      
       const currentId=player.getVideoData?.().video_id||'';
       // Track changes alone trigger a load. While YouTube is buffering, getVideoData()
       // can briefly return an empty/old ID; using that as a second condition caused
@@ -585,7 +585,7 @@ function SharedRadio({sessionId}) {
       if(lastLoadedRef.current!==id){
         lastLoadedRef.current=id;
         fadePendingRef.current=true;player.setVolume(0);
-        player.loadVideoById({videoId:id,startSeconds:target});
+        player.loadVideoById({videoId:id,startSeconds:0});
         return;
       }
       const playerState=player.getPlayerState?.();
@@ -595,9 +595,6 @@ function SharedRadio({sessionId}) {
         // shared "playing" heartbeat (for example during buffering) pause
         // this device's player; only the user's local stop button pauses it.
         if(playerState===window.YT.PlayerState.PAUSED||playerState===window.YT.PlayerState.UNSTARTED||playerState===window.YT.PlayerState.CUED)player.playVideo();
-        // Small timing differences are normal. Correct only substantial drift
-        // while already playing, rather than seeking on every poll.
-        else if(playerState===window.YT.PlayerState.PLAYING&&state.playing&&Math.abs((player.getCurrentTime?.()||0)-target)>45)player.seekTo(target,true);
       }
       try{setSongTitle(player.getVideoData?.().title||'共有プレイリスト');}catch{}
     };
@@ -619,13 +616,7 @@ function SharedRadio({sessionId}) {
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
     poll();const timer=setInterval(poll,8000);const playlistRefreshTimer=setInterval(()=>{if(leaderRef.current&&playerRef.current)refreshPlaylistNow(playerRef.current);},3*60*60*1000);
-    const heartbeat=setInterval(()=>{
-      if(!leaderRef.current||!playerRef.current)return;
-      const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;
-      const current=stateRef.current||{},next={...current,currentVideoId:videoId,currentIndex:Math.max(0,queueRef.current.indexOf(videoId)),positionSeconds:p.getCurrentTime?.()||0,playing:p.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
-      stateRef.current=next;postSync(next);try{setSongTitle(p.getVideoData?.().title||'再生中');}catch{}
-    },8000);
-    return ()=>{clearInterval(timer);clearInterval(heartbeat);clearInterval(playlistRefreshTimer);};
+    return ()=>{clearInterval(timer);clearInterval(playlistRefreshTimer);};
   },[radioReady,sessionId]);
   useEffect(()=>{volumeRef.current=volume;mutedRef.current=muted;if(playerRef.current&&!fadePendingRef.current&&!fadeTimerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
   function enableRadio(){

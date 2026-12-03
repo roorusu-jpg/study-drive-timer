@@ -384,6 +384,28 @@ const CAR_DESIGNS = {
 const carSvgMarkup = (car,color,width=38,height=56) => {
  const safeId=CAR_CATALOG.some(item=>item.id===car?.id)?car.id:'car-gr86';
  const filter=carImageFilter(car,color);
+ if(safeId==='car-gt-r-r35'){
+  const bodyColor=/^#[0-9a-f]{6}$/i.test(color||'')?color:(car?.color||'#d9e0e8');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="'+width+'" height="'+height+'" role="img" aria-label="日産 GT-R R35" style="display:block;width:'+width+'px;height:'+height+'px;overflow:visible;filter:drop-shadow(0 1px 2px #0008)">'+
+   '<g stroke="#172536" stroke-linejoin="round">'+
+    '<path d="M47 5 L113 5 Q132 13 137 38 L143 116 Q143 145 120 155 L40 155 Q17 145 17 116 L23 38 Q28 13 47 5Z" fill="'+bodyColor+'" stroke-width="3"/>'+
+    '<path d="M25 36 L18 55 L18 75 L28 76 L33 48Z M135 36 L142 55 L142 75 L132 76 L127 48Z" fill="'+bodyColor+'" stroke-width="2"/>'+
+    '<path d="M38 37 L122 37 L129 86 L111 99 L49 99 L31 86Z" fill="#aebdca" stroke-width="2.5"/>'+
+    '<path d="M38 42 L122 42 L125 60 L35 60Z" fill="#294b61" fill-opacity="1" stroke="#172536" stroke-width="2"/>'+
+    '<path d="M39 45 L119 45 L120 49 L38 49Z" fill="#b8d4e2" opacity=".72" stroke="none"/>'+
+    '<path d="M35 64 L125 64 L127 84 L111 94 L49 94 L33 84Z" fill="#355a70" stroke-width="1.8"/>'+
+    '<path d="M41 68 L119 68 L120 82 L109 89 L51 89 L40 82Z" fill="#263f53" stroke="none"/>'+
+    '<path d="M30 111 L130 111 L119 139 L41 139Z" fill="'+bodyColor+'" stroke-width="2.5"/>'+
+    '<path d="M38 116 L122 116 L116 133 L44 133Z" fill="#2d4c60" stroke-width="1.5"/>'+
+    '<path d="M44 118 L116 118 L113 122 L47 122Z" fill="#a9c7d6" opacity=".65" stroke="none"/>'+
+    '<path d="M22 17 L138 17 L135 24 L25 24Z" fill="#263342" stroke-width="2"/>'+
+    '<path d="M37 116 L50 116 L50 124 L37 124Z M110 116 L123 116 L123 124 L110 124Z" fill="#d83c42" stroke="none"/>'+
+    '<path d="M31 142 L129 142" fill="none" stroke="#e94b45" stroke-width="4"/>'+
+    '<path d="M31 30 L25 40 M129 30 L135 40" fill="none" stroke="#f5f7fa" stroke-width="3"/>'+
+   '</g>'+
+   '<g fill="#111a25"><rect x="12" y="43" width="10" height="25" rx="3"/><rect x="138" y="43" width="10" height="25" rx="3"/><rect x="12" y="105" width="10" height="25" rx="3"/><rect x="138" y="105" width="10" height="25" rx="3"/></g>'+
+  '</svg>';
+ }
  return '<img src="/cars/'+safeId+'.png" width="'+width+'" height="'+height+'" alt="" draggable="false" style="display:block;width:'+width+'px;height:'+height+'px;object-fit:contain;max-width:none;filter:'+filter+'"/>';
 };
 const carArtworkMarkup = (car,color) => carSvgMarkup(car,color,160,160);

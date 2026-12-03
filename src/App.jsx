@@ -790,7 +790,27 @@ function App() {
     const title=distanceTitle?'<span class="distance-title-badge" style="--title-color:'+distanceTitle.color+'"><i>'+distanceTitle.mark+'</i><b>'+escapeHtml(distanceTitle.name)+'</b></span>':'';
     return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,61]});
   },[equippedFrame?.id,nickname,distanceTitle?.name,distanceTitle?.color]);
-  const carHeading = useMemo(() => { if (route.length < 2) return 0; let traveled = 0; for (let i = 1; i < route.length; i++) { const a = {lat:route[i-1][0],lon:route[i-1][1]}, b = {lat:route[i][0],lon:route[i][1]}; const segment = kmBetween(a,b); if (earnedKm <= traveled + segment || i === route.length - 1) { const p1=a.lat*Math.PI/180, p2=b.lat*Math.PI/180, dl=(b.lon-a.lon)*Math.PI/180; const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; } traveled += segment; } return 0; }, [route, earnedKm]);
+  const carHeading = useMemo(() => {
+    if (route.length < 2) return 0;
+    let traveled = 0;
+    for (let i = 1; i < route.length; i++) {
+      const a = { lat: route[i - 1][0], lon: route[i - 1][1] };
+      const b = { lat: route[i][0], lon: route[i][1] };
+      const segment = kmBetween(a, b);
+      if (earnedKm < traveled + segment || i === route.length - 1) {
+        // Leaflet uses Web Mercator: calculate the angle in map-screen space,
+        // rather than a geodesic compass bearing, so the car aligns with the road.
+        const rad = Math.PI / 180;
+        const mercatorY = lat => Math.log(Math.tan(Math.PI / 4 + Math.max(-85.0511, Math.min(85.0511, lat)) * rad / 2));
+        const dx = (b.lon - a.lon) * rad;
+        const dy = mercatorY(b.lat) - mercatorY(a.lat);
+        if (Math.abs(dx) + Math.abs(dy) < 1e-12) return 0;
+        return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+      }
+      traveled += segment;
+    }
+    return 0;
+  }, [route, earnedKm]);
   const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura, equippedCar), [carColor, carHeading, equippedAura?.id, equippedAura?.color, equippedCar?.id]);
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
     const custom=u.customization&&typeof u.customization==='object'?u.customization:{};

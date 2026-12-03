@@ -180,7 +180,7 @@ const pointInRing = (point,ring) => {
   const [lat,lon]=point; let inside=false;
   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
     const [xi,yi]=ring[i], [xj,yj]=ring[j];
-    const intersects=((yi>lon)!==(yj>lon))&&(lat<(xj-xi)*(lon-yi)/(yj-yi+Number.EPSILON)+xi);
+    const intersects=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+Number.EPSILON)+xi);
     if(intersects) inside=!inside;
   }
   return inside;

@@ -459,7 +459,9 @@ const RECORD_COLORS = [
   {name:'英語',value:'#55b987'},
   {name:'理科',value:'#b68adf'},
   {name:'社会',value:'#e879a8'},
-  {name:'その他',value:'#d5bd62'}
+  {name:'その他',value:'#d5bd62'},
+  {name:'過去問',value:'#f07868'},
+  {name:'問題集',value:'#42c6b3'}
 ];
 
 
@@ -1744,7 +1746,7 @@ function App() {
               <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>走行距離</small><strong style={{display:'block',fontSize:20,marginTop:5}}>{Number(leaderboardPlayerProfile.distanceKm||0).toFixed(1)} km</strong></div>
               <div style={{background:'#22364d',borderRadius:12,padding:13}}><small style={{color:'#aebdce'}}>集計期間</small><strong style={{display:'block',fontSize:17,marginTop:5}}>{{day:'今日',week:'今週',month:'今月',total:'総合'}[leaderboardPeriod]}</strong></div>
             </div>
-            <h3 style={{fontSize:16,margin:'0 0 10px'}}>📚 教科別の勉強時間</h3>
+            <h3 style={{fontSize:16,margin:'0 0 10px'}}>📚 項目別の勉強時間</h3>
             {leaderboardPlayerProfile.subjects?.length?leaderboardPlayerProfile.subjects.map(subject=><div key={subject.subject} style={{display:'flex',justifyContent:'space-between',gap:12,padding:'9px 0',borderBottom:'1px solid #34465c'}}><span>{subject.subject}</span><strong style={{color:'#f2b477',whiteSpace:'nowrap'}}>{Math.floor(Number(subject.studySeconds||0)/3600)}時間{Math.floor(Number(subject.studySeconds||0)%3600/60)}分</strong></div>):<p style={{color:'#aebdce'}}>この期間の記録はまだないよ。</p>}
             <h3 style={{fontSize:16,margin:'18px 0 10px'}}>🕒 最近の勉強記録</h3>
             {leaderboardPlayerProfile.recentRecords?.length?leaderboardPlayerProfile.recentRecords.map((record,index)=><div key={record.endedAt+'-'+index} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid #34465c'}}><div><strong>{record.subject}</strong><small style={{display:'block',color:'#aebdce',marginTop:3}}>{record.endedAt?new Date(record.endedAt).toLocaleDateString('ja-JP'):''}</small></div><strong style={{color:'#f2b477',whiteSpace:'nowrap'}}>{Math.floor(Number(record.durationSeconds||0)/3600)}時間{Math.floor(Number(record.durationSeconds||0)%3600/60)}分</strong></div>):<p style={{color:'#aebdce'}}>最近の記録はまだないよ。</p>}
@@ -1766,16 +1768,16 @@ function App() {
             <button type="button" onClick={()=>setRecordsPeriod('monthly')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='monthly'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>月別・12か月</button>
           </div>
           <div style={{display:'flex',alignItems:'end',gap:5,height:118,padding:'8px 2px 0',borderBottom:'1px solid #526176'}}>
-            {chartDays.map(day=><button key={day.key} type="button" onClick={()=>setSelectedChartKey(day.key)} aria-label={day.key+'の教科別統計を表示'} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0,padding:0,border:0,background:'transparent',color:'inherit',cursor:'pointer',outline:selectedChartDay?.key===day.key?'1px solid #f2b477':'none',borderRadius:5}}>
+            {chartDays.map(day=><button key={day.key} type="button" onClick={()=>setSelectedChartKey(day.key)} aria-label={day.key+'の項目別統計を表示'} title={day.key+'：'+Math.floor(day.seconds/3600)+'時間'+Math.floor(day.seconds%3600/60)+'分'} style={{flex:1,height:'100%',display:'flex',flexDirection:'column',justifyContent:'end',alignItems:'center',gap:5,minWidth:0,padding:0,border:0,background:'transparent',color:'inherit',cursor:'pointer',outline:selectedChartDay?.key===day.key?'1px solid #f2b477':'none',borderRadius:5}}>
               <div style={{width:'75%',height:Math.max(day.seconds?5:2,day.seconds/chartMax*88),background:day.seconds?'transparent':'#34465c',borderRadius:'5px 5px 0 0',display:'flex',flexDirection:'column-reverse',overflow:'hidden'}}>{day.seconds>0&&day.colorSeconds.map((seconds,index)=>seconds>0?<div key={RECORD_COLORS[index].value} style={{height:(seconds/day.seconds*100)+'%',background:RECORD_COLORS[index].value,minHeight:1}}/>:null)}</div>
               <small style={{fontSize:10,color:'#aebdce'}}>{day.label}</small>
             </button>)}
           </div>
           <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>{RECORD_COLORS.map(color=><span key={color.value} style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:11,color:'#c4d0dd'}}><i style={{width:9,height:9,borderRadius:3,background:color.value}}/>{color.name}</span>)}</div>
           {selectedChartDay&&<div style={{marginTop:14,padding:13,borderRadius:12,background:'#101f32',border:'1px solid #526176'}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><strong>{monthlyMode?selectedChartDay.label+'の教科別統計':weeklyMode?selectedChartDay.label+'週の教科別統計':selectedChartDay.key+'の教科別統計'}</strong><span style={{fontSize:12,color:'#f2b477'}}>合計 {Math.floor(selectedChartDay.seconds/3600)}時間{Math.floor(selectedChartDay.seconds%3600/60)}分</span></div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><strong>{monthlyMode?selectedChartDay.label+'の項目別統計':weeklyMode?selectedChartDay.label+'週の項目別統計':selectedChartDay.key+'の項目別統計'}</strong><span style={{fontSize:12,color:'#f2b477'}}>合計 {Math.floor(selectedChartDay.seconds/3600)}時間{Math.floor(selectedChartDay.seconds%3600/60)}分</span></div>
             <div style={{display:'grid',gap:9,marginTop:12}}>{RECORD_COLORS.map(color=>{const seconds=selectedChartDay.colorSeconds[RECORD_COLORS.indexOf(color)]||0;const percent=selectedChartDay.seconds?seconds/selectedChartDay.seconds*100:0;return <div key={color.value} style={{display:'grid',gridTemplateColumns:'52px minmax(0,1fr) auto',alignItems:'center',gap:8}}><strong style={{fontSize:12,color:color.value}}>{color.name}</strong><div style={{height:9,borderRadius:10,background:'#34465c',overflow:'hidden'}}><div style={{width:percent+'%',height:'100%',background:color.value,borderRadius:10}}/></div><span style={{fontSize:11,color:'#c4d0dd',whiteSpace:'nowrap'}}>{Math.floor(seconds/3600)}時間{Math.floor(seconds%3600/60)}分</span></div>})}</div>
-            <small style={{display:'block',marginTop:9,color:'#9fb0c2'}}>グラフの棒をタップすると、その期間の教科別内訳に切り替わるよ。</small>
+            <small style={{display:'block',marginTop:9,color:'#9fb0c2'}}>グラフの棒をタップすると、その期間の項目別内訳に切り替わるよ。</small>
           </div>}
           <div style={{marginTop:12,display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <span style={{color:'#aebdce',fontSize:12}}>表示期間の合計</span><strong>{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)/3600)}時間{Math.floor(chartDays.reduce((s,d)=>s+d.seconds,0)%3600/60)}分</strong>
@@ -1801,7 +1803,7 @@ function App() {
         <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY SESSION COMPLETE</div>
         <h2 style={{margin:'6px 0 4px'}}>勉強を記録しよう</h2>
         <p style={{margin:'0 0 16px',color:'#b7c5d5',fontSize:13}}>{pendingTrip.reason}・{Math.floor(pendingTrip.durationSeconds/3600)}時間{Math.floor(pendingTrip.durationSeconds%3600/60)}分・{pendingTrip.km.toFixed(1)} km</p>
-        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した教科
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した項目
           <select value={recordSubject} onChange={e=>{setRecordSubject(e.target.value);const selected=RECORD_COLORS.find(c=>c.name===e.target.value);if(selected)setRecordColor(selected.value);}} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}>
             {RECORD_COLORS.map(subject=><option key={subject.value} value={subject.name}>{subject.name}</option>)}
           </select>

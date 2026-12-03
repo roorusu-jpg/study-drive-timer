@@ -1322,6 +1322,19 @@ function App() {
       setRouteInfoMessage('');
     } finally { routeSearchLockRef.current = false; setBusy(false); }
   }
+  function cancelRouteDisplay() {
+    if (running || busy) return;
+    setRoute([]);
+    setRouteKm(0);
+    setRoadProfile(null);
+    setRouteInfoMessage('');
+    setError('');
+    setElapsed(0);
+    setMotionElapsed(0);
+    setRouteElapsedOffset(0);
+    setDistanceBeforeReroute(0);
+    setMapView('follow');
+  }
   function beginTripEnd(reason) {
     if (!running || pendingTrip) return;
     runStartedAtRef.current = null;
@@ -1556,7 +1569,7 @@ function App() {
           </div>
           <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
           {error&&<p className="error">{error}</p>}{routeInfoMessage&&<p className="address-message">{routeInfoMessage}</p>}
-          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
+          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{routeKm>0&&!running&&<button type="button" className="gacha-back" onClick={cancelRouteDisplay} style={{width:'100%',marginTop:8}}>✕ ルート表示をキャンセル</button>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
           </fieldset>
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>

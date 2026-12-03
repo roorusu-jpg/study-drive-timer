@@ -649,6 +649,8 @@ function SharedRadio({sessionId}) {
 function App() {
   const savedStateRef = useRef(null);
   const [nickname, setNickname] = useState(() => safeRead('sd_nickname', ''));
+  const [guestNumber] = useState(() => { let value = safeRead('sd_guest_number', ''); if (!/^\\d{4}$/.test(value)) { value = String(Math.floor(Math.random() * 10000)).padStart(4, '0'); try { localStorage.setItem('sd_guest_number', value); } catch {} } return value; });
+  const displayNickname = nickname.trim() || ('guest ' + guestNumber);
   const [sharing, setSharing] = useState(() => safeRead('sd_sharing', 'true') === 'true');
   const [presenceUsers, setPresenceUsers] = useState([]);
   const [presenceStatus, setPresenceStatus] = useState('');
@@ -788,10 +790,10 @@ function App() {
     const rarity=(equippedFrame&&equippedFrame.rarity)||'N';
     const frameId=(equippedFrame&&equippedFrame.id)||'frame-default';
     const mark=(equippedFrame&&equippedFrame.mark)||'◆';
-    const name=escapeHtml(nickname||'あなた');
+    const name=escapeHtml(displayNickname);
     const title=distanceTitle?'<span class="distance-title-badge" style="--title-color:'+distanceTitle.color+'"><i>'+distanceTitle.mark+'</i><b>'+escapeHtml(distanceTitle.name)+'</b></span>':'';
     return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,61]});
-  },[equippedFrame?.id,nickname,distanceTitle?.name,distanceTitle?.color]);
+  },[equippedFrame?.id,displayNickname,distanceTitle?.name,distanceTitle?.color]);
   const carHeading = useMemo(() => {
     if (route.length < 2) return 0;
     let traveled = 0;
@@ -869,14 +871,14 @@ function App() {
   useEffect(() => {
     let active = true;
     const sendPresence = async () => {
-      if (!sharing || !nickname.trim()) return;
+      if (!sharing) return;
       try {
-        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, nickname, ...presencePayloadRef.current }) });
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, nickname: displayNickname, ...presencePayloadRef.current }) });
         if (!response.ok) throw new Error('共有に接続できません');
         if (active) setPresenceStatus('共有中');
       } catch { if (active) setPresenceStatus('接続待ち'); }
     };
-    if (sharing && nickname.trim()) {
+    if (sharing) {
       sendPresence();
       const timer = setInterval(sendPresence, 5000);
       return () => { active = false; clearInterval(timer); };
@@ -884,7 +886,7 @@ function App() {
     setPresenceStatus('');
     fetch('https://study-drive-presence-api.onrender.com/api/presence/' + sessionId, { method: 'DELETE', keepalive: true }).catch(() => {});
     return () => { active = false; };
-  }, [sharing, nickname, sessionId]);
+  }, [sharing, displayNickname, sessionId]);
   useEffect(() => {
     let active = true;
     const loadPresence = async () => {
@@ -1608,7 +1610,7 @@ function App() {
           <small style={{display:'block',lineHeight:1.5,color:'#9aa9bd'}}>公開すると、アプリを開いている人にニックネーム・仮想位置・走行状態・目的地が表示されるよ。GPSや実際の位置情報は使わないよ。公開をOFFにすると共有から外れるよ。</small>
           <p className="address-message" style={{marginTop:8}}>{presenceStatus || (sharing ? '接続中…' : '公開OFF・友達の車は表示されるよ')}</p>
         </div>
-        <div className="panel participants-panel"><div className="panel-title"><span className="panel-icon">👥</span><div><h2>参加者一覧</h2><p>共有中のメンバー</p></div><strong style={{marginLeft:'auto',color:'#e4c58e',fontSize:12}}>{onlinePresenceUsers.length}人</strong></div>{[...(sharing&&nickname.trim()?[{id:sessionId,nickname,running,destination:goal.name}]:[]),...presenceUsers.filter(user=>user.id!==sessionId)].length===0?<p className="empty-history">現在参加しているメンバーはいません。共有をONにすると参加できるよ。</p>:[...(sharing&&nickname.trim()?[{id:sessionId,nickname,running,destination:goal.name}]:[]),...presenceUsers.filter(user=>user.id!==sessionId)].map(user=>{const self=user.id===sessionId;return <div className="participant-row" key={user.id}><span className="participant-name" style={{'--frame-color':self&&equippedFrame?equippedFrame.color:'#8394a3'}}>{user.nickname}{self?'（あなた）':''}</span><small>{user.running?'🚙 勉強中':'参加中'}{user.destination?' · '+user.destination:''}</small></div>})}</div>
+        <div className="panel participants-panel"><div className="panel-title"><span className="panel-icon">👥</span><div><h2>参加者一覧</h2><p>共有中のメンバー</p></div><strong style={{marginLeft:'auto',color:'#e4c58e',fontSize:12}}>{onlinePresenceUsers.length}人</strong></div>{[...(sharing?[{id:sessionId,nickname:displayNickname,running,destination:goal.name}]:[]),...presenceUsers.filter(user=>user.id!==sessionId)].length===0?<p className="empty-history">現在参加しているメンバーはいません。共有をONにすると参加できるよ。</p>:[...(sharing&&nickname.trim()?[{id:sessionId,nickname,running,destination:goal.name}]:[]),...presenceUsers.filter(user=>user.id!==sessionId)].map(user=>{const self=user.id===sessionId;return <div className="participant-row" key={user.id}><span className="participant-name" style={{'--frame-color':self&&equippedFrame?equippedFrame.color:'#8394a3'}}>{user.nickname}{self?'（あなた）':''}</span><small>{user.running?'🚙 勉強中':'参加中'}{user.destination?' · '+user.destination:''}</small></div>})}</div>
         <div className="panel history-panel"><div className="panel-title"><span className="panel-icon">📖</span><div><h2>旅の記録</h2><p>これまでの勉強ドライブ</p></div></div>{history.length===0?<p className="empty-history">まだ旅の記録はありません。最初の旅に出発しよう！</p>:history.slice(0,4).map((h,i)=><div className="history-row" key={i}><span>🚙</span><div><strong>{h.from} → {h.to}</strong><small>{h.date}・{h.minutes}分勉強</small></div><b>{h.km.toFixed(1)} km</b></div>)}</div>
         <p className="map-credit">地図データ © OpenStreetMap contributors ／ 道路ルート © OSRM demo server</p>
       </aside>

@@ -171,6 +171,20 @@ const MUNICIPALITY_SPECIALTIES = [
   ['茨城県','水戸市','水戸の柔甘ねぎ','🥬'],['秋田県','鹿角市','かづの牛','🐂'],['山形県','東根市','東根さくらんぼ','🍒'],
   ['広島県','廿日市市','大野あさり','🦪'],['広島県','福山市','福山のくわい','🥬'],['静岡県','浜松市','浜名湖うなぎ','🍱'],['鹿児島県','枕崎市','枕崎鰹節','🐟']
 ].map(([prefecture,municipality,brand,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,brand,mark})).sort((a,b)=>{const order=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];return order.indexOf(a.prefecture)-order.indexOf(b.prefecture)||a.municipality.localeCompare(b.municipality,'ja');});
+const MUNICIPALITY_GOURMETS = [
+  ['茨城県','ひたちなか市','那珂湊焼きそば','🍜'],
+  ['静岡県','富士宮市','富士宮やきそば','🍳'],
+  ['長野県','駒ヶ根市','駒ヶ根ソースかつ丼','🍚'],
+  ['大分県','日出町','城下かれい','🐟']
+].map(([prefecture,municipality,name,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,name,mark})).sort((a,b)=>{const order=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];return order.indexOf(a.prefecture)-order.indexOf(b.prefecture)||a.municipality.localeCompare(b.municipality,'ja');});
+const loadMunicipalityGourmetState = () => {
+  try {
+    const saved=JSON.parse(safeRead('sd_municipality_gourmets','null'));
+    if(!saved||typeof saved!=='object') return {earned:[],progress:null};
+    const progress=saved.progress&&Date.now()-(Number(saved.progress.updatedAt)||0)<10000?saved.progress:null;
+    return {earned:Array.isArray(saved.earned)?saved.earned.filter(id=>MUNICIPALITY_GOURMETS.some(item=>item.id===id)):[],progress};
+  } catch { return {earned:[],progress:null}; }
+};
 const loadMunicipalitySpecialtyState = () => {
   try {
     const saved=JSON.parse(safeRead('sd_municipality_specialties','null'));
@@ -803,6 +817,7 @@ function App() {
   const [gachaNotice,setGachaNotice] = useState('');
   const [shopCategory,setShopCategory] = useState('all');
   const [collectionCategory,setCollectionCategory] = useState('all');
+  const [specialtyBook,setSpecialtyBook] = useState('brands');
   const [footprintMarks,setFootprintMarks] = useState([]);
   const [footprintNow,setFootprintNow] = useState(Date.now());
   const [municipalityFeatures,setMunicipalityFeatures] = useState([]);
@@ -811,6 +826,9 @@ function App() {
   const [municipalitySpecialtyData,setMunicipalitySpecialtyData] = useState(loadMunicipalitySpecialtyState);
   const municipalitySpecialtyDataRef = useRef(municipalitySpecialtyData);
   municipalitySpecialtyDataRef.current=municipalitySpecialtyData;
+  const [municipalityGourmetData,setMunicipalityGourmetData] = useState(loadMunicipalityGourmetState);
+  const municipalityGourmetDataRef = useRef(municipalityGourmetData);
+  municipalityGourmetDataRef.current=municipalityGourmetData;
   useEffect(()=>{if(!footprintMarks.length)return;const timer=setInterval(()=>setFootprintNow(Date.now()),200);return ()=>clearInterval(timer);},[footprintMarks.length>0]);
   useEffect(()=>{
     let active=true;
@@ -822,7 +840,7 @@ function App() {
         const features=Array.isArray(data.features)?data.features:[];
         const relevant=features.filter(feature=>{
           const names=municipalityFeatureNames(feature);
-          return MUNICIPALITY_SPECIALTIES.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality);
+          return MUNICIPALITY_SPECIALTIES.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality)||MUNICIPALITY_GOURMETS.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality);
         });
         if(!relevant.length)throw new Error('municipality names did not match');
         setMunicipalityFeatures(relevant);
@@ -837,25 +855,44 @@ function App() {
     try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
   },[municipalitySpecialtyData]);
   useEffect(()=>{
+    try{localStorage.setItem('sd_municipality_gourmets',JSON.stringify(municipalityGourmetData));}catch{}
+  },[municipalityGourmetData]);
+  useEffect(()=>{
     if(running||municipalityLoadStatus!=='ready')return;
     const tick=()=>{
       const [lat,lon]=currentPointRef.current||[];
       if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
       const feature=municipalityFeatures.find(candidate=>pointInGeometry([lat,lon],candidate.geometry));
       const names=feature?municipalityFeatureNames(feature):null;
-      const item=names&&MUNICIPALITY_SPECIALTIES.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);
-      const current=municipalitySpecialtyDataRef.current;
-      if(!item||current.earned.includes(item.id)){
-        if(current.progress){setMunicipalitySpecialtyData(previous=>({...previous,progress:null}));}
-        return;
+      const specialty=names&&MUNICIPALITY_SPECIALTIES.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);
+      const gourmet=names&&MUNICIPALITY_GOURMETS.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);
+      if(specialty){
+        const current=municipalitySpecialtyDataRef.current;
+        if(current.earned.includes(specialty.id)){
+          if(current.progress)setMunicipalitySpecialtyData(previous=>({...previous,progress:null}));
+        }else{
+          const seconds=current.progress?.municipalityId===specialty.id?Math.max(0,Number(current.progress.seconds)||0)+1:1;
+          if(seconds>=180){
+            setMunicipalitySpecialtyData({earned:[...current.earned,specialty.id],progress:null});
+            setGachaNotice('🎉 '+specialty.brand+' を獲得！ '+specialty.municipality+'の地域ブランド図鑑に追加したよ。');
+          }else setMunicipalitySpecialtyData({earned:current.earned,progress:{municipalityId:specialty.id,seconds,updatedAt:Date.now()}});
+        }
+      }else if(municipalitySpecialtyDataRef.current.progress){
+        setMunicipalitySpecialtyData(previous=>({...previous,progress:null}));
       }
-      const seconds=current.progress?.municipalityId===item.id?Math.max(0,Number(current.progress.seconds)||0)+1:1;
-      if(seconds>=180){
-        const nextEarned=[...current.earned,item.id];
-        setMunicipalitySpecialtyData({earned:nextEarned,progress:null});
-        setGachaNotice('🎉 '+item.brand+' を獲得！ '+item.municipality+'の地域ブランドをコレクションに追加したよ。');
-      }else{
-        setMunicipalitySpecialtyData({earned:current.earned,progress:{municipalityId:item.id,seconds,updatedAt:Date.now()}});
+      if(gourmet){
+        const current=municipalityGourmetDataRef.current;
+        if(current.earned.includes(gourmet.id)){
+          if(current.progress)setMunicipalityGourmetData(previous=>({...previous,progress:null}));
+        }else{
+          const seconds=current.progress?.municipalityId===gourmet.id?Math.max(0,Number(current.progress.seconds)||0)+1:1;
+          if(seconds>=180){
+            setMunicipalityGourmetData({earned:[...current.earned,gourmet.id],progress:null});
+            setGachaNotice('🍜 '+gourmet.name+' を獲得！ '+gourmet.municipality+'のグルメ図鑑に追加したよ。');
+          }else setMunicipalityGourmetData({earned:current.earned,progress:{municipalityId:gourmet.id,seconds,updatedAt:Date.now()}});
+        }
+      }else if(municipalityGourmetDataRef.current.progress){
+        setMunicipalityGourmetData(previous=>({...previous,progress:null}));
       }
     };
     const timer=setInterval(tick,1000);
@@ -1740,30 +1777,54 @@ function App() {
         </section>}
         {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
         {gachaTab==='collection'&&<section className="gacha-panel">
-          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {municipalitySpecialtyData.earned.length} 地域ブランド · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
-          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['specialties','🗾 地域ブランド'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
+          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {municipalitySpecialtyData.earned.length} 地域ブランド · {municipalityGourmetData.earned.length} グルメ · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
+          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['specialties','🗾 特産品'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
           {collectionCategory==='specialties' ? (
             <div>
-              <div className="specialty-progress-panel">
-                <strong>🗾 全国地域ブランドコレクション</strong>
-                <span>{municipalitySpecialtyData.earned.length} / {MUNICIPALITY_SPECIALTIES.length} 件獲得</span>
-                <div className="specialty-progress-track"><i style={{width:(municipalitySpecialtyData.earned.length/MUNICIPALITY_SPECIALTIES.length*100)+'%'}}/></div>
-                {municipalityLoadStatus==='loading'&&<small>市区町村の境界データを読み込み中…</small>}
-                {municipalityLoadStatus==='error'&&<small>境界データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
-                {municipalitySpecialtyData.progress&&(()=>{const active=MUNICIPALITY_SPECIALTIES.find(item=>item.id===municipalitySpecialtyData.progress.municipalityId);return active?<small>現在の滞在：{active.prefecture} {active.municipality}・{Math.min(180,municipalitySpecialtyData.progress.seconds)} / 180秒</small>:null;})()}
-                <small>車を停止（タイマー一時停止）して同じ市区町村に3分間滞在すると獲得。走行中や対象地域の外ではカウントされないよ。</small>
-              </div>
-              <div className="gacha-item-grid">{MUNICIPALITY_SPECIALTIES.map(item=>{
-                const earned=municipalitySpecialtyData.earned.includes(item.id);
-                const active=municipalitySpecialtyData.progress?.municipalityId===item.id;
-                return <div className={'gacha-item-card specialty-card '+(earned?'specialty-earned':'')} key={item.id} style={{'--item-color':earned?'#c5a46d':'#8294a5'}}>
-                  <span className="gacha-rarity">{earned?'COLLECTED':active?'IN PROGRESS':'LOCKED'}</span>
-                  <div className="specialty-mark">{item.mark}</div>
-                  <strong>{item.brand}</strong>
-                  <small>{item.prefecture}・{item.municipality}</small>
-                  <em>{earned?'✓ 獲得済み':active?'滞在 '+municipalitySpecialtyData.progress.seconds+' / 180秒':'停止して3分滞在'}</em>
-                </div>;
-              })}</div>
+              <div className="gacha-filter-row" style={{margin:'14px 0'}}>{[['brands','🏷️ 地域ブランド図鑑'],['gourmets','🍜 グルメ図鑑']].map(([value,label])=><button key={value} type="button" className={specialtyBook===value?'active':''} onClick={()=>setSpecialtyBook(value)}>{label}</button>)}</div>
+              {specialtyBook==='brands' ? <>
+                <div className="specialty-progress-panel">
+                  <strong>🏷️ 全国地域ブランド図鑑</strong>
+                  <span>{municipalitySpecialtyData.earned.length} / {MUNICIPALITY_SPECIALTIES.length} 件獲得</span>
+                  <div className="specialty-progress-track"><i style={{width:(municipalitySpecialtyData.earned.length/MUNICIPALITY_SPECIALTIES.length*100)+'%'}}/></div>
+                  {municipalityLoadStatus==='loading'&&<small>市区町村の境界データを読み込み中…</small>}
+                  {municipalityLoadStatus==='error'&&<small>境界データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
+                  {municipalitySpecialtyData.progress&&(()=>{const active=MUNICIPALITY_SPECIALTIES.find(item=>item.id===municipalitySpecialtyData.progress.municipalityId);return active?<small>現在の滞在：{active.prefecture} {active.municipality}・{Math.min(180,municipalitySpecialtyData.progress.seconds)} / 180秒</small>:null;})()}
+                  <small>車を停止（タイマー一時停止）して同じ市区町村に3分間滞在すると獲得。走行中や対象地域の外ではカウントされないよ。</small>
+                </div>
+                <div className="gacha-item-grid">{MUNICIPALITY_SPECIALTIES.map(item=>{
+                  const earned=municipalitySpecialtyData.earned.includes(item.id);
+                  const active=municipalitySpecialtyData.progress?.municipalityId===item.id;
+                  return <div className={'gacha-item-card specialty-card '+(earned?'specialty-earned':'')} key={item.id} style={{'--item-color':earned?'#c5a46d':'#8294a5'}}>
+                    <span className="gacha-rarity">{earned?'COLLECTED':active?'IN PROGRESS':'LOCKED'}</span>
+                    <div className="specialty-mark">{item.mark}</div>
+                    <strong>{item.brand}</strong>
+                    <small>{item.prefecture}・{item.municipality}</small>
+                    <em>{earned?'✓ 獲得済み':active?'滞在 '+municipalitySpecialtyData.progress.seconds+' / 180秒':'停止して3分滞在'}</em>
+                  </div>;
+                })}</div>
+              </> : <>
+                <div className="specialty-progress-panel">
+                  <strong>🍜 全国グルメ図鑑</strong>
+                  <span>{municipalityGourmetData.earned.length} / {MUNICIPALITY_GOURMETS.length} 件獲得</span>
+                  <div className="specialty-progress-track"><i style={{width:(municipalityGourmetData.earned.length/MUNICIPALITY_GOURMETS.length*100)+'%'}}/></div>
+                  {municipalityLoadStatus==='loading'&&<small>市区町村の境界データを読み込み中…</small>}
+                  {municipalityLoadStatus==='error'&&<small>境界データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
+                  {municipalityGourmetData.progress&&(()=>{const active=MUNICIPALITY_GOURMETS.find(item=>item.id===municipalityGourmetData.progress.municipalityId);return active?<small>現在の滞在：{active.prefecture} {active.municipality}・{Math.min(180,municipalityGourmetData.progress.seconds)} / 180秒</small>:null;})()}
+                  <small>車を停止（タイマー一時停止）して同じ市区町村に3分間滞在すると獲得。走行中や対象地域の外ではカウントされないよ。</small>
+                </div>
+                <div className="gacha-item-grid">{MUNICIPALITY_GOURMETS.map(item=>{
+                  const earned=municipalityGourmetData.earned.includes(item.id);
+                  const active=municipalityGourmetData.progress?.municipalityId===item.id;
+                  return <div className={'gacha-item-card specialty-card '+(earned?'specialty-earned':'')} key={item.id} style={{'--item-color':earned?'#c5a46d':'#8294a5'}}>
+                    <span className="gacha-rarity">{earned?'COLLECTED':active?'IN PROGRESS':'LOCKED'}</span>
+                    <div className="specialty-mark">{item.mark}</div>
+                    <strong>{item.name}</strong>
+                    <small>{item.prefecture}・{item.municipality}</small>
+                    <em>{earned?'✓ 獲得済み':active?'滞在 '+municipalityGourmetData.progress.seconds+' / 180秒':'停止して3分滞在'}</em>
+                  </div>;
+                })}</div>
+              </>}
               <p className="specialty-attribution">行政区域データ：国土数値情報（国土交通省）を加工したGeoJSON。データ出典・利用条件は <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noreferrer">国土交通省の行政区域データ</a> を参照。</p>
             </div>
           ) : collectionCategory==='titles' ? (
@@ -1867,6 +1928,17 @@ function App() {
               <li>枕崎鰹節（枕崎市）：<a href="https://www.city.makurazaki.lg.jp/soshiki/suisan/26199.html" target="_blank" rel="noopener noreferrer">枕崎市公式サイト</a></li>
             </ul>
             <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>GI登録産品の全体確認には<a href="https://www.maff.go.jp/j/shokusan/gi_act/register/pdf/productslist.pdf" target="_blank" rel="noopener noreferrer">農林水産省・GI登録産品一覧</a>を参照します。地域団体商標は<a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a>を参照し、地域との対応は自治体などの公式情報で確認します。</p>
+          </div>
+        </div>
+        <div><h2>🍜 ご当地グルメ情報</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <p style={{margin:'0 0 8px',color:'#c4d0dd',fontSize:13}}>グルメ図鑑の名称・地域との結びつきは、自治体や公的観光案内の情報を参考にしています。</p>
+            <ul style={{margin:'6px 0 0',paddingLeft:20,color:'#c4d0dd',fontSize:12,lineHeight:1.9}}>
+              <li>那珂湊焼きそば（茨城県ひたちなか市）：<a href="https://www.ibarakiguide.jp/gourmet/seaside_gourmet/page001878.html" target="_blank" rel="noopener noreferrer">観光いばらき・ひたちなか市のグルメガイド</a></li>
+              <li>富士宮やきそば（静岡県富士宮市）：<a href="https://www.city.fujinomiya.lg.jp/1025110000/p001736.html" target="_blank" rel="noopener noreferrer">富士宮市公式サイト</a></li>
+              <li>駒ヶ根ソースかつ丼（長野県駒ヶ根市）：<a href="https://www.kankou-komagane.com/gourmet/" target="_blank" rel="noopener noreferrer">駒ヶ根観光協会・食の案内</a></li>
+              <li>城下かれい（大分県日出町）：<a href="https://hijinavi.com/hiji/karei" target="_blank" rel="noopener noreferrer">ひじまち観光情報公式サイト</a></li>
+            </ul>
           </div>
         </div>
         <div><h2>🎵 オーディオ</h2>

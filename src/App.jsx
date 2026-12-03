@@ -465,7 +465,7 @@ const RECORD_COLORS = [
 
 function SharedRadio({sessionId}) {
   const playerRef=useRef(null), playerHostRef=useRef(null), queueRef=useRef([]), stateRef=useRef(null);
-  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef(''), playlistRefreshDueRef=useRef(false), recentVideoIdsRef=useRef([]), advanceLockRef=useRef(false);
+  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef(''), playlistRefreshDueRef=useRef(false), recentVideoIdsRef=useRef([]), advanceLockRef=useRef(false), playlistRefreshLockRef=useRef(false);
   const volumeRef=useRef(35), mutedRef=useRef(false), fadePendingRef=useRef(false), fadeTimerRef=useRef(null);
   const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
   const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
@@ -474,6 +474,34 @@ function SharedRadio({sessionId}) {
   async function postSync(next){
     try{await fetch(api+'/api/radio/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,currentVideoId:next.currentVideoId,currentIndex:next.currentIndex,positionSeconds:next.positionSeconds,playing:next.playing,queue:queueRef.current})});}catch{}
   }
+  async function refreshPlaylistNow(player){
+    if(!player||playlistRefreshLockRef.current)return;
+    playlistRefreshLockRef.current=true;
+    try{
+      const previousId=player.getVideoData?.().video_id||stateRef.current?.currentVideoId||'';
+      const previousPosition=Math.max(0,Number(player.getCurrentTime?.())||0);
+      const previousPlaying=player.getPlayerState?.()===window.YT.PlayerState.PLAYING||stateRef.current?.playing===true;
+      player.setShuffle(false);
+      player.loadPlaylist({listType:'playlist',list:playlistId,index:0});
+      await new Promise(resolve=>setTimeout(resolve,3600));
+      const ids=player.getPlaylist?.()||[];
+      if(!ids.length)return;
+      queueRef.current=ids;
+      const keepCurrent=Boolean(previousId&&ids.includes(previousId));
+      const videoId=keepCurrent?previousId:ids[0];
+      const positionSeconds=keepCurrent?previousPosition:0;
+      const response=await fetch(api+'/api/radio/refresh-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queue:ids})});
+      const result=response.ok?await response.json():{};
+      const next={...(stateRef.current||{}),...(result.state||{}),currentIndex:ids.indexOf(videoId),currentVideoId:videoId,positionSeconds,playing:previousPlaying,updatedAt:new Date().toISOString()};
+      stateRef.current=next;
+      lastLoadedRef.current=videoId;
+      player.setShuffle(false);
+      player.loadVideoById({videoId,startSeconds:positionSeconds});
+      if(!previousPlaying)setTimeout(()=>player.pauseVideo?.(),700);
+      postSync(next);
+    }catch{}
+    finally{playlistRefreshLockRef.current=false;}
+  }
   useEffect(()=>{
     let cancelled=false, wait=null;
     const createPlayer=()=>{
@@ -481,7 +509,7 @@ function SharedRadio({sessionId}) {
       playerRef.current=new window.YT.Player(playerHostRef.current,{width:'100%',height:'100%',playerVars:{listType:'playlist',list:playlistId,playsinline:1,controls:0,disablekb:1,rel:0,iv_load_policy:3},events:{
         onReady:event=>{
           event.target.setVolume(35);event.target.setShuffle(false);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
-          setTimeout(async()=>{if(!cancelled){const ids=event.target.getPlaylist?.()||[];if(ids.length){queueRef.current=ids;try{await fetch(api+'/api/radio/refresh-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queue:ids})});}catch{}}}},2600);
+          setTimeout(()=>{if(!cancelled)refreshPlaylistNow(event.target);},2600);
         },
         onStateChange:event=>{
           const player=event.target;
@@ -590,7 +618,7 @@ function SharedRadio({sessionId}) {
         applyState(state);
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
-    poll();const timer=setInterval(poll,8000);const playlistRefreshTimer=setInterval(()=>{if(leaderRef.current)playlistRefreshDueRef.current=true;},3*60*60*1000);
+    poll();const timer=setInterval(poll,8000);const playlistRefreshTimer=setInterval(()=>{if(leaderRef.current&&playerRef.current)refreshPlaylistNow(playerRef.current);},3*60*60*1000);
     const heartbeat=setInterval(()=>{
       if(!leaderRef.current||!playerRef.current)return;
       const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;

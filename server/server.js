@@ -349,7 +349,7 @@ app.get('/api/leaderboard/:ownerId', async (req, res) => {
   if (period === 'month') rangeSql = "AND ended_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') AT TIME ZONE 'Asia/Tokyo' AND ended_at < (date_trunc('month', now() AT TIME ZONE 'Asia/Tokyo') + interval '1 month') AT TIME ZONE 'Asia/Tokyo'";
   try {
     const summary = await pool.query(
-      `SELECT COALESCE(MAX(NULLIF(nickname, '')), 'ゲスト-' || LEFT(owner_id, 4)) AS nickname,
+      `SELECT COALESCE(MAX(NULLIF(nickname, '')), 'ゲスト-' || LEFT($1, 4)) AS nickname,
         COALESCE(SUM(duration_seconds),0)::bigint AS "studySeconds",
         COUNT(*)::integer AS "sessionCount",
         COALESCE(SUM(distance_km),0)::numeric(12,1) AS "distanceKm"

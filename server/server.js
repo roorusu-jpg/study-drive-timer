@@ -239,8 +239,10 @@ app.get('/api/geocode', async (req, res) => {
 });
 app.get('/api/presence', async (_req, res) => {
   try {
-    await pool.query("DELETE FROM drive_presence WHERE updated_at < now() - interval '90 seconds'");
-    const result = await pool.query("SELECT session_id AS id, nickname, lat, lon, running, destination, customization FROM drive_presence WHERE updated_at >= now() - interval '90 seconds' ORDER BY updated_at DESC LIMIT 100");
+    // Keep the last shared position for a day after a browser is closed or navigated away.
+    // A separate online flag lets clients distinguish a live heartbeat from a saved last position.
+    await pool.query("DELETE FROM drive_presence WHERE updated_at < now() - interval '24 hours'");
+    const result = await pool.query("SELECT session_id AS id, nickname, lat, lon, running, destination, customization, updated_at, (updated_at >= now() - interval '90 seconds') AS is_online FROM drive_presence WHERE updated_at >= now() - interval '24 hours' ORDER BY updated_at DESC LIMIT 100");
     res.json({ users: result.rows });
   } catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }
 });

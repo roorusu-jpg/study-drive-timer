@@ -149,6 +149,58 @@ const safeHistory = () => {
 };
 const SPEEDS = { highway: 80, main: 60, local: 45 };
 
+const MUNICIPALITY_BOUNDARY_URL = 'https://geo.maderaojen.me/datasets/jp-municipalities/releases/v1/2026-08-04.1/data.geojson';
+const MUNICIPALITY_SPECIALTIES = [
+  ['北海道','今金町','今金男しゃく','🥔'],['青森県','大鰐町','大鰐温泉もやし','🌱'],['岩手県','奥州市','前沢牛','🥩'],
+  ['宮城県','仙台市','仙台味噌','🍶'],['秋田県','横手市','横手やきそば','🍜'],['山形県','米沢市','米沢牛','🥩'],
+  ['福島県','会津美里町','会津本郷焼','🏺'],['茨城県','笠間市','笠間焼','🏺'],['栃木県','宇都宮市','宇都宮餃子','🥟'],
+  ['群馬県','高崎市','高崎だるま','🎎'],['埼玉県','草加市','草加せんべい','🍘'],['千葉県','八街市','八街産落花生','🥜'],
+  ['東京都','稲城市','稲城の梨','🍐'],['神奈川県','小田原市','小田原かまぼこ','🍥'],['新潟県','小千谷市','小千谷縮','🧵'],
+  ['富山県','高岡市','高岡銅器','🪙'],['石川県','金沢市','加賀友禅','👘'],['福井県','越前町','越前焼','🏺'],
+  ['山梨県','甲府市','甲州印伝','👝'],['長野県','飯田市','市田柿','🍊'],['岐阜県','多治見市','美濃焼','🏺'],
+  ['静岡県','掛川市','掛川茶','🍵'],['愛知県','常滑市','常滑焼','🏺'],['三重県','伊勢市','伊勢うどん','🍜'],
+  ['滋賀県','甲賀市','信楽焼','🦝'],['京都府','京都市','京友禅','👘'],['大阪府','泉佐野市','泉州タオル','🧺'],
+  ['兵庫県','神戸市','神戸ビーフ','🥩'],['奈良県','吉野町','吉野葛','🍡'],['和歌山県','みなべ町','紀州梅干','🫙'],
+  ['鳥取県','鳥取市','二十世紀梨','🍐'],['島根県','江津市','石見焼','🏺'],['岡山県','備前市','備前焼','🏺'],
+  ['広島県','熊野町','熊野筆','🖌️'],['山口県','下関市','下関ふく','🐡'],['徳島県','鳴門市','鳴門金時','🍠'],
+  ['香川県','高松市','庵治石','🪨'],['愛媛県','今治市','今治タオル','🧺'],['高知県','土佐市','土佐文旦','🍊'],
+  ['福岡県','八女市','八女茶','🍵'],['佐賀県','有田町','有田焼','🏺'],['長崎県','五島市','五島手延うどん','🍜'],
+  ['熊本県','天草市','天草陶磁器','🏺'],['大分県','別府市','別府竹細工','🎋'],['宮崎県','宮崎市','宮崎完熟マンゴー','🥭'],
+  ['鹿児島県','南九州市','知覧茶','🍵'],['沖縄県','石垣市','石垣の塩','🧂']
+].map(([prefecture,municipality,brand,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,brand,mark}));
+const loadMunicipalitySpecialtyState = () => {
+  try {
+    const saved=JSON.parse(safeRead('sd_municipality_specialties','null'));
+    if(!saved||typeof saved!=='object') return {earned:[],progress:null};
+    const progress=saved.progress&&Date.now()-(Number(saved.progress.updatedAt)||0)<10000?saved.progress:null;
+    return {earned:Array.isArray(saved.earned)?saved.earned.filter(id=>MUNICIPALITY_SPECIALTIES.some(item=>item.id===id)):[],progress};
+  } catch { return {earned:[],progress:null}; }
+};
+const pointInRing = (point,ring) => {
+  const [lat,lon]=point; let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [xi,yi]=ring[i], [xj,yj]=ring[j];
+    const intersects=((yi>lon)!==(yj>lon))&&(lat<(xj-xi)*(lon-yi)/(yj-yi+Number.EPSILON)+xi);
+    if(intersects) inside=!inside;
+  }
+  return inside;
+};
+const pointInGeometry = (point,geometry) => {
+  if(!geometry) return false;
+  const inPolygon=polygon=>polygon.length>0&&pointInRing(point,polygon[0])&&!polygon.slice(1).some(ring=>pointInRing(point,ring));
+  if(geometry.type==='Polygon') return inPolygon(geometry.coordinates);
+  if(geometry.type==='MultiPolygon') return geometry.coordinates.some(inPolygon);
+  return false;
+};
+const municipalityFeatureNames = feature => {
+  const p=feature?.properties||{};
+  return {
+    prefecture:String(p.N03_003||p.prefecture||p.prefecture_name||p.PREF_NAME||'').trim(),
+    municipality:String(p.N03_004||p.municipality||p.municipality_name||p.city||p.CITY_NAME||'').trim()
+  };
+};
+
+
 const RARITY_ORDER = ['UR','SSR','SR','R','N'];
 const RARITY_META = {
   N:{label:'ノーマル',duplicate:1,cost:10,color:'#aeb8c2',rate:50},
@@ -750,7 +802,62 @@ function App() {
   const [collectionCategory,setCollectionCategory] = useState('all');
   const [footprintMarks,setFootprintMarks] = useState([]);
   const [footprintNow,setFootprintNow] = useState(Date.now());
+  const [municipalityFeatures,setMunicipalityFeatures] = useState([]);
+  const [municipalityLoadStatus,setMunicipalityLoadStatus] = useState('loading');
+  const [municipalityReload,setMunicipalityReload] = useState(0);
+  const [municipalitySpecialtyData,setMunicipalitySpecialtyData] = useState(loadMunicipalitySpecialtyState);
+  const municipalitySpecialtyDataRef = useRef(municipalitySpecialtyData);
+  municipalitySpecialtyDataRef.current=municipalitySpecialtyData;
   useEffect(()=>{if(!footprintMarks.length)return;const timer=setInterval(()=>setFootprintNow(Date.now()),200);return ()=>clearInterval(timer);},[footprintMarks.length>0]);
+  useEffect(()=>{
+    let active=true;
+    setMunicipalityLoadStatus('loading');
+    fetch(MUNICIPALITY_BOUNDARY_URL)
+      .then(response=>{if(!response.ok)throw new Error('boundary download failed');return response.json();})
+      .then(data=>{
+        if(!active)return;
+        const features=Array.isArray(data.features)?data.features:[];
+        const relevant=features.filter(feature=>{
+          const names=municipalityFeatureNames(feature);
+          return MUNICIPALITY_SPECIALTIES.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality);
+        });
+        if(!relevant.length)throw new Error('municipality names did not match');
+        setMunicipalityFeatures(relevant);
+        setMunicipalityLoadStatus('ready');
+      })
+      .catch(()=>{
+        if(active){setMunicipalityFeatures([]);setMunicipalityLoadStatus('error');}
+      });
+    return ()=>{active=false;};
+  },[municipalityReload]);
+  useEffect(()=>{
+    try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
+  },[municipalitySpecialtyData]);
+  useEffect(()=>{
+    if(running||municipalityLoadStatus!=='ready')return;
+    const tick=()=>{
+      const [lat,lon]=currentPointRef.current||[];
+      if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+      const feature=municipalityFeatures.find(candidate=>pointInGeometry([lat,lon],candidate.geometry));
+      const names=feature?municipalityFeatureNames(feature):null;
+      const item=names&&MUNICIPALITY_SPECIALTIES.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);
+      const current=municipalitySpecialtyDataRef.current;
+      if(!item||current.earned.includes(item.id)){
+        if(current.progress){setMunicipalitySpecialtyData(previous=>({...previous,progress:null}));}
+        return;
+      }
+      const seconds=current.progress?.municipalityId===item.id?Math.max(0,Number(current.progress.seconds)||0)+1:1;
+      if(seconds>=180){
+        const nextEarned=[...current.earned,item.id];
+        setMunicipalitySpecialtyData({earned:nextEarned,progress:null});
+        setGachaNotice('🎉 '+item.brand+' を獲得！ '+item.municipality+'の地域ブランドをコレクションに追加したよ。');
+      }else{
+        setMunicipalitySpecialtyData({earned:current.earned,progress:{municipalityId:item.id,seconds,updatedAt:Date.now()}});
+      }
+    };
+    const timer=setInterval(tick,1000);
+    return ()=>clearInterval(timer);
+  },[running,municipalityLoadStatus,municipalityFeatures,currentPoint[0],currentPoint[1]]);
   const processedTripIdsRef = useRef(new Set());
   const tickRef = useRef(null);
   const runStartedAtRef = useRef(saved?.running ? Date.now() - (Number(saved?.elapsed) || 0) * 1000 : null);
@@ -1630,9 +1737,33 @@ function App() {
         </section>}
         {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
         {gachaTab==='collection'&&<section className="gacha-panel">
-          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
-          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
-          {collectionCategory==='titles' ? (
+          <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {municipalitySpecialtyData.earned.length} 地域ブランド · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
+          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['specialties','🗾 地域ブランド'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
+          {collectionCategory==='specialties' ? (
+            <div>
+              <div className="specialty-progress-panel">
+                <strong>🗾 全国地域ブランドコレクション</strong>
+                <span>{municipalitySpecialtyData.earned.length} / {MUNICIPALITY_SPECIALTIES.length} 件獲得</span>
+                <div className="specialty-progress-track"><i style={{width:(municipalitySpecialtyData.earned.length/MUNICIPALITY_SPECIALTIES.length*100)+'%'}}/></div>
+                {municipalityLoadStatus==='loading'&&<small>市区町村の境界データを読み込み中…</small>}
+                {municipalityLoadStatus==='error'&&<small>境界データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
+                {municipalitySpecialtyData.progress&&(()=>{const active=MUNICIPALITY_SPECIALTIES.find(item=>item.id===municipalitySpecialtyData.progress.municipalityId);return active?<small>現在の滞在：{active.prefecture} {active.municipality}・{Math.min(180,municipalitySpecialtyData.progress.seconds)} / 180秒</small>:null;})()}
+                <small>車を停止（タイマー一時停止）して同じ市区町村に3分間滞在すると獲得。走行中や対象地域の外ではカウントされないよ。</small>
+              </div>
+              <div className="gacha-item-grid">{MUNICIPALITY_SPECIALTIES.map(item=>{
+                const earned=municipalitySpecialtyData.earned.includes(item.id);
+                const active=municipalitySpecialtyData.progress?.municipalityId===item.id;
+                return <div className={'gacha-item-card specialty-card '+(earned?'specialty-earned':'')} key={item.id} style={{'--item-color':earned?'#c5a46d':'#8294a5'}}>
+                  <span className="gacha-rarity">{earned?'COLLECTED':active?'IN PROGRESS':'LOCKED'}</span>
+                  <div className="specialty-mark">{item.mark}</div>
+                  <strong>{item.brand}</strong>
+                  <small>{item.prefecture}・{item.municipality}</small>
+                  <em>{earned?'✓ 獲得済み':active?'滞在 '+municipalitySpecialtyData.progress.seconds+' / 180秒':'停止して3分滞在'}</em>
+                </div>;
+              })}</div>
+              <p className="specialty-attribution">行政区域データ：国土数値情報（国土交通省）を加工したGeoJSON。データ出典・利用条件は <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noreferrer">国土交通省の行政区域データ</a> を参照。</p>
+            </div>
+          ) : collectionCategory==='titles' ? (
             DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length===0
               ? <div className="gacha-empty">まだ称号は解放されていないよ。走行距離を伸ばして最初の称号を手に入れよう！<small style={{display:'block',marginTop:8,color:'#aebdce'}}>次の称号まであと {Math.max(0,DISTANCE_TITLES[0][0]-totalDistanceKm).toFixed(1)} km</small></div>
               : <div className="gacha-item-grid">{DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).map(([km,name,mark,color])=><div className="gacha-item-card title-collection-card" key={km} style={{'--item-color':color,borderColor:color}}><span className="gacha-rarity" style={{color}}>UNLOCKED</span><div style={{fontSize:38,lineHeight:1.4,margin:'12px 0 8px',filter:'drop-shadow(0 2px 8px '+color+'66)'}}>{mark}</div><strong>{name}</strong><small>走行距離 {km.toLocaleString('en-US')} km で解放</small><em style={{color}}>✓ 解放済み</em></div>)}</div>

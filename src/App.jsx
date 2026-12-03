@@ -166,7 +166,8 @@ const MUNICIPALITY_SPECIALTIES = [
   ['香川県','高松市','庵治石','🪨'],['愛媛県','今治市','今治タオル','🧺'],['高知県','土佐市','土佐文旦','🍊'],
   ['福岡県','八女市','八女茶','🍵'],['佐賀県','有田町','有田焼','🏺'],['長崎県','五島市','五島手延うどん','🍜'],
   ['熊本県','天草市','天草陶磁器','🏺'],['大分県','別府市','別府竹細工','🎋'],['宮崎県','宮崎市','宮崎完熟マンゴー','🥭'],
-  ['鹿児島県','南九州市','知覧茶','🍵'],['沖縄県','石垣市','石垣の塩','🧂']
+  ['鹿児島県','南九州市','知覧茶','🍵'],['沖縄県','石垣市','石垣の塩','🧂'],
+  ['北海道','枝幸町','枝幸ほたて','🦪'],['栃木県','足利市','足利銘仙','👘'],['栃木県','鹿沼市','鹿沼組子','🪵']
 ].map(([prefecture,municipality,brand,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,brand,mark}));
 const loadMunicipalitySpecialtyState = () => {
   try {
@@ -1846,7 +1847,14 @@ function App() {
         </div>
         <div><h2>🏷️ 地域ブランド情報</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <p style={{margin:0,color:'#c4d0dd',fontSize:13}}>コレクションに登録しているブランド名・特産品名は、地域を紹介するための候補情報です。すべてが公的な認定ブランドであることを示すものではありません。各市区町村・生産者団体・観光協会などの公式情報を確認し、個別の出典リンクを順次追加します。</p>
+            <p style={{margin:'0 0 8px',color:'#c4d0dd',fontSize:13}}>コレクションに登録しているブランド名・特産品名は、地域を紹介するための情報です。地域団体商標として登録された名称と、自治体などが紹介する地域の特産品を区別して確認しています。</p>
+            <strong style={{display:'block',marginTop:8}}>今回追加したブランドの出典</strong>
+            <ul style={{margin:'6px 0 0',paddingLeft:20,color:'#c4d0dd',fontSize:12,lineHeight:1.9}}>
+              <li>枝幸ほたて（北海道枝幸町）：<a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/document/tiikibrand/guidebook-catalog_2024.pdf" target="_blank" rel="noopener noreferrer">特許庁・地域団体商標ガイドブック</a></li>
+              <li>足利銘仙（栃木県足利市）：<a href="https://www.city.ashikaga.tochigi.jp/industory/000061/000327/p002753.html" target="_blank" rel="noopener noreferrer">足利市公式サイト</a> ／ <a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a></li>
+              <li>鹿沼組子（栃木県鹿沼市）：<a href="https://www.city.kanuma.tochigi.jp/0658/info-0000011440-0.html" target="_blank" rel="noopener noreferrer">鹿沼市公式サイト</a> ／ <a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a></li>
+            </ul>
+            <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>地域団体商標の登録状況は特許庁の一覧を参照し、地域との対応は自治体などの公式情報で確認します。<a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・地域団体商標登録案件一覧</a></p>
           </div>
         </div>
         <div><h2>🎵 オーディオ</h2>

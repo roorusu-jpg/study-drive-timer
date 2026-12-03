@@ -481,7 +481,7 @@ function SharedRadio({sessionId}) {
       playerRef.current=new window.YT.Player(playerHostRef.current,{width:'100%',height:'100%',playerVars:{listType:'playlist',list:playlistId,playsinline:1,controls:0,disablekb:1,rel:0,iv_load_policy:3},events:{
         onReady:event=>{
           event.target.setVolume(35);event.target.setShuffle(true);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
-          setTimeout(()=>{if(!cancelled){const ids=event.target.getPlaylist?.()||[];if(ids.length)queueRef.current=ids;}},2200);
+          setTimeout(async()=>{if(!cancelled){const ids=event.target.getPlaylist?.()||[];if(ids.length){queueRef.current=ids;try{await fetch(api+'/api/radio/refresh-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queue:ids})});}catch{}}}},2600);
         },
         onStateChange:event=>{
           const player=event.target;

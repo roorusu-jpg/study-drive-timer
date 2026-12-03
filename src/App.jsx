@@ -1611,7 +1611,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button></div><div className="top-pill journey-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div className="top-status-group"><div className="top-pill">👥 参加中 <b>{onlinePresenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{onlinePresenceUsers.filter(u=>u.running).length}</b>人</div><div className="top-pill">⏱️ みんなの本日勉強 <b>{Math.floor(groupStudySeconds/3600)}時間{Math.floor((groupStudySeconds%3600)/60)}分</b></div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button><button type="button" onClick={()=>setPage(page==='sources'?'home':'sources')}>{page==='sources'?'← メイン画面へ':'📚 出典・利用サービス'}</button></div><div className="top-pill journey-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div className="top-status-group"><div className="top-pill">👥 参加中 <b>{onlinePresenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{onlinePresenceUsers.filter(u=>u.running).length}</b>人</div><div className="top-pill">⏱️ みんなの本日勉強 <b>{Math.floor(groupStudySeconds/3600)}時間{Math.floor((groupStudySeconds%3600)/60)}分</b></div></div></header>
     <div className="global-radio-overlay"><SharedRadio sessionId={sessionId}/></div>
     {page === 'home' && <main className="layout">
       <section className="main-column">
@@ -1812,6 +1812,58 @@ function App() {
         <div><h2>👣 足跡</h2>{equippedTrail?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedTrail.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedTrail.rarity].color}}>{equippedTrail.rarity}</span><ItemArtwork item={equippedTrail}/><strong>{equippedTrail.name}</strong><small>{equippedTrail.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">足跡アイテムは未装備だよ。</div>}</div>
         <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button type="button" className="primary-btn" onClick={()=>{setPage('gacha');setGachaTab('collection');}}>🏆 コレクションで装備を変更</button><button type="button" className="gacha-back" onClick={()=>setPage('gacha')}>🎁 ガチャ・交換ショップへ</button></div>
         <p className="gacha-footer-note">装備や車の色はこのブラウザに保存されるよ。ガチャの所持品・装備は別の端末とは共有されないので注意してね。</p>
+      </section>
+    </div></main>}
+
+    {page === 'sources' && <main className="gacha-page"><div className="gacha-content">
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">SOURCES & CREDITS</div><h1>📚 利用サービス・データ出典</h1><p>STUDY DRIVEで利用している外部サービス、地図データ、参考情報をまとめています。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <section className="gacha-panel" style={{display:'grid',gap:18}}>
+        <div><h2>🗺️ 地図・位置検索</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>OpenStreetMap</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>地図タイルと道路・地物データを利用しています。地図上のクレジット表記：© OpenStreetMap contributors。</p>
+            <small style={{display:'block',color:'#e8bd83'}}>ライセンス：データはODbL。地図表現はCC BY-SA。</small>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">著作権・ライセンス・クレジット表記</a>
+          </div>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>Nominatim（OpenStreetMap）</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>住所・施設名などの検索に利用しています。リクエストはStudy DriveのAPIを経由します。</p>
+            <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim 利用ポリシー</a>
+          </div>
+        </div>
+        <div><h2>🛣️ ルート検索</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>Valhalla</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>道路ルートの検索エンジンとして利用しています。検索リクエストはStudy DriveのAPIを経由します。</p>
+            <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener noreferrer">Valhalla 公式プロジェクト</a>
+          </div>
+        </div>
+        <div><h2>🗾 市区町村の境界データ</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>Japan Municipality Boundaries（geo.maderaojen）</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>地域ブランドの滞在判定に、市区町村の境界GeoJSONを利用しています。データは国土交通省「国土数値情報（行政区域データ）」を加工して作成されたものです。</p>
+            <small style={{display:'block',color:'#e8bd83'}}>データ提供元の表示：国土数値情報 利用約款（CC BY 4.0 相当）</small>
+            <p style={{fontSize:12,color:'#c4d0dd',margin:'8px 0 4px'}}>表示する出典：『国土数値情報（行政区域データ）』（国土交通省）を加工して作成。</p>
+            <a href="https://geo.maderaojen.me/en/" target="_blank" rel="noopener noreferrer">境界データの配布ページ</a><br/>
+            <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener noreferrer">国土交通省・行政区域データ</a>
+          </div>
+        </div>
+        <div><h2>🏷️ 地域ブランド情報</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <p style={{margin:0,color:'#c4d0dd',fontSize:13}}>コレクションに登録しているブランド名・特産品名は、地域を紹介するための候補情報です。すべてが公的な認定ブランドであることを示すものではありません。各市区町村・生産者団体・観光協会などの公式情報を確認し、個別の出典リンクを順次追加します。</p>
+          </div>
+        </div>
+        <div><h2>🎵 オーディオ</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>YouTube / YouTube IFrame Player API</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>Study Drive Audioの再生にYouTubeの埋め込みプレーヤーを利用しています。</p>
+            <a href="https://developers.google.com/youtube/iframe_api_reference" target="_blank" rel="noopener noreferrer">YouTube IFrame Player API リファレンス</a><br/>
+            <a href="https://www.youtube.com/playlist?list=PLfbUb1usNvek" target="_blank" rel="noopener noreferrer">利用中のプレイリスト</a>
+          </div>
+        </div>
+        <div><h2>☁️ アプリの公開・開発</h2>
+          <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
+            <strong>Render</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>Study Drive本体とAPIのホスティングに利用しています。</p><a href="https://render.com/" target="_blank" rel="noopener noreferrer">Render 公式サイト</a>
+            <hr style={{border:0,borderTop:'1px solid #526176',margin:'12px 0'}}/>
+            <strong>GitHub</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>ソースコードの管理に利用しています。</p><a href="https://github.com/roorusu-jpg/study-drive-timer" target="_blank" rel="noopener noreferrer">Study Drive ソースコード</a>
+          </div>
+        </div>
+        <p style={{borderTop:'1px solid #526176',paddingTop:14,color:'#b7c5d5',fontSize:12,lineHeight:1.7}}>このページは利用サービスや出典の一覧です。各サービスの仕様・利用条件は変更される場合があるため、利用前にリンク先の最新情報も確認してください。新しい外部サービスやデータを追加したときは、このページも更新します。</p>
       </section>
     </div></main>}
 

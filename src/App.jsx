@@ -172,11 +172,54 @@ const MUNICIPALITY_SPECIALTIES = [
   ['広島県','廿日市市','大野あさり','🦪'],['広島県','福山市','福山のくわい','🥬'],['静岡県','浜松市','浜名湖うなぎ','🍱'],['鹿児島県','枕崎市','枕崎鰹節','🐟']
 ].map(([prefecture,municipality,brand,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,brand,mark})).sort((a,b)=>{const order=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];return order.indexOf(a.prefecture)-order.indexOf(b.prefecture)||a.municipality.localeCompare(b.municipality,'ja');});
 const MUNICIPALITY_GOURMETS = [
+  ['北海道','石狩市','石狩鍋','🍲'],
+  ['青森県','八戸市','八戸せんべい汁','🍲'],
+  ['岩手県','盛岡市','わんこそば','🥢'],
+  ['宮城県','石巻市','石巻焼きそば','🍳'],
+  ['秋田県','大館市','きりたんぽ鍋','🍲'],
+  ['山形県','寒河江市','冷たい肉そば','🍜'],
+  ['福島県','郡山市','クリームボックス','🍞'],
   ['茨城県','ひたちなか市','那珂湊焼きそば','🍜'],
-  ['静岡県','富士宮市','富士宮やきそば','🍳'],
+  ['栃木県','佐野市','佐野ラーメン','🍜'],
+  ['群馬県','桐生市','ひもかわうどん','🍜'],
+  ['埼玉県','本庄市','つみっこ','🥣'],
+  ['千葉県','富津市','はかりめ丼','🍚'],
+  ['東京都','八王子市','八王子ラーメン','🍜'],
+  ['神奈川県','横須賀市','横須賀海軍カレー','🍛'],
+  ['新潟県','十日町市','へぎそば','🥢'],
+  ['富山県','朝日町','たら汁','🍲'],
+  ['石川県','小松市','小松塩焼きそば','🍳'],
+  ['福井県','敦賀市','敦賀ラーメン','🍜'],
+  ['山梨県','富士河口湖町','ほうとう','🍲'],
   ['長野県','駒ヶ根市','駒ヶ根ソースかつ丼','🍚'],
-  ['大分県','日出町','城下かれい','🐟']
-].map(([prefecture,municipality,name,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,name,mark})).sort((a,b)=>{const order=['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];return order.indexOf(a.prefecture)-order.indexOf(b.prefecture)||a.municipality.localeCompare(b.municipality,'ja');});
+  ['岐阜県','下呂市','鶏ちゃん','🍗'],
+  ['静岡県','富士宮市','富士宮やきそば','🍳'],
+  ['愛知県','名古屋市','味噌煮込みうどん','🍲'],
+  ['三重県','志摩市','手こね寿司','🍣'],
+  ['滋賀県','長浜市','焼鯖そうめん','🐟'],
+  ['京都府','舞鶴市','舞鶴カレー','🍛'],
+  ['大阪府','岸和田市','かしみん焼き','🥞'],
+  ['兵庫県','明石市','明石焼','🥚'],
+  ['奈良県','天理市','天理ラーメン','🍜'],
+  ['和歌山県','新宮市','めはり寿司','🍙'],
+  ['鳥取県','倉吉市','牛骨ラーメン','🍜'],
+  ['島根県','出雲市','出雲そば','🥢'],
+  ['岡山県','津山市','津山ホルモンうどん','🍜'],
+  ['広島県','尾道市','尾道ラーメン','🍜'],
+  ['山口県','岩国市','岩国寿司','🍣'],
+  ['徳島県','徳島市','徳島ラーメン','🍜'],
+  ['香川県','丸亀市','骨付鳥','🍗'],
+  ['愛媛県','松山市','鯛めし','🍚'],
+  ['高知県','高知市','かつおのたたき','🐟'],
+  ['福岡県','北九州市','焼うどん','🍳'],
+  ['佐賀県','唐津市','呼子イカ','🦑'],
+  ['長崎県','佐世保市','佐世保バーガー','🍔'],
+  ['熊本県','熊本市','太平燕','🥣'],
+  ['大分県','日出町','城下かれい','🐟'],
+  ['宮崎県','延岡市','チキン南蛮','🍗'],
+  ['鹿児島県','指宿市','温たまらん丼','🍚'],
+  ['沖縄県','那覇市','沖縄そば','🍜']
+].map(([prefecture,municipality,name,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,name,mark})).sort((a,b)=>{const order=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];return order.indexOf(a.prefecture)-order.indexOf(b.prefecture)||a.municipality.localeCompare(b.municipality,'ja');});
 const loadMunicipalityGourmetState = () => {
   try {
     const saved=JSON.parse(safeRead('sd_municipality_gourmets','null'));
@@ -1932,13 +1975,16 @@ function App() {
         </div>
         <div><h2>🍜 ご当地グルメ情報</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <p style={{margin:'0 0 8px',color:'#c4d0dd',fontSize:13}}>グルメ図鑑の名称・地域との結びつきは、自治体や公的観光案内の情報を参考にしています。</p>
+            <p style={{margin:'0 0 8px',color:'#c4d0dd',fontSize:13}}>グルメ図鑑は47都道府県を対象に、各都道府県の郷土料理・ご当地グルメと主な伝承地域を参考に登録しています。料理の由来や地域との結びつきは、公的な郷土料理データベースや自治体・観光協会の情報を確認しています。</p>
+            <strong style={{display:'block',marginTop:8}}>全国の郷土料理データ</strong>
             <ul style={{margin:'6px 0 0',paddingLeft:20,color:'#c4d0dd',fontSize:12,lineHeight:1.9}}>
-              <li>那珂湊焼きそば（茨城県ひたちなか市）：<a href="https://www.ibarakiguide.jp/gourmet/seaside_gourmet/page001878.html" target="_blank" rel="noopener noreferrer">観光いばらき・ひたちなか市のグルメガイド</a></li>
-              <li>富士宮やきそば（静岡県富士宮市）：<a href="https://www.city.fujinomiya.lg.jp/1025110000/p001736.html" target="_blank" rel="noopener noreferrer">富士宮市公式サイト</a></li>
-              <li>駒ヶ根ソースかつ丼（長野県駒ヶ根市）：<a href="https://www.kankou-komagane.com/gourmet/" target="_blank" rel="noopener noreferrer">駒ヶ根観光協会・食の案内</a></li>
-              <li>城下かれい（大分県日出町）：<a href="https://hijinavi.com/hiji/karei" target="_blank" rel="noopener noreferrer">ひじまち観光情報公式サイト</a></li>
+              <li><a href="https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/index.html" target="_blank" rel="noopener noreferrer">農林水産省「うちの郷土料理」：47都道府県の郷土料理データベース</a></li>
+              <li><a href="https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/about/index.html" target="_blank" rel="noopener noreferrer">農林水産省「うちの郷土料理」取組・選定基準</a></li>
+              <li><a href="https://www.city.nobeoka.miyazaki.jp/site/miryoku/1298.html" target="_blank" rel="noopener noreferrer">延岡市公式：チキン南蛮は延岡発祥</a></li>
+              <li><a href="https://kumamoto-guide.jp/spots/detail/257" target="_blank" rel="noopener noreferrer">熊本市観光ガイド：太平燕</a></li>
+              <li><a href="https://www.oarai-info.jp/spot_cat/cat02_01/" target="_blank" rel="noopener noreferrer">大洗観光協会：あんこう鍋などの郷土料理</a></li>
             </ul>
+            <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>料理名や伝承地域には地域差・諸説があるものもあります。今後も自治体・観光協会などの一次情報を確認しながら追加・見直しを行います。</p>
           </div>
         </div>
         <div><h2>🎵 オーディオ</h2>

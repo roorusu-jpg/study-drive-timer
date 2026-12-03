@@ -1619,3 +1619,10 @@ body:has(.layout[style*="display: block"]),
   20%{opacity:1}
   100%{transform:translate(-7px,-100px) rotate(220deg) scale(1.2);opacity:0}
 }
+
+
+/* Enlarge equipped car auras on the map while keeping the car centered. */
+.car-marker.has-aura .car-aura-visual {
+  width:120px !important;
+  height:120px !important;
+}

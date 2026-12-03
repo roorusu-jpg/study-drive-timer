@@ -1507,3 +1507,59 @@ body:has(.layout[style*="display: block"]),
 .trail-item-trail-red-flare i,.trail-item-trail-red-flare b,.trail-item-trail-red-flare em,
 .trail-item-trail-golden-star i,.trail-item-trail-golden-star b,.trail-item-trail-golden-star em,
 .trail-item-trail-celestial i,.trail-item-trail-celestial b,.trail-item-trail-celestial em { animation-duration:1.7s!important; }
+
+
+/* Extend the physical trail behind the car, not just its animation time. */
+.car-nitro-trail {
+  top:-40px !important;
+  width:48px !important;
+  height:62px !important;
+}
+.car-nitro-trail i { top:45px !important; }
+.car-nitro-trail b { top:48px !important; }
+.car-nitro-trail em { top:44px !important; }
+@keyframes shooting-star-a {
+  0% { transform:translate(0,0) scale(.5); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(-15px,-54px) scale(.12); opacity:0; }
+}
+@keyframes shooting-star-b {
+  0% { transform:translate(0,0) scale(.45); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(13px,-58px) scale(.1); opacity:0; }
+}
+@keyframes shooting-star-c {
+  0% { transform:translate(0,0) scale(.55); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(1px,-60px) scale(.08); opacity:0; }
+}
+@keyframes dust-drift {
+  0%{transform:translate(0,0) scale(.4);opacity:0}
+  20%{opacity:.8}
+  100%{transform:translate(-8px,-50px) scale(1.25);opacity:0}
+}
+@keyframes soft-float {
+  0%{transform:translate(0,0) scale(.5);opacity:0}
+  25%{opacity:.9}
+  100%{transform:translate(7px,-52px) scale(1.2);opacity:0}
+}
+@keyframes leaf-flutter {
+  0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}
+  18%{opacity:1}
+  100%{transform:translate(9px,-54px) rotate(230deg) scale(1);opacity:0}
+}
+@keyframes violet-twinkle {
+  0%{transform:translateY(0) rotate(0) scale(.2);opacity:0}
+  30%{opacity:1}
+  100%{transform:translateY(-50px) rotate(130deg) scale(1.25);opacity:0}
+}
+@keyframes snow-drift {
+  0%{transform:translate(0,0) rotate(0) scale(.55);opacity:0}
+  18%{opacity:1}
+  100%{transform:translate(10px,-55px) rotate(150deg) scale(.9);opacity:0}
+}
+@keyframes rainbow-prism {
+  0%{transform:translate(0,0) rotate(0) scale(.35);opacity:0}
+  20%{opacity:1}
+  100%{transform:translate(-7px,-54px) rotate(220deg) scale(1.2);opacity:0}
+}

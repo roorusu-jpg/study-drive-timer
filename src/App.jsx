@@ -465,7 +465,7 @@ const RECORD_COLORS = [
 
 function SharedRadio({sessionId}) {
   const playerRef=useRef(null), playerHostRef=useRef(null), queueRef=useRef([]), stateRef=useRef(null);
-  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef('');
+  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef(''), playlistRefreshDueRef=useRef(false);
   const volumeRef=useRef(35), mutedRef=useRef(false), fadePendingRef=useRef(false), fadeTimerRef=useRef(null);
   const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
   const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
@@ -486,6 +486,21 @@ function SharedRadio({sessionId}) {
         onStateChange:event=>{
           const player=event.target;
           if(event.data===window.YT.PlayerState.ENDED&&leaderRef.current){
+            if(playlistRefreshDueRef.current){
+              playlistRefreshDueRef.current=false;
+              player.loadPlaylist({listType:'playlist',list:playlistId,index:0});
+              setTimeout(async()=>{
+                const ids=player.getPlaylist?.()||[];
+                if(!ids.length)return;
+                queueRef.current=ids;player.setShuffle(true);
+                const videoId=player.getVideoData?.().video_id||ids[0];
+                const next={...(stateRef.current||{}),currentIndex:Math.max(0,ids.indexOf(videoId)),currentVideoId:videoId,positionSeconds:player.getCurrentTime?.()||0,playing:player.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
+                stateRef.current=next;lastLoadedRef.current=videoId;
+                try{await fetch(api+'/api/radio/refresh-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queue:ids})});}catch{}
+                postSync(next);
+              },3200);
+              return;
+            }
             const current=stateRef.current||{},queue=Array.isArray(current.queue)&&current.queue.length?current.queue:queueRef.current;
             if(!queue.length)return;
             const nextIndex=((Number(current.currentIndex)||0)+1)%queue.length;
@@ -566,14 +581,14 @@ function SharedRadio({sessionId}) {
         applyState(state);
       }catch{setRadioMessage('共有サーバーに接続できません。再接続中…');}
     };
-    poll();const timer=setInterval(poll,8000);
+    poll();const timer=setInterval(poll,8000);const playlistRefreshTimer=setInterval(()=>{if(leaderRef.current)playlistRefreshDueRef.current=true;},3*60*60*1000);
     const heartbeat=setInterval(()=>{
       if(!leaderRef.current||!playerRef.current)return;
       const p=playerRef.current,videoId=p.getVideoData?.().video_id||stateRef.current?.currentVideoId;if(!videoId)return;
       const current=stateRef.current||{},next={...current,currentVideoId:videoId,currentIndex:Math.max(0,queueRef.current.indexOf(videoId)),positionSeconds:p.getCurrentTime?.()||0,playing:p.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
       stateRef.current=next;postSync(next);try{setSongTitle(p.getVideoData?.().title||'再生中');}catch{}
     },8000);
-    return ()=>{clearInterval(timer);clearInterval(heartbeat);};
+    return ()=>{clearInterval(timer);clearInterval(heartbeat);clearInterval(playlistRefreshTimer);};
   },[radioReady,sessionId]);
   useEffect(()=>{volumeRef.current=volume;mutedRef.current=muted;if(playerRef.current&&!fadePendingRef.current&&!fadeTimerRef.current)playerRef.current.setVolume(muted?0:volume);},[volume,muted]);
   function enableRadio(){

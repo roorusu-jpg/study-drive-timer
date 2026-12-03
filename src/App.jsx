@@ -65,7 +65,7 @@ const makeCarIcon = (color, model, heading, aura = null, carSpec = null, trail =
  const svg=carSpec?carSvgMarkup(carSpec,color,38,56):'<svg viewBox="0 0 32 42" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg"><path d="M9 2 Q5 3 5 9 L5 32 Q5 38 10 39 L22 39 Q27 38 27 32 L27 9 Q27 3 23 2Z" fill="'+color+'" stroke="#172636" stroke-width="1.8"/><path d="M10 10 Q16 7 22 10 L23 17 L9 17Z" fill="#b9d8e5" stroke="#172636" stroke-width="1"/><path d="M9 26 L23 26 L22 32 Q16 35 10 32Z" fill="#8eafbf" stroke="#172636" stroke-width="1"/></svg>';
  const iconSize=aura?[88,88]:carSpec?[56,72]:[w,h];
  const auraHtml=aura?'<span class="aura-visual car-aura-visual aura-'+aura.id.replace('aura-','')+'" style="--aura-color:'+aura.color+'"><i></i><b>✦</b><em>✧</em></span>':'';
- const trailHtml=trail?'<span class="car-nitro-trail rarity-'+String(trail.rarity||'N').toLowerCase()+' trail-'+trailStyleFor(trail.id)+'" style="--trail-color:'+trail.color+'"><i></i><b></b><em></em>'+footprintPairSvg(trail.color,trail.rarity,trail.id)+'</span>':'';
+ const trailHtml=trail?'<span class="car-nitro-trail rarity-'+String(trail.rarity||'N').toLowerCase()+' trail-'+trailStyleFor(trail.id)+'" style="--trail-color:'+trail.color+'"><i></i><b></b><em></em></span>':'';
  return L.divIcon({className:'car-marker'+(aura?' has-aura':'')+(trail?' has-nitro-trail':''),html:auraHtml+'<div class="custom-car-rotor" style="transform:rotate('+((Number(heading)||0)+180)+'deg)">'+trailHtml+svg+'</div>',iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]});
 };
 const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });

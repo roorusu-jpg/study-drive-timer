@@ -1348,3 +1348,81 @@ body:has(.layout[style*="display: block"]),
 @media (prefers-reduced-motion: reduce) {
   .car-nitro-trail,.car-nitro-trail i,.car-nitro-trail b,.car-nitro-trail em { animation:none !important; }
 }
+
+
+/* Every equipped gacha trail now streams out as repeated shooting stars. */
+.car-nitro-trail {
+  top:-24px !important;
+  left:50% !important;
+  width:34px !important;
+  height:38px !important;
+  transform:translateX(-50%) !important;
+  filter:drop-shadow(0 0 5px var(--trail-color)) !important;
+  animation:none !important;
+  overflow:visible !important;
+}
+.car-nitro-trail::before,
+.car-nitro-trail svg { display:none !important; }
+.car-nitro-trail i,
+.car-nitro-trail b,
+.car-nitro-trail em {
+  position:absolute !important;
+  display:block !important;
+  width:5px !important;
+  height:5px !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:#fff !important;
+  box-shadow:0 0 4px #fff,0 0 9px var(--trail-color),0 0 14px var(--trail-color) !important;
+  opacity:0 !important;
+}
+.car-nitro-trail i { left:7px !important; top:25px !important; animation:shooting-star-a 1.05s linear infinite !important; }
+.car-nitro-trail b { left:23px !important; top:28px !important; animation:shooting-star-b 1.05s linear .35s infinite !important; }
+.car-nitro-trail em { left:15px !important; top:24px !important; animation:shooting-star-c 1.05s linear .7s infinite !important; }
+.car-nitro-trail i::before,.car-nitro-trail b::before,.car-nitro-trail em::before {
+  content:"" !important;
+  position:absolute !important;
+  left:-17px !important;
+  top:1px !important;
+  width:19px !important;
+  height:3px !important;
+  border-radius:100% !important;
+  background:linear-gradient(90deg,transparent 0%,var(--trail-color) 65%,#fff 100%) !important;
+  box-shadow:0 0 5px var(--trail-color) !important;
+  transform:rotate(-28deg) !important;
+  transform-origin:right center !important;
+}
+.car-nitro-trail i::after,.car-nitro-trail b::after,.car-nitro-trail em::after {
+  content:"" !important;
+  position:absolute !important;
+  inset:-3px !important;
+  background:#fff !important;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%) !important;
+  filter:drop-shadow(0 0 4px var(--trail-color)) !important;
+}
+.car-nitro-trail.rarity-ssr i,.car-nitro-trail.rarity-ssr b,.car-nitro-trail.rarity-ssr em,
+.car-nitro-trail.rarity-ur i,.car-nitro-trail.rarity-ur b,.car-nitro-trail.rarity-ur em {
+  box-shadow:0 0 5px #fff,0 0 12px var(--trail-color),0 0 19px var(--trail-color) !important;
+}
+.car-nitro-trail.rarity-ur i::before,.car-nitro-trail.rarity-ur b::before,.car-nitro-trail.rarity-ur em::before {
+  width:24px !important;
+  height:4px !important;
+}
+@keyframes shooting-star-a {
+  0% { transform:translate(0,0) scale(.5); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(-11px,-31px) scale(.12); opacity:0; }
+}
+@keyframes shooting-star-b {
+  0% { transform:translate(0,0) scale(.45); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(9px,-34px) scale(.1); opacity:0; }
+}
+@keyframes shooting-star-c {
+  0% { transform:translate(0,0) scale(.55); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(1px,-36px) scale(.08); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-nitro-trail i,.car-nitro-trail b,.car-nitro-trail em { animation:none !important; opacity:1 !important; }
+}

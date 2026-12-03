@@ -167,7 +167,9 @@ const MUNICIPALITY_SPECIALTIES = [
   ['福岡県','八女市','八女茶','🍵'],['佐賀県','有田町','有田焼','🏺'],['長崎県','五島市','五島手延うどん','🍜'],
   ['熊本県','天草市','天草陶磁器','🏺'],['大分県','別府市','別府竹細工','🎋'],['宮崎県','宮崎市','宮崎完熟マンゴー','🥭'],
   ['鹿児島県','南九州市','知覧茶','🍵'],['沖縄県','石垣市','石垣の塩','🧂'],
-  ['北海道','枝幸町','枝幸ほたて','🦪'],['栃木県','足利市','足利銘仙','👘'],['栃木県','鹿沼市','鹿沼組子','🪵']
+  ['北海道','枝幸町','枝幸ほたて','🦪'],['栃木県','足利市','足利銘仙','👘'],['栃木県','鹿沼市','鹿沼組子','🪵'],
+  ['茨城県','水戸市','水戸の柔甘ねぎ','🥬'],['秋田県','鹿角市','かづの牛','🐂'],['山形県','東根市','東根さくらんぼ','🍒'],
+  ['広島県','廿日市市','大野あさり','🦪'],['広島県','福山市','福山のくわい','🥬'],['静岡県','浜松市','浜名湖うなぎ','🍱'],['鹿児島県','枕崎市','枕崎鰹節','🐟']
 ].map(([prefecture,municipality,brand,mark])=>({id:prefecture+'-'+municipality,prefecture,municipality,brand,mark}));
 const loadMunicipalitySpecialtyState = () => {
   try {
@@ -1854,7 +1856,17 @@ function App() {
               <li>足利銘仙（栃木県足利市）：<a href="https://www.city.ashikaga.tochigi.jp/industory/000061/000327/p002753.html" target="_blank" rel="noopener noreferrer">足利市公式サイト</a> ／ <a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a></li>
               <li>鹿沼組子（栃木県鹿沼市）：<a href="https://www.city.kanuma.tochigi.jp/0658/info-0000011440-0.html" target="_blank" rel="noopener noreferrer">鹿沼市公式サイト</a> ／ <a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a></li>
             </ul>
-            <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>地域団体商標の登録状況は特許庁の一覧を参照し、地域との対応は自治体などの公式情報で確認します。<a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・地域団体商標登録案件一覧</a></p>
+            <strong style={{display:'block',marginTop:12}}>追加したGI産品の出典</strong>
+            <ul style={{margin:'6px 0 0',paddingLeft:20,color:'#c4d0dd',fontSize:12,lineHeight:1.9}}>
+              <li>水戸の柔甘ねぎ（水戸市）：<a href="https://www.city.mito.lg.jp/uploaded/life/2430_142534_misc.pdf" target="_blank" rel="noopener noreferrer">水戸市公式資料</a></li>
+              <li>かづの牛（鹿角市）：<a href="https://www.city.kazuno.lg.jp/soshiki/norin/kodawarisakumotsusuisin/oshirase/12939.html" target="_blank" rel="noopener noreferrer">鹿角市公式サイト</a></li>
+              <li>東根さくらんぼ（東根市）：<a href="https://www.city.higashine.yamagata.jp/section_list/section013/gi_higashine/" target="_blank" rel="noopener noreferrer">東根市公式サイト</a></li>
+              <li>大野あさり（廿日市市）：<a href="https://www.city.hatsukaichi.hiroshima.jp/soshiki/29/58261.html" target="_blank" rel="noopener noreferrer">廿日市市公式サイト</a></li>
+              <li>福山のくわい（福山市）：<a href="https://www.city.fukuyama.hiroshima.jp/soshiki/nougyoushinkou/190918.html" target="_blank" rel="noopener noreferrer">福山市公式サイト</a></li>
+              <li>浜名湖うなぎ（浜松市）：<a href="https://www.city.hamamatsu.shizuoka.jp/shise/koho/koho/hodohappyo/2026/7/1007.html" target="_blank" rel="noopener noreferrer">浜松市公式サイト</a></li>
+              <li>枕崎鰹節（枕崎市）：<a href="https://www.city.makurazaki.lg.jp/soshiki/suisan/26199.html" target="_blank" rel="noopener noreferrer">枕崎市公式サイト</a></li>
+            </ul>
+            <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>GI登録産品の全体確認には<a href="https://www.maff.go.jp/j/shokusan/gi_act/register/pdf/productslist.pdf" target="_blank" rel="noopener noreferrer">農林水産省・GI登録産品一覧</a>を参照します。地域団体商標は<a href="https://www.jpo.go.jp/system/trademark/gaiyo/chidan/shoukai/ichiran/index.html" target="_blank" rel="noopener noreferrer">特許庁・登録案件一覧</a>を参照し、地域との対応は自治体などの公式情報で確認します。</p>
           </div>
         </div>
         <div><h2>🎵 オーディオ</h2>

@@ -1272,3 +1272,79 @@ body:has(.layout[style*="display: block"]),
   transform-origin: center;
   will-change: transform;
 }
+
+
+/* Gacha trail is emitted from behind the moving car like a nitro boost. */
+.car-marker.has-nitro-trail { overflow: visible !important; }
+.car-marker.has-nitro-trail .custom-car-rotor { position:relative; overflow:visible !important; }
+.car-nitro-trail {
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:-23px;
+  width:30px;
+  height:30px;
+  transform:translateX(-50%);
+  display:block;
+  pointer-events:none;
+  color:var(--trail-color);
+  filter:drop-shadow(0 0 5px var(--trail-color));
+  animation:nitro-emission .48s ease-in-out infinite alternate;
+}
+.car-nitro-trail::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:4px;
+  width:11px;
+  height:25px;
+  transform:translateX(-50%);
+  border-radius:55% 55% 70% 70%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),var(--trail-color) 38%,transparent 100%);
+  filter:blur(1.3px);
+  opacity:.88;
+}
+.car-nitro-trail i,.car-nitro-trail b,.car-nitro-trail em {
+  position:absolute;
+  display:block;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--trail-color);
+  box-shadow:0 0 7px var(--trail-color),0 0 3px #fff;
+}
+.car-nitro-trail i { left:3px; top:10px; animation:nitro-spark-left .62s ease-out infinite; }
+.car-nitro-trail b { right:2px; top:14px; animation:nitro-spark-right .7s ease-out .16s infinite; }
+.car-nitro-trail em { left:12px; top:0; width:4px; height:4px; background:#fff; animation:nitro-spark-center .55s ease-out .08s infinite; }
+.car-nitro-trail svg {
+  position:absolute;
+  left:50%;
+  top:0;
+  width:26px;
+  height:26px;
+  transform:translateX(-50%);
+  opacity:.88;
+  filter:drop-shadow(0 0 4px var(--trail-color));
+}
+.car-nitro-trail.rarity-ssr,.car-nitro-trail.rarity-ur { filter:drop-shadow(0 0 7px var(--trail-color)); }
+.car-nitro-trail.rarity-ur::before { width:16px; filter:blur(2px); }
+.car-marker.has-nitro-trail .custom-car-rotor > svg { position:relative; z-index:1; }
+@keyframes nitro-emission {
+  from { opacity:.72; scale:.9 .92; }
+  to { opacity:1; scale:1.08 1.14; }
+}
+@keyframes nitro-spark-left {
+  from { transform:translate(0,0) scale(1); opacity:1; }
+  to { transform:translate(-5px,9px) scale(.25); opacity:0; }
+}
+@keyframes nitro-spark-right {
+  from { transform:translate(0,0) scale(1); opacity:.95; }
+  to { transform:translate(6px,10px) scale(.2); opacity:0; }
+}
+@keyframes nitro-spark-center {
+  from { transform:translateY(0) scale(1); opacity:1; }
+  to { transform:translateY(12px) scale(.15); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-nitro-trail,.car-nitro-trail i,.car-nitro-trail b,.car-nitro-trail em { animation:none !important; }
+}

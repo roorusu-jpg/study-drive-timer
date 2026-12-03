@@ -465,7 +465,7 @@ const RECORD_COLORS = [
 
 function SharedRadio({sessionId}) {
   const playerRef=useRef(null), playerHostRef=useRef(null), queueRef=useRef([]), stateRef=useRef(null);
-  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef(''), playlistRefreshDueRef=useRef(false);
+  const leaderRef=useRef(false), localEnabledRef=useRef(false), lastLoadedRef=useRef(''), playlistRefreshDueRef=useRef(false), recentVideoIdsRef=useRef([]), advanceLockRef=useRef(false);
   const volumeRef=useRef(35), mutedRef=useRef(false), fadePendingRef=useRef(false), fadeTimerRef=useRef(null);
   const [radioReady,setRadioReady]=useState(false), [localEnabled,setLocalEnabled]=useState(false);
   const [volume,setVolume]=useState(35), [muted,setMuted]=useState(false);
@@ -480,19 +480,20 @@ function SharedRadio({sessionId}) {
       if(cancelled||!playerHostRef.current||!window.YT?.Player||playerRef.current)return;
       playerRef.current=new window.YT.Player(playerHostRef.current,{width:'100%',height:'100%',playerVars:{listType:'playlist',list:playlistId,playsinline:1,controls:0,disablekb:1,rel:0,iv_load_policy:3},events:{
         onReady:event=>{
-          event.target.setVolume(35);event.target.setShuffle(true);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
+          event.target.setVolume(35);event.target.setShuffle(false);setRadioReady(true);setRadioMessage('共有ラジオに接続したよ');
           setTimeout(async()=>{if(!cancelled){const ids=event.target.getPlaylist?.()||[];if(ids.length){queueRef.current=ids;try{await fetch(api+'/api/radio/refresh-playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queue:ids})});}catch{}}}},2600);
         },
         onStateChange:event=>{
           const player=event.target;
-          if(event.data===window.YT.PlayerState.ENDED&&leaderRef.current){
+          if(event.data===window.YT.PlayerState.ENDED&&leaderRef.current&&!advanceLockRef.current){
+            advanceLockRef.current=true;
             if(playlistRefreshDueRef.current){
               playlistRefreshDueRef.current=false;
               player.loadPlaylist({listType:'playlist',list:playlistId,index:0});
               setTimeout(async()=>{
                 const ids=player.getPlaylist?.()||[];
                 if(!ids.length)return;
-                queueRef.current=ids;player.setShuffle(true);
+                queueRef.current=ids;player.setShuffle(false);
                 const videoId=player.getVideoData?.().video_id||ids[0];
                 const next={...(stateRef.current||{}),currentIndex:Math.max(0,ids.indexOf(videoId)),currentVideoId:videoId,positionSeconds:player.getCurrentTime?.()||0,playing:player.getPlayerState?.()===window.YT.PlayerState.PLAYING,updatedAt:Date.now()};
                 stateRef.current=next;lastLoadedRef.current=videoId;
@@ -503,12 +504,20 @@ function SharedRadio({sessionId}) {
             }
             const current=stateRef.current||{},queue=Array.isArray(current.queue)&&current.queue.length?current.queue:queueRef.current;
             if(!queue.length)return;
-            const nextIndex=((Number(current.currentIndex)||0)+1)%queue.length;
-            const next={...current,currentIndex:nextIndex,currentVideoId:queue[nextIndex],positionSeconds:0,playing:true,updatedAt:Date.now()};
+            const currentId=String(current.currentVideoId||'');
+            const recent=recentVideoIdsRef.current;
+            const candidates=queue.map((id,index)=>({id,index})).filter(item=>item.id!==currentId&&!recent.includes(item.id));
+            const fallback=queue.map((id,index)=>({id,index})).filter(item=>item.id!==currentId);
+            const choices=candidates.length?candidates:fallback;
+            const selected=choices.length?choices[Math.floor(Math.random()*choices.length)]:{id:currentId,index:Math.max(0,Number(current.currentIndex)||0)};
+            const nextIndex=selected.index;
+            recentVideoIdsRef.current=[...recent,currentId].filter(Boolean).slice(-3);
+            const next={...current,currentIndex:nextIndex,currentVideoId:selected.id,positionSeconds:0,playing:true,updatedAt:Date.now()};
             stateRef.current=next;lastLoadedRef.current=next.currentVideoId;
             fadePendingRef.current=true;player.setVolume(0);player.loadVideoById(next.currentVideoId);postSync(next);
           }
           if(event.data===window.YT.PlayerState.PLAYING){
+            advanceLockRef.current=false;
             if(fadePendingRef.current){
               fadePendingRef.current=false;
               if(fadeTimerRef.current)clearInterval(fadeTimerRef.current);

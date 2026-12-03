@@ -60,12 +60,13 @@ const destinationSpots = [
   { name: '那覇空港', region: '沖縄県・空港', lat: 26.1958, lon: 127.6459 }
 ];
 
-const makeCarIcon = (color, model, heading, aura = null, carSpec = null) => {
+const makeCarIcon = (color, model, heading, aura = null, carSpec = null, trail = null) => {
  const sizes={compact:[30,38],sedan:[32,40],suv:[36,42],sports:[30,40]},[w,h]=sizes[model]||sizes.sedan;
  const svg=carSpec?carSvgMarkup(carSpec,color,38,56):'<svg viewBox="0 0 32 42" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg"><path d="M9 2 Q5 3 5 9 L5 32 Q5 38 10 39 L22 39 Q27 38 27 32 L27 9 Q27 3 23 2Z" fill="'+color+'" stroke="#172636" stroke-width="1.8"/><path d="M10 10 Q16 7 22 10 L23 17 L9 17Z" fill="#b9d8e5" stroke="#172636" stroke-width="1"/><path d="M9 26 L23 26 L22 32 Q16 35 10 32Z" fill="#8eafbf" stroke="#172636" stroke-width="1"/></svg>';
  const iconSize=aura?[88,88]:carSpec?[56,72]:[w,h];
  const auraHtml=aura?'<span class="aura-visual car-aura-visual aura-'+aura.id.replace('aura-','')+'" style="--aura-color:'+aura.color+'"><i></i><b>✦</b><em>✧</em></span>':'';
- return L.divIcon({className:'car-marker'+(aura?' has-aura':''),html:auraHtml+'<div class="custom-car-rotor" style="transform:rotate('+((Number(heading)||0)+180)+'deg)">'+svg+'</div>',iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]});
+ const trailHtml=trail?'<span class="car-nitro-trail rarity-'+String(trail.rarity||'N').toLowerCase()+' trail-'+trailStyleFor(trail.id)+'" style="--trail-color:'+trail.color+'"><i></i><b></b><em></em>'+footprintPairSvg(trail.color,trail.rarity,trail.id)+'</span>':'';
+ return L.divIcon({className:'car-marker'+(aura?' has-aura':'')+(trail?' has-nitro-trail':''),html:auraHtml+'<div class="custom-car-rotor" style="transform:rotate('+((Number(heading)||0)+180)+'deg)">'+trailHtml+svg+'</div>',iconSize,iconAnchor:[iconSize[0]/2,iconSize[1]/2]});
 };
 const friendCarIcon = L.divIcon({ className: 'friend-car-marker', html: '<span>🚗</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 const pinIcon = L.divIcon({ className: 'pin-marker', html: '<span>📍</span>', iconSize: [28, 32], iconAnchor: [14, 28] });
@@ -815,7 +816,7 @@ function App() {
     }
     return 0;
   }, [route, earnedKm]);
-  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura, equippedCar), [carColor, carHeading, equippedAura?.id, equippedAura?.color, equippedCar?.id]);
+  const carIcon = useMemo(() => makeCarIcon(carColor, 'sedan', carHeading, equippedAura, equippedCar, running?equippedTrail:null), [carColor, carHeading, equippedAura?.id, equippedAura?.color, equippedCar?.id, equippedTrail?.id, running]);
   const friendMarkers = presenceUsers.filter(u=>u.id!==sessionId).map(u=>{
     const custom=u.customization&&typeof u.customization==='object'?u.customization:{};
     const frame=ITEM_CATALOG.find(item=>item.type==='frame'&&item.id===custom.equippedItems?.frame);
@@ -823,7 +824,8 @@ function App() {
     const friendCar=getCarSpec(custom.equippedItems?.car);
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
     const friendHeading=Number.isFinite(Number(custom.heading))?((Number(custom.heading)%360)+360)%360:0;
-     const friendIcon=makeCarIcon(safeColor,'sedan',friendHeading,aura,friendCar);
+     const friendTrail=ITEM_CATALOG.find(item=>item.type==='trail'&&item.id===custom.equippedItems?.trail);
+     const friendIcon=makeCarIcon(safeColor,'sedan',friendHeading,aura,friendCar,u.running?friendTrail:null);
     const friendName=escapeHtml(u.nickname||'友達');
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
     const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
@@ -832,7 +834,7 @@ function App() {
     const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>
-      {marks.map((mark,index)=>/^#[0-9a-f]{6}$/i.test(mark.color||'')&&Number.isFinite(Number(mark.lat))&&Number.isFinite(Number(mark.lon))?<Marker key={u.id+'-foot-'+(mark.markerId||index)} position={[Number(mark.lat),Number(mark.lon)]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph">'+footprintPairSvg(mark.color,mark.rarity,mark.trailId)+'</span></span>',iconSize:[26,26],iconAnchor:[13,13]})} />:null)}
+      
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
       <Marker position={[u.lat,u.lon]} icon={friendIcon}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(u.running?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></Marker>
     </React.Fragment>;
@@ -840,22 +842,6 @@ function App() {
 
   useEffect(() => { try { localStorage.setItem('sd_car_color', carColor); } catch {} }, [carColor]);
   useEffect(() => { try { localStorage.setItem('sd_gacha_state',JSON.stringify(gachaData)); } catch {} },[gachaData]);
-  useEffect(() => {
-    if(!running||!equippedTrail) return;
-    const timer=setInterval(()=>{
-      const point=currentPointRef.current;
-      setFootprintMarks(previous=>{
-        const now=Date.now(),last=previous[previous.length-1];
-        const kept=previous.filter(mark=>now-mark.createdAt<8000);
-        const moved=last?kmBetween({lat:last.lat,lon:last.lon},{lat:point[0],lon:point[1]}):1;
-        // 車の現在位置に足跡が遅れないよう、短い間隔・細かい移動距離で追加する。
-        if(moved<0.04) return kept;
-        return [...kept,{markerId:now,trailId:equippedTrail.id,lat:point[0],lon:point[1],createdAt:now,color:equippedTrail.color,mark:equippedTrail.mark,rarity:equippedTrail.rarity}].slice(-40);
-      });
-    },250);
-    return ()=>clearInterval(timer);
-  },[running,equippedTrail?.id]);
-  useEffect(()=>{setFootprintMarks(previous=>previous.filter(mark=>Date.now()-mark.createdAt<8000));},[elapsed]);
   presencePayloadRef.current = {
     lat: currentPoint[0], lon: currentPoint[1], running, destination: goal.name,
     customization: {
@@ -864,7 +850,6 @@ function App() {
       totalDistanceKm,
       carColor,
       equippedItems: { frame: equippedFrame?.id || '', aura: equippedAura?.id || '', trail: equippedTrail?.id || '', car: equippedCar?.id || '' },
-      footprints: footprintMarks.slice(-12).map(mark=>({lat:mark.lat,lon:mark.lon,color:mark.color,mark:mark.mark,rarity:mark.rarity,trailId:mark.trailId,markerId:mark.markerId,createdAt:mark.createdAt}))
     }
   };
   useEffect(() => { try { localStorage.setItem('sd_nickname', nickname); localStorage.setItem('sd_sharing', String(sharing)); } catch {} }, [nickname, sharing]);

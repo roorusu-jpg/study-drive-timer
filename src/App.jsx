@@ -792,7 +792,7 @@ function App() {
     const mark=(equippedFrame&&equippedFrame.mark)||'◆';
     const name=escapeHtml(displayNickname);
     const title=distanceTitle?'<span class="distance-title-badge" style="--title-color:'+distanceTitle.color+'"><i>'+distanceTitle.mark+'</i><b>'+escapeHtml(distanceTitle.name)+'</b></span>':'';
-    return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,61]});
+    return L.divIcon({className:'nameplate-marker',html:title+'<span class="nameplate-frame rarity-'+rarity.toLowerCase()+' '+frameId+'" style="--frame-color:'+color+'"><i>'+mark+'</i><b>'+name+'</b><i>'+mark+'</i></span>',iconSize:[190,52],iconAnchor:[95,100]});
   },[equippedFrame?.id,displayNickname,distanceTitle?.name,distanceTitle?.color]);
   const carHeading = useMemo(() => {
     if (route.length < 2) return 0;
@@ -828,7 +828,7 @@ function App() {
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
     const titleHtml=friendTitle?'<span class="distance-title-badge" style="--title-color:'+friendTitle.color+'"><i>'+friendTitle.mark+'</i><b>'+escapeHtml(friendTitle.name)+'</b></span>':'';
     const frameHtml=frame?'<span class="nameplate-frame rarity-'+frame.rarity.toLowerCase()+' '+frame.id+'" style="--frame-color:'+frame.color+'"><i>'+frame.mark+'</i><b>'+friendName+'</b><i>'+frame.mark+'</i></span>':'<span class="nameplate-frame" style="--frame-color:#aeb8c2"><b>'+friendName+'</b></span>';
-    const frameIcon=L.divIcon({className:'nameplate-marker',html:titleHtml+frameHtml,iconSize:[190,52],iconAnchor:[95,61]});
+    const frameIcon=L.divIcon({className:'nameplate-marker',html:titleHtml+frameHtml,iconSize:[190,52],iconAnchor:[95,100]});
     const auraIcon=null;
     const marks=Array.isArray(custom.footprints)?custom.footprints:[];
     return <React.Fragment key={u.id}>

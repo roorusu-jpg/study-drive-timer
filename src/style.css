@@ -1004,9 +1004,9 @@ body:has(.layout[style*="display: block"]),
 /* Distinct animated aura styles */
 .map-aura-marker{background:transparent!important;border:0!important;pointer-events:none;overflow:visible}
 .aura-visual,.garage-aura-preview{position:absolute;inset:0;display:block;width:88px;height:88px;color:var(--aura-color);filter:drop-shadow(0 0 5px var(--aura-color))}
-.aura-visual:before,.garage-aura-preview:before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--aura-color);border-radius:50%;opacity:.8;animation:aura-spin 12s linear infinite}
-.aura-visual:after,.garage-aura-preview:after{content:"";position:absolute;inset:19px;border:2px solid var(--aura-color);border-left-color:transparent;border-right-color:transparent;border-radius:50%;opacity:.85;animation:aura-spin-reverse 7s linear infinite}
-.aura-visual i,.garage-aura-preview i{position:absolute;inset:27px;border:1px solid var(--aura-color);transform:rotate(45deg);opacity:.9;animation:aura-spin 10s linear infinite}
+.aura-visual:before,.garage-aura-preview:before{content:"";position:absolute;inset:8px;border:3px dashed var(--aura-color);border-radius:50%;opacity:.92;animation:aura-spin 12s linear infinite}
+.aura-visual:after,.garage-aura-preview:after{content:"";position:absolute;inset:19px;border:3.5px solid var(--aura-color);border-left-color:transparent;border-right-color:transparent;border-radius:50%;opacity:.95;animation:aura-spin-reverse 7s linear infinite}
+.aura-visual i,.garage-aura-preview i{position:absolute;inset:27px;border:2.5px solid var(--aura-color);transform:rotate(45deg);opacity:.95;animation:aura-spin 10s linear infinite}
 .aura-visual b,.garage-aura-preview b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;color:var(--aura-color);text-shadow:0 0 10px var(--aura-color);animation:aura-core-pulse 2s ease-in-out infinite}
 .aura-visual em,.garage-aura-preview em{position:absolute;inset:0;display:grid;place-items:start center;padding-top:1px;font-size:13px;font-style:normal;color:#fff;text-shadow:0 0 8px var(--aura-color);animation:aura-spin 5s linear infinite}
 .aura-arcane .aura-visual:before,.aura-arcane:before{inset:5px;border:1px solid var(--aura-color);border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 12deg,color-mix(in srgb,var(--aura-color) 75%,transparent) 13deg 14deg,transparent 15deg 30deg);mask:radial-gradient(circle,transparent 54%,#000 56% 59%,transparent 61%)}

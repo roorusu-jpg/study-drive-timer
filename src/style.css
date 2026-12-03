@@ -1490,3 +1490,20 @@ body:has(.layout[style*="display: block"]),
 .trail-item-trail-celestial i,.trail-item-trail-celestial b,.trail-item-trail-celestial em { width:7px!important;height:7px!important; }
 .trail-item-trail-celestial i::after,.trail-item-trail-celestial b::after,.trail-item-trail-celestial em::after { background:#fff8dc!important;filter:drop-shadow(0 0 6px #fff0a8)!important; }
 .trail-item-trail-celestial i::before,.trail-item-trail-celestial b::before,.trail-item-trail-celestial em::before { width:26px!important;height:4px!important;background:linear-gradient(90deg,transparent,#df9bdc,#fff0a8,#fff)!important; }
+
+
+/* Let each trail particle remain visible longer and drift more gently. */
+.trail-item-trail-dust i { animation-duration:2.1s!important; }
+.trail-item-trail-dust b { animation-duration:2.4s!important; }
+.trail-item-trail-dust em { animation-duration:2s!important; }
+.trail-item-trail-soft-dot i,.trail-item-trail-soft-dot b,.trail-item-trail-soft-dot em { animation-duration:2.6s!important; }
+.trail-item-trail-green-leaf i,.trail-item-trail-green-leaf b,.trail-item-trail-green-leaf em { animation-duration:2.2s!important; }
+.trail-item-trail-violet-spark i,.trail-item-trail-violet-spark b,.trail-item-trail-violet-spark em { animation-duration:1.7s!important; }
+.trail-item-trail-rainbow i,.trail-item-trail-rainbow b,.trail-item-trail-rainbow em { animation-duration:2s!important; }
+.trail-item-trail-ice-crystal i { animation-duration:2.7s!important; }
+.trail-item-trail-ice-crystal b { animation-duration:3s!important; }
+.trail-item-trail-ice-crystal em { animation-duration:2.6s!important; }
+.trail-item-trail-blue-star i,.trail-item-trail-blue-star b,.trail-item-trail-blue-star em,
+.trail-item-trail-red-flare i,.trail-item-trail-red-flare b,.trail-item-trail-red-flare em,
+.trail-item-trail-golden-star i,.trail-item-trail-golden-star b,.trail-item-trail-golden-star em,
+.trail-item-trail-celestial i,.trail-item-trail-celestial b,.trail-item-trail-celestial em { animation-duration:1.7s!important; }

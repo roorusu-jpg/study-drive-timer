@@ -3,6 +3,77 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 
+
+const GourmetPhoto = ({item}) => {
+  const hostRef = useRef(null);
+  const [photo,setPhoto] = useState(null);
+  const [status,setStatus] = useState('waiting');
+  useEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    let cancelled = false;
+    const load = async () => {
+      setStatus('loading');
+      try {
+        const params = new URLSearchParams({
+          action:'query',
+          generator:'search',
+          gsrsearch:item.name,
+          gsrnamespace:'6',
+          gsrlimit:'5',
+          prop:'imageinfo',
+          iiprop:'url|extmetadata',
+          iiurlwidth:'640',
+          format:'json',
+          origin:'*'
+        });
+        const response = await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
+        if (!response.ok) throw new Error('image search failed');
+        const data = await response.json();
+        const pages = Object.values(data?.query?.pages || {});
+        const match = pages.find(page => page.imageinfo?.[0]?.mime?.startsWith('image/'));
+        if (!match) {
+          if (!cancelled) setStatus('missing');
+          return;
+        }
+        const info = match.imageinfo[0];
+        const meta = info.extmetadata || {};
+        const clean = value => String(value || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#160;/g,' ').replace(/\s+/g,' ').trim();
+        const next = {
+          url:info.thumburl || info.url,
+          page:info.descriptionurl,
+          artist:clean(meta.Artist?.value || ''),
+          license:clean(meta.LicenseShortName?.value || meta.UsageTerms?.value || '')
+        };
+        if (!cancelled) {
+          setPhoto(next);
+          setStatus('ready');
+        }
+      } catch {
+        if (!cancelled) setStatus('missing');
+      }
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      load();
+      return () => {cancelled = true;};
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, {rootMargin:'280px'});
+    observer.observe(node);
+    return () => {cancelled = true; observer.disconnect();};
+  },[item.name]);
+  return <div ref={hostRef} style={{width:'100%',margin:'8px 0 10px'}}>
+    <div style={{height:118,borderRadius:10,overflow:'hidden',background:'#17283a',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      {photo ? <img src={photo.url} alt={item.name} loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/> : <span style={{fontSize:12,color:'#aebdca'}}>{status==='loading'?'写真を読み込み中…':status==='missing'?'写真準備中':'📷'}</span>}
+    </div>
+    {photo && <a href={photo.page} target="_blank" rel="noopener noreferrer" style={{display:'block',fontSize:10,lineHeight:1.4,color:'#9fb4c9',marginTop:4,overflowWrap:'anywhere'}}>画像出典：Wikimedia Commons{photo.artist?'・'+photo.artist:''}{photo.license?'・'+photo.license:''}</a>}
+  </div>;
+};
+
 const places = [
   { name: '札幌', region: '北海道', lat: 43.0618, lon: 141.3545 },
   { name: '函館', region: '北海道', lat: 41.7687, lon: 140.7291 },
@@ -1861,7 +1932,7 @@ function App() {
                   const active=municipalityGourmetData.progress?.municipalityId===item.id;
                   return <div className={'gacha-item-card specialty-card '+(earned?'specialty-earned':'')} key={item.id} style={{'--item-color':earned?'#c5a46d':'#8294a5'}}>
                     <span className="gacha-rarity">{earned?'COLLECTED':active?'IN PROGRESS':'LOCKED'}</span>
-                    <div className="specialty-mark">{item.mark}</div>
+                    <GourmetPhoto item={item}/>
                     <strong>{item.name}</strong>
                     <small>{item.prefecture}・{item.municipality}</small>
                     <em>{earned?'✓ 獲得済み':active?'滞在 '+municipalityGourmetData.progress.seconds+' / 180秒':'停止して3分滞在'}</em>
@@ -1983,6 +2054,7 @@ function App() {
               <li><a href="https://www.city.nobeoka.miyazaki.jp/site/miryoku/1298.html" target="_blank" rel="noopener noreferrer">延岡市公式：チキン南蛮は延岡発祥</a></li>
               <li><a href="https://kumamoto-guide.jp/spots/detail/257" target="_blank" rel="noopener noreferrer">熊本市観光ガイド：太平燕</a></li>
               <li><a href="https://www.oarai-info.jp/spot_cat/cat02_01/" target="_blank" rel="noopener noreferrer">大洗観光協会：あんこう鍋などの郷土料理</a></li>
+              <li><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons：グルメ図鑑の写真（各画像の詳細ページに作者・ライセンスを表示）</a></li>
             </ul>
             <p style={{margin:'10px 0 0',color:'#c4d0dd',fontSize:12}}>料理名や伝承地域には地域差・諸説があるものもあります。今後も自治体・観光協会などの一次情報を確認しながら追加・見直しを行います。</p>
           </div>

@@ -156,6 +156,22 @@ const CAR_CATALOG = [
 {id:'car-911-gt3-rs',type:'car',rarity:'UR',name:'ポルシェ 911 GT3 RS',desc:'大型ウイングを備えたサーキット仕様',mark:'🏁',color:'#d94c42',shape:'round',accent:'#f5eee2',spoiler:true}
 ];
 const getCarSpec = id => CAR_CATALOG.find(car=>car.id===id) || null;
+const rgbHsl = hex => {
+  const value=String(hex||'#e85d4a').replace('#','');
+  const r=parseInt(value.slice(0,2),16)/255,g=parseInt(value.slice(2,4),16)/255,b=parseInt(value.slice(4,6),16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+  let h=0;
+  if(delta){if(max===r)h=((g-b)/delta)%6;else if(max===g)h=(b-r)/delta+2;else h=(r-g)/delta+4;h*=60;if(h<0)h+=360;}
+  const l=(max+min)/2,sat=delta===0?0:delta/(1-Math.abs(2*l-1));
+  return {h,s:sat,l};
+};
+const carImageFilter = (car,color) => {
+  const base=rgbHsl(car?.color||'#e85d4a'),target=rgbHsl(/^#[0-9a-f]{6}$/i.test(color||'')?color:(car?.color||'#e85d4a'));
+  const brightness=Math.max(.42,Math.min(1.65,target.l/Math.max(.18,base.l)));
+  if(target.s<.12) return 'grayscale(1) brightness('+brightness.toFixed(2)+') drop-shadow(0 1px 2px #0008)';
+  const saturation=Math.max(.65,Math.min(2.8,target.s/Math.max(.2,base.s)));
+  return 'hue-rotate('+Math.round(target.h-base.h)+'deg) saturate('+(saturation*100).toFixed(0)+'%) brightness('+brightness.toFixed(2)+') drop-shadow(0 1px 2px #0008)';
+};
 const CAR_DESIGNS = {
 'car-gr86':{body:'M56 5 Q34 10 29 34 L24 113 Q24 143 43 153 L69 157 L91 157 L117 153 Q136 143 136 113 L131 34 Q126 10 104 5 Q80 -1 56 5Z',roof:'M49 38 Q80 25 111 38 L117 83 Q80 94 43 83Z',glass:'M48 42 Q80 31 112 42 L113 58 Q80 67 47 58Z',rear:'M44 105 Q80 116 116 105 L109 130 Q80 140 51 130Z',detail:'<path d="M32 29 L47 22 M128 29 L113 22" stroke="#fff" stroke-width="4"/>',width:112},
 'car-gt-r-r35':{body:'M47 5 L113 5 Q132 13 137 38 L143 116 Q143 145 120 155 L40 155 Q17 145 17 116 L23 38 Q28 13 47 5Z',roof:'M38 37 L122 37 L129 86 L111 99 L49 99 L31 86Z',glass:'M38 42 L122 42 L125 60 L35 60Z',rear:'M30 111 L130 111 L119 139 L41 139Z',detail:'<rect x="37" y="116" width="13" height="8" rx="2" fill="#d83c42"/><rect x="110" y="116" width="13" height="8" rx="2" fill="#d83c42"/>',width:126},
@@ -170,7 +186,8 @@ const CAR_DESIGNS = {
 };
 const carSvgMarkup = (car,color,width=38,height=56) => {
  const safeId=CAR_CATALOG.some(item=>item.id===car?.id)?car.id:'car-gr86';
- return '<img src="/cars/'+safeId+'.png" width="'+width+'" height="'+height+'" alt="" draggable="false" style="display:block;width:'+width+'px;height:'+height+'px;object-fit:contain;max-width:none;filter:drop-shadow(0 1px 2px #0008)"/>';
+ const filter=carImageFilter(car,color);
+ return '<img src="/cars/'+safeId+'.png" width="'+width+'" height="'+height+'" alt="" draggable="false" style="display:block;width:'+width+'px;height:'+height+'px;object-fit:contain;max-width:none;filter:'+filter+'"/>';
 };
 const carArtworkMarkup = (car,color) => carSvgMarkup(car,color,160,160);
 
@@ -1572,7 +1589,7 @@ function App() {
           <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}><input type="color" value={/^#[0-9a-f]{6}$/i.test(carColor)?carColor:'#e85d4a'} onChange={e=>setCarColor(e.target.value)} aria-label="車体カラーを選択" style={{width:58,height:42,border:0,background:'transparent',cursor:'pointer'}}/><strong>{carColor.toUpperCase()}</strong></div>
           <div className="car-color-options" style={{marginTop:10}}>{[{name:'レッド',value:'#e85d4a'},{name:'ブルー',value:'#3987d6'},{name:'イエロー',value:'#e9b83f'},{name:'グリーン',value:'#42a878'},{name:'ブラック',value:'#303944'},{name:'ホワイト',value:'#f1f2ed'}].map(c=><button type="button" key={c.value} className={carColor===c.value?'selected':''} onClick={()=>setCarColor(c.value)} aria-label={c.name} title={c.name} style={{'--car-swatch':c.value}} />)}</div>
         </div>
-        <div><h2>🚗 車種</h2>{equippedCar?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedCar.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedCar.rarity].color}}>{equippedCar.rarity}</span><ItemArtwork item={equippedCar}/><strong>{equippedCar.name}</strong><small>{equippedCar.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">まだガチャ車種を装備していないよ。ガチャで車を獲得してコレクションから装備しよう！</div>}</div>
+        <div><h2>🚗 車種</h2>{equippedCar?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedCar.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedCar.rarity].color}}>{equippedCar.rarity}</span><ItemArtwork item={equippedCar} carColor={carColor}/><strong>{equippedCar.name}</strong><small>{equippedCar.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">まだガチャ車種を装備していないよ。ガチャで車を獲得してコレクションから装備しよう！</div>}</div>
         <div><h2>🏷️ ネームフレーム</h2>{equippedFrame?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedFrame.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedFrame.rarity].color}}>{equippedFrame.rarity}</span><ItemArtwork item={equippedFrame}/><strong>{equippedFrame.name}</strong><small>{equippedFrame.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">ネームフレームは未装備だよ。コレクションから選んで装備できるよ。</div>}</div>
         <div><h2>✨ オーラ</h2>{equippedAura?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedAura.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedAura.rarity].color}}>{equippedAura.rarity}</span><ItemArtwork item={equippedAura}/><strong>{equippedAura.name}</strong><small>{equippedAura.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">オーラは未装備だよ。</div>}</div>
         <div><h2>👣 足跡</h2>{equippedTrail?<div className="gacha-item-card" style={{maxWidth:260,'--item-color':equippedTrail.color}}><span className="gacha-rarity" style={{color:RARITY_META[equippedTrail.rarity].color}}>{equippedTrail.rarity}</span><ItemArtwork item={equippedTrail}/><strong>{equippedTrail.name}</strong><small>{equippedTrail.desc}</small><em>現在装備中</em></div>:<div className="gacha-empty">足跡アイテムは未装備だよ。</div>}</div>

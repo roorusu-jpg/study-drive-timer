@@ -1652,3 +1652,10 @@ body:has(.layout[style*="display: block"]),
 .specialty-card em{color:#d9bd8b}
 .specialty-attribution{margin:16px 2px 0;color:#aebdce;font-size:10px;line-height:1.6}
 .specialty-attribution a{color:#e3c68e}
+
+/* Center shared players' aura in the same 120px marker box as their car. */
+.car-marker.has-aura .car-aura-visual {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}

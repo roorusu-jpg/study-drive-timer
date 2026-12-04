@@ -1098,7 +1098,8 @@ function App() {
     const friendCar=getCarSpec(custom.equippedItems?.car);
     const safeColor=/^#[0-9a-f]{6}$/i.test(custom.carColor||'')?custom.carColor:'#55a9e8';
     const friendHeading=Number.isFinite(Number(custom.heading))?((Number(custom.heading)%360)+360)%360:0;
-     const friendTrail=ITEM_CATALOG.find(item=>item.type==='trail'&&item.id===custom.equippedItems?.trail);
+    const friendRunning=u.running===true||u.running==='true';
+    const friendTrail=ITEM_CATALOG.find(item=>item.type==='trail'&&item.id===custom.equippedItems?.trail);
 
     const friendName=escapeHtml(u.nickname||'友達');
     const friendTitle=getDistanceTitle(Math.max(0,Number(custom.totalDistanceKm)||0));
@@ -1110,7 +1111,7 @@ function App() {
     return <React.Fragment key={u.id}>
       
       <Marker position={[u.lat,u.lon]} icon={frameIcon} interactive={false}/>
-      <StableCarMarker position={[u.lat,u.lon]} color={safeColor} heading={friendHeading} aura={aura} carSpec={friendCar} trail={u.running?friendTrail:null}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(u.running?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></StableCarMarker>
+      <StableCarMarker position={[u.lat,u.lon]} color={safeColor} heading={friendHeading} aura={aura} carSpec={friendCar} trail={friendRunning?friendTrail:null}><Popup><strong>{u.nickname}</strong><br/>{u.is_online?(friendRunning?"🚙 勉強ドライブ中":"参加中"):"📍 最後に確認した位置（オフライン）"}<br/>目的地：{u.destination||"未設定"}</Popup></StableCarMarker>
     </React.Fragment>;
   });
 

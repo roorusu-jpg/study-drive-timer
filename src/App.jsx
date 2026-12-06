@@ -833,7 +833,7 @@ function SharedRadio({sessionId}) {
   }
   function pauseLocal(){localEnabledRef.current=false;setLocalEnabled(false);playerRef.current?.pauseVideo?.();}
   return <section className="shared-radio">
-    <div className="shared-radio-heading"><div><span className="radio-eyebrow">STUDY DRIVE RADIO</span><h2>🎧 みんなのオーディオ</h2><p>同じプレイリストをシャッフル再生。曲と再生位置をみんなで同期するよ。</p></div><span className="radio-live"><i/> LIVE</span></div>
+    <div className="shared-radio-heading"><div><span className="radio-eyebrow">MOTION AUDIO</span><h2>🎧 みんなのオーディオ</h2><p>同じプレイリストをシャッフル再生。曲と再生位置をみんなで同期するよ。</p></div><span className="radio-live"><i/> LIVE</span></div>
     <div className="shared-radio-body"><div className="radio-player-frame"><div ref={playerHostRef}/></div><div className="radio-controls">
       <div className="radio-song"><small>NOW PLAYING</small><strong>{songTitle}</strong><span>{radioMessage}</span></div>
       <div className="radio-actions"><button type="button" className="radio-start" disabled={!radioReady} onClick={localEnabled?pauseLocal:enableRadio}>{localEnabled?'⏸ この端末で停止':'▶ オーディオを聴く'}</button>
@@ -1766,7 +1766,7 @@ function App() {
   const chartMax = Math.max(1,...chartDays.map(d=>d.seconds));
   const totalStudySeconds = studyRecords.reduce((sum,r)=>sum+Number(r.durationSeconds||0),0);
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-icon">🚙</div><div><strong>STUDY DRIVE</strong><small>勉強して、日本を走ろう。</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button><button type="button" onClick={()=>setPage(page==='sources'?'home':'sources')}>{page==='sources'?'← メイン画面へ':'📚 出典・利用サービス'}</button></div><div className="top-pill journey-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div className="top-status-group"><div className="top-pill">👥 参加中 <b>{onlinePresenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{onlinePresenceUsers.filter(u=>u.running).length}</b>人</div><div className="top-pill">⏱️ みんなの本日勉強 <b>{Math.floor(groupStudySeconds/3600)}時間{Math.floor((groupStudySeconds%3600)/60)}分</b></div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-icon motion-brand-icon"><svg viewBox="0 0 64 64" role="img" aria-label="MOTION logo"><defs><linearGradient id="motionMarkGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#8b5cf6"/><stop offset=".48" stopColor="#168bff"/><stop offset="1" stopColor="#52e5ff"/></linearGradient></defs><ellipse cx="31" cy="32" rx="27" ry="15" fill="none" stroke="url(#motionMarkGradient)" strokeWidth="3.2" transform="rotate(-25 31 32)"/><path d="M13 43 22 18h7l7 15 8-15h7l-9 28h-7l-6-14-5 14z" fill="url(#motionMarkGradient)"/><path d="M47 7c-5 0-9 4-9 9 0 7 9 17 9 17s9-10 9-17c0-5-4-9-9-9zm0 12a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="#67e8f9" stroke="#0c2440" strokeWidth="1"/></svg></div><div><strong>MOTION</strong><small>MOVE. FOCUS. CONNECT.</small></div></div><div className="page-nav"><button type="button" onClick={()=>setPage(page==='analytics'?'home':'analytics')}>{page==='analytics'?'← メイン画面へ':'📊 勉強分析'}</button><button type="button" onClick={()=>setPage(page==='leaderboard'?'home':'leaderboard')}>{page==='leaderboard'?'← メイン画面へ':'🏆 ランキング'}</button><button type="button" onClick={()=>setPage(page==='garage'?'home':'garage')}>{page==='garage'?'← メイン画面へ':'🚘 マイガレージ'}</button><button type="button" onClick={()=>{setPage(page==='gacha'?'home':'gacha');setGachaTab('draw');}}>🎁 ガチャ {gachaData.studyPoints}pt</button><button type="button" onClick={()=>setPage(page==='help'?'home':'help')}>{page==='help'?'← メイン画面へ':'❔ 使い方'}</button><button type="button" onClick={()=>setPage(page==='sources'?'home':'sources')}>{page==='sources'?'← メイン画面へ':'📚 出典・利用サービス'}</button></div><div className="top-pill journey-pill"><span className="live-dot"></span> YOUR STUDY JOURNEY</div><div className="top-status-group"><div className="top-pill">👥 参加中 <b>{onlinePresenceUsers.length}</b>人</div><div className="top-pill">🚙 ドライブ中 <b>{onlinePresenceUsers.filter(u=>u.running).length}</b>人</div><div className="top-pill">⏱️ みんなの本日勉強 <b>{Math.floor(groupStudySeconds/3600)}時間{Math.floor((groupStudySeconds%3600)/60)}分</b></div></div></header>
     <div className="global-radio-overlay"><SharedRadio sessionId={sessionId}/></div>
     {page === 'home' && <main className="layout">
       <section className="main-column">
@@ -1886,7 +1886,7 @@ function App() {
         </div>
         <div className="gacha-tabs"><button type="button" className={gachaTab==='draw'?'active':''} onClick={()=>setGachaTab('draw')}>✨ ガチャ</button><button type="button" className={gachaTab==='shop'?'active':''} onClick={()=>setGachaTab('shop')}>🛍️ 交換ショップ</button><button type="button" className={gachaTab==='collection'?'active':''} onClick={()=>setGachaTab('collection')}>🏆 コレクション</button></div>
         {gachaNotice&&<div className="gacha-notice">{gachaNotice}</div>}
-        {gachaTab==='draw'&&<section className="gacha-panel"><div className="gacha-banner"><div className="gacha-banner-glow">✦</div><div className="gacha-banner-title">STUDY DRIVE GACHA</div><p>実在車種10台とネームフレーム・オーラ・足跡を手に入れよう！</p><div className="gacha-rate-row">{RARITY_ORDER.slice().reverse().map(r=><span key={r} style={{color:RARITY_META[r].color}}>{r} {RARITY_META[r].rate}%</span>)}</div></div>
+        {gachaTab==='draw'&&<section className="gacha-panel"><div className="gacha-banner"><div className="gacha-banner-glow">✦</div><div className="gacha-banner-title">MOTION GACHA</div><p>実在車種10台とネームフレーム・オーラ・足跡を手に入れよう！</p><div className="gacha-rate-row">{RARITY_ORDER.slice().reverse().map(r=><span key={r} style={{color:RARITY_META[r].color}}>{r} {RARITY_META[r].rate}%</span>)}</div></div>
           <div className="gacha-actions"><button type="button" onClick={()=>runGacha(1)} disabled={gachaData.studyPoints<100}>1回ガチャ <small>100 pt</small></button><button type="button" onClick={()=>runGacha(10)} disabled={gachaData.studyPoints<1000}>10連ガチャ <small>1,000 pt</small><em>SR以上1個確定</em></button></div><p className="gacha-footnote">10連ガチャは10個のうち最低1個がSR・SSR・URになるよ。</p>
           {gachaResults.length>0&&<div className="gacha-results"><h2>今回の結果</h2>{gachaResults.some(item=>item.rarity==='UR')&&<div className="gacha-ur-banner">✦ ✨ ULTRA RARE ✨ ✦<small>ウルトラレア獲得！</small></div>}<div className="gacha-item-grid">{gachaResults.map((item,index)=><div className={'gacha-item-card rarity-'+item.rarity.toLowerCase()+' '+(item.rarity==='UR'?'ur-card':'')} key={item.id+'-'+index} style={{'--item-color':item.color,'--reveal-delay':(index*75)+'ms'}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{item.duplicate?'重複 → +'+RARITY_META[item.rarity].duplicate+'交換pt':'NEW！'}</em><button type="button" onClick={()=>equipGachaItem(item)}>装備する</button></div>)}</div></div>}
         </section>}
@@ -1995,7 +1995,7 @@ function App() {
     </div></main>}
 
     {page === 'sources' && <main className="gacha-page"><div className="gacha-content">
-      <div className="gacha-heading"><div><div className="gacha-eyebrow">SOURCES & CREDITS</div><h1>📚 利用サービス・データ出典</h1><p>STUDY DRIVEで利用している外部サービス、地図データ、参考情報をまとめています。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">SOURCES & CREDITS</div><h1>📚 利用サービス・データ出典</h1><p>MOTIONで利用している外部サービス、地図データ、参考情報をまとめています。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
       <section className="gacha-panel" style={{display:'grid',gap:18}}>
         <div><h2>🗺️ 地図・位置検索</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
@@ -2004,13 +2004,13 @@ function App() {
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">著作権・ライセンス・クレジット表記</a>
           </div>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <strong>Nominatim（OpenStreetMap）</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>住所・施設名などの検索に利用しています。リクエストはStudy DriveのAPIを経由します。</p>
+            <strong>Nominatim（OpenStreetMap）</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>住所・施設名などの検索に利用しています。リクエストはMOTIONのAPIを経由します。</p>
             <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim 利用ポリシー</a>
           </div>
         </div>
         <div><h2>🛣️ ルート検索</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <strong>Valhalla</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>道路ルートの検索エンジンとして利用しています。検索リクエストはStudy DriveのAPIを経由します。</p>
+            <strong>Valhalla</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>道路ルートの検索エンジンとして利用しています。検索リクエストはMOTIONのAPIを経由します。</p>
             <a href="https://github.com/valhalla/valhalla" target="_blank" rel="noopener noreferrer">Valhalla 公式プロジェクト</a>
           </div>
         </div>
@@ -2062,16 +2062,16 @@ function App() {
         </div>
         <div><h2>🎵 オーディオ</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <strong>YouTube / YouTube IFrame Player API</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>Study Drive Audioの再生にYouTubeの埋め込みプレーヤーを利用しています。</p>
+            <strong>YouTube / YouTube IFrame Player API</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>MOTION Audioの再生にYouTubeの埋め込みプレーヤーを利用しています。</p>
             <a href="https://developers.google.com/youtube/iframe_api_reference" target="_blank" rel="noopener noreferrer">YouTube IFrame Player API リファレンス</a><br/>
             <a href="https://www.youtube.com/playlist?list=PLfbUb1usNvek" target="_blank" rel="noopener noreferrer">利用中のプレイリスト</a>
           </div>
         </div>
         <div><h2>☁️ アプリの公開・開発</h2>
           <div style={{padding:14,borderRadius:12,background:'#20344b',marginTop:10}}>
-            <strong>Render</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>Study Drive本体とAPIのホスティングに利用しています。</p><a href="https://render.com/" target="_blank" rel="noopener noreferrer">Render 公式サイト</a>
+            <strong>Render</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>MOTION本体とAPIのホスティングに利用しています。</p><a href="https://render.com/" target="_blank" rel="noopener noreferrer">Render 公式サイト</a>
             <hr style={{border:0,borderTop:'1px solid #526176',margin:'12px 0'}}/>
-            <strong>GitHub</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>ソースコードの管理に利用しています。</p><a href="https://github.com/roorusu-jpg/study-drive-timer" target="_blank" rel="noopener noreferrer">Study Drive ソースコード</a>
+            <strong>GitHub</strong><p style={{margin:'6px 0',color:'#c4d0dd',fontSize:13}}>ソースコードの管理に利用しています。</p><a href="https://github.com/roorusu-jpg/study-drive-timer" target="_blank" rel="noopener noreferrer">MOTION ソースコード</a>
           </div>
         </div>
         <p style={{borderTop:'1px solid #526176',paddingTop:14,color:'#b7c5d5',fontSize:12,lineHeight:1.7}}>このページは利用サービスや出典の一覧です。各サービスの仕様・利用条件は変更される場合があるため、利用前にリンク先の最新情報も確認してください。新しい外部サービスやデータを追加したときは、このページも更新します。</p>
@@ -2079,9 +2079,9 @@ function App() {
     </div></main>}
 
     {page === 'help' && <main className="gacha-page"><div className="gacha-content">
-      <div className="gacha-heading"><div><div className="gacha-eyebrow">HOW TO USE</div><h1>❔ STUDY DRIVE 使い方ガイド</h1><p>勉強タイマーからドライブ、記録、友達との共有、カスタマイズまで詳しく解説。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">HOW TO USE</div><h1>❔ MOTION 使い方ガイド</h1><p>勉強タイマーからドライブ、記録、友達との共有、カスタマイズまで詳しく解説。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
       <section className="gacha-panel" style={{display:'grid',gap:18}}>
-      <div><h2>1. STUDY DRIVEとは</h2><p>勉強した時間を、車で日本を旅する時間に変える勉強タイマーだよ。出発地と目的地を決めてドライブを開始すると、勉強時間に応じて地図上の車が進むよ。目的地への到着や途中リタイアのタイミングで勉強記録を残せるよ。</p></div>
+      <div><h2>1. MOTIONとは</h2><p>勉強した時間を、車で日本を旅する時間に変える勉強タイマーだよ。出発地と目的地を決めてドライブを開始すると、勉強時間に応じて地図上の車が進むよ。目的地への到着や途中リタイアのタイミングで勉強記録を残せるよ。</p></div>
       <div><h2>2. 最初の使い方</h2><ol><li>メイン画面で地図と現在の出発地を確認。</li><li>目的地を検索して選び、ルートを作成。</li><li>必要に応じてルート設定や高速道路IC設定を調整。</li><li>「出発する」を押して勉強スタート。勉強時間に応じて車が進むよ。</li></ol></div>
       <div><h2>3. 出発地・目的地・ルート設定</h2><ul><li><b>ドライブ中：</b>走行中の誤操作を防ぐため、目的地変更・住所検索・所要時間検索・IC検索・ルート作成はロックされるよ。到着またはリタイアしてドライブを終了してから次のルートを設定してね。</li><li><b>出発地：</b>最初の旅は千葉から。目的地に到着すると、その場所が次の旅の出発地として引き継がれるよ。「旅のスタート地点を設定し直す」で最初の地点からやり直せるよ。</li><li><b>目的地検索：</b>地名、施設名、駅名、住所などで検索できるほか、10分刻みの所要時間検索も使えるよ。たとえば30分を選ぶと、出発地点から25〜35分で着ける観光地・駅・空港・都市などを探せるよ。</li><li><b>高速優先：</b>高速道路を使うルートを優先。</li><li><b>距離優先：</b>距離が短いルートを優先。</li><li><b>一般優先：</b>高速道路を避けるルートを検索。</li><li><b>推奨ルート：</b>検索サービスの推奨ルートを利用。道路状況や検索サービスの都合で、希望と異なる経路になる場合もあるよ。</li><li><b>高速道路のIC設定：</b>自動選択または手動選択。手動では入口ICと出口ICをそれぞれ検索して指定できるよ。IC名だけでなく地名の一部でも検索できる場合があるよ。</li><li>ルート概要で距離・所要時間の目安、道路別距離の内訳を確認できるよ。</li></ul></div>
       <div><h2>4. ドライブタイマー</h2><ol><li>ルートが表示されたら「出発する」を押す。</li><li>タイマーが動き、勉強時間に応じて車がルート上を進むよ。</li><li>道路別の速度目安は高速80km/h、国道・県道60km/h、その他45km/h。</li><li>地図は車を追いかける表示とルート全体を見る表示を切り替えられるよ。</li><li>目的地に到着すると自動で終了し、記録入力画面が開くよ。</li><li>途中で終えるときは「リタイア」。そこまでの時間を記録でき、車は元の出発地点に戻るよ。</li></ol><p>別アプリに切り替えたり画面を閉じたりしている間も、戻ったときに経過時間を計算して車の位置を更新するよ。ただしバックグラウンド中ずっと車を滑らかに動かし続ける仕組みではないよ。</p></div>
@@ -2097,7 +2097,7 @@ function App() {
       </section></div></main>}
 
     {page === 'leaderboard' && <main className="gacha-page"><div className="gacha-content">
-      <div className="gacha-heading"><div><div className="gacha-eyebrow">GLOBAL STUDY RANKING</div><h1>🏆 勉強時間ランキング</h1><p>STUDY DRIVEを使うみんなの勉強時間ランキング。期間ごとの合計時間で順位が決まるよ。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
+      <div className="gacha-heading"><div><div className="gacha-eyebrow">GLOBAL STUDY RANKING</div><h1>🏆 勉強時間ランキング</h1><p>MOTIONを使うみんなの勉強時間ランキング。期間ごとの合計時間で順位が決まるよ。</p></div><button type="button" className="gacha-back" onClick={()=>setPage('home')}>← メイン画面へ</button></div>
       <section className="gacha-panel" style={{display:'grid',gap:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7}}>
           {[['day','日別'],['week','週別'],['month','月別'],['total','総合']].map(([value,label])=><button key={value} type="button" onClick={()=>setLeaderboardPeriod(value)} style={{padding:'11px 5px',borderRadius:10,border:leaderboardPeriod===value?'1px solid #f2b477':'1px solid #526176',background:leaderboardPeriod===value?'#e9a15d':'#24364d',color:leaderboardPeriod===value?'#182538':'#fff',fontWeight:800,fontSize:13}}>{label}</button>)}
@@ -2216,7 +2216,7 @@ function App() {
         </div>
       </div>
     </div>}
-    <footer>STUDY DRIVE <span>小さな一歩が、遠くの景色につながる。</span><span>VERSION 1.0.0</span></footer>
+    <footer>MOTION <span>小さな一歩が、遠くの景色につながる。</span><span>VERSION 1.0.0</span></footer>
   </div>;
 }
 export default App;

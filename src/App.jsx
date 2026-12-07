@@ -2069,56 +2069,24 @@ function App() {
         <div className="stats-grid"><div className="stat-card"><span>今回走行した距離</span><strong>{earnedKm.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>目的地まで</span><strong>{remaining.toFixed(1)}<small> km</small></strong></div><div className="stat-card"><span>勉強した時間</span><strong>{Math.floor(elapsed/3600)}<small>時間</small> {Math.floor(elapsed%3600/60)}<small>分</small></strong></div></div>
       </section>
       <aside className="side-column">
-        <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
-          {running && <p className="address-message" role="status" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>🔒 ドライブ中はルート検索をロック中。到着またはリタイア後に新しいルートを設定できるよ。</p>}
-          <fieldset disabled={running || busy || nationalJourney.active} style={{border:0,padding:0,margin:0,minWidth:0}}>
-          {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney} disabled={running}>旅のスタート地点を設定し直す</button></div>}
-          <div className="route-connector"><span></span><small>TO</small><span></span></div>
-          <label>ルートの決め方<select value={routeMode} onChange={e=>setRouteMode(e.target.value)}>{routeModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
-          <div className="ic-settings">
-            <strong>高速道路のIC設定</strong>
-            <div className="ic-mode-options">
-              <label><input type="radio" name="ic-mode" checked={icMode==='auto'} onChange={()=>setIcMode('auto')} /> 自動選択</label>
-              <label><input type="radio" name="ic-mode" checked={icMode==='manual'} onChange={()=>setIcMode('manual')} /> 手動指定</label>
-            </div>
-            {icMode==='auto' ? <p>出発地・目的地に合わせて、ルート検索エンジンが乗り降りするICを選ぶよ。</p> : <div className="ic-manual">
-              <label>乗るIC<input value={entryQuery} onChange={e=>setEntryQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchIC('entry')}} placeholder="例：幕張IC" /></label>
-              <button type="button" onClick={()=>searchIC('entry')} disabled={icBusy}>乗るICを検索</button>
-              {entryIC&&<small className="ic-selected">乗るIC：{entryIC.name}</small>}
-              {entryResults.length>0&&<div className="address-results">{entryResults.map(item=><button type="button" key={item.id} onClick={()=>chooseIC('entry',item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
-              <label>降りるIC<input value={exitQuery} onChange={e=>setExitQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchIC('exit')}} placeholder="例：京都東IC" /></label>
-              <button type="button" onClick={()=>searchIC('exit')} disabled={icBusy}>降りるICを検索</button>
-              {exitIC&&<small className="ic-selected">降りるIC：{exitIC.name}</small>}
-              {exitResults.length>0&&<div className="address-results">{exitResults.map(item=><button type="button" key={item.id} onClick={()=>chooseIC('exit',item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
-            </div>}
-            {icMessage&&<p className="address-message">{icMessage}</p>}
+        <div className="panel trip-panel">
+          <div className="panel-title"><span className="panel-icon">🧭</span><div><h2>全国ドライブルート</h2><p>東京駅から全国の市区町村を巡る固定ルート</p></div></div>
+          <p className="address-message" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>
+            {nationalJourney.active
+              ? (nationalJourney.status==='paused'?'⏸️ 3時間走行したので休憩中だよ。下のボタンから再開できるよ。':'🚙 全国ルートを走行中だよ。')
+              : '東京駅をスタートして、全国の市区町村を順番に巡るよ。道路がない区間はゲーム内の仮航路で進むよ。'}
+          </p>
+          <div style={{display:'grid',gap:8}}>
+            <button type="button" className="primary-btn" onClick={startNationalJourney} disabled={!municipalityRoutePlan?.stops?.length||municipalityLoadStatus!=='ready'||busy||nationalJourney.active}>
+              🚉 東京駅から全国ルートを開始
+            </button>
+            {nationalJourney.active&&<button type="button" className="gacha-back" onClick={stopNationalJourney}>全国ルートを停止</button>}
           </div>
-          <div className="speed-rules"><strong>走行速度</strong><span>高速道路　80 km/h</span><span>国道・県道　60 km/h</span><span>その他　45 km/h</span></div>
-          <label>目的地スポット<select value={customGoal ? '__custom__' : to} onChange={e=>{setCustomGoal(null);setTo(e.target.value);setAddressMessage('');}}>{customGoal&&<option value="__custom__">{customGoal.name}（住所から指定）</option>}{destinationSpots.map(p=><option key={p.name} value={p.name}>{p.name}（{p.region}）</option>)}</select></label>
-          <div className="address-search">
-            <label>または所要時間からスポットを検索</label>
-            <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto',gap:8,alignItems:'center'}}>
-              <select aria-label="希望する所要時間" value={timeSearchMinutes} onChange={e=>setTimeSearchMinutes(Number(e.target.value))} style={{minWidth:0}}>
-                {Array.from({length:18},(_,i)=>(i+1)*10).map(minutes=><option key={minutes} value={minutes}>{minutes}分（{minutes-5}〜{minutes+5}分）</option>)}
-              </select>
-              <button type="button" className="address-search-btn" onClick={searchByTravelTime} disabled={timeSearchBusy}>{timeSearchBusy?'検索中…':'時間で検索'}</button>
-            </div>
-            <p style={{fontSize:11,color:'#aebdce',margin:'6px 0'}}>出発地点からの道路ルートを調べて、指定時間の前後5分で着ける場所を探すよ。</p>
-            {timeSearchMessage&&<p className="address-message">{timeSearchMessage}</p>}
-            {timeSearchResults.length>0&&<div className="address-results">{timeSearchResults.map((item,index)=><button type="button" key={item.name+item.lat+item.lon+index} onClick={()=>chooseTimeSearchResult(item)}><strong>{item.name} <span style={{color:'#e9a15d'}}>約{Math.round(item.travelSeconds/60)}分</span></strong><small>{item.region}・約{item.travelKm.toFixed(1)} km</small></button>)}</div>}
-          </div>
-          <div className="address-search">
-            <label htmlFor="destination-address">または住所・スポット名で検索</label>
-            <input id="destination-address" value={addressQuery} onChange={e=>setAddressQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchAddress();}} placeholder="例：千葉県成田市三里塚" />
-            <button type="button" className="address-search-btn" onClick={searchAddress} disabled={addressBusy}>{addressBusy?'検索中…':'住所から検索'}</button>
-            {addressMessage&&<p className="address-message">{addressMessage}</p>}
-            {addressResults.length>0&&<div className="address-results">{addressResults.map(item=><button type="button" key={item.id} onClick={()=>chooseAddress(item)}><strong>{item.name}</strong><small>{item.address}</small></button>)}</div>}
-            {customGoal&&<p className="address-selected">選択中：{customGoal.address}</p>}
-          </div>
-          <button className="primary-btn" onClick={makeRoute} disabled={busy}>{busy?'ルート検索中…':'ルートを作成する →'}</button>
-          {error&&<p className="error">{error}</p>}{routeInfoMessage&&<p className="address-message">{routeInfoMessage}</p>}
-          {routeKm>0&&<div className="route-summary"><span>{start.name}</span><strong>{routeKm.toFixed(0)} km<br/><small>約{Math.floor(routeSeconds/3600)}時間{Math.round(routeSeconds%3600/60)}分</small></strong><span>{goal.name}</span></div>}{routeKm>0&&!running&&<button type="button" className="gacha-back" onClick={cancelRouteDisplay} style={{width:'100%',marginTop:8}}>✕ ルート表示をキャンセル</button>}{roadProfile&&routeKm>0&&<div className="road-breakdown"><span>高速 {roadProfile.totals.highway.toFixed(1)} km</span><span>国道・県道 {roadProfile.totals.main.toFixed(1)} km</span><span>その他 {roadProfile.totals.local.toFixed(1)} km</span></div>}
-          </fieldset>
+          {nationalJourney.active&&<small style={{display:'block',marginTop:10}}>
+            現在：{nationalJourney.index<(municipalityRoutePlan?.stops?.length||0)?(municipalityRoutePlan?.stops?.[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan?.stops?.[nationalJourney.index]?.municipality):'東京駅へ帰還中'}
+            {' ・ '}{nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}
+          </small>}
+          {municipalityLoadStatus!=='ready'&&<small>全国ルートを読み込み中…</small>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{nationalJourney.active?'全国ルート '+(nationalJourney.index+1)+' / '+(municipalityRoutePlan?.totalStops||0)+' 地点・'+(running?'走行中':nationalJourney.status==='paused'?'3時間休憩中':'次区間を準備中'):running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>{nationalJourney.active&&<p className="address-message">⏱️ 3時間休憩まで：{Math.max(0,Math.ceil((10800-nationalJourney.drivingSeconds)/60))}分</p>}
@@ -2229,11 +2197,6 @@ function App() {
                   </div>)}
                 </div>
                 <small>道路区間は次の目的地へ進む直前に検索し、道路がつながらない場合はゲーム内の仮航路（青い破線）に切り替えるよ。実際のフェリー便・時刻表を示すものではないよ。</small>
-                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
-                  <button type="button" className="primary-btn" onClick={startNationalJourney} disabled={!municipalityRoutePlan.stops.length||municipalityLoadStatus!=='ready'||busy||nationalJourney.active}>🚉 東京駅から全国ルートを開始</button>
-                  {nationalJourney.active&&<button type="button" className="gacha-back" onClick={stopNationalJourney}>全国ルートを停止</button>}
-                </div>
-                {nationalJourney.active&&<small>現在：{nationalJourney.index<municipalityRoutePlan.stops.length?(municipalityRoutePlan.stops[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan.stops[nationalJourney.index]?.municipality):'東京駅へ帰還中'} ・ {nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}</small>}
               </div>}
               <div className="gacha-filter-row" style={{margin:'14px 0'}}>
                 <select value={municipalityPrefFilter} onChange={event=>setMunicipalityPrefFilter(event.target.value)} aria-label="都道府県で絞り込み">

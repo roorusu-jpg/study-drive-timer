@@ -323,7 +323,7 @@ app.get('/api/convoy/command/:sessionId', async (req, res) => {
       )
     `);
     const result = await pool.query(
-      "SELECT id, created_at AS \"createdAt\" FROM convoy_commands WHERE target_sessions @> jsonb_build_array($1::text) AND created_at >= now() - interval '10 minutes' ORDER BY id DESC LIMIT 1",
+      "SELECT id, created_at AS \"createdAt\" FROM convoy_commands WHERE target_sessions @> jsonb_build_array($1::text) ORDER BY id DESC LIMIT 1",
       [sessionId]
     );
     res.json({ command: result.rows[0] || null });

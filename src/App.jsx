@@ -1265,6 +1265,10 @@ function App() {
     return () => { active = false; clearInterval(timer); };
   }, []);
   useEffect(() => {
+    fetch('https://study-drive-presence-api.onrender.com/api/convoy/gather', { method:'POST' }).catch(() => {});
+  }, [sessionId]);
+
+  useEffect(() => {
     let active = true;
     const checkGatherCommand = async () => {
       try {

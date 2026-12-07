@@ -439,11 +439,13 @@ app.post('/api/study-records', async (req, res) => {
   const toName = clean(body.toName).slice(0, 100);
   const nickname = clean(body.nickname).slice(0, 16) || ('ゲスト-' + ownerId.slice(0,4));
   const distanceKm = Math.max(0, Math.min(50000, Number(body.distanceKm) || 0));
+  const endedAt = body.endedAt ? new Date(body.endedAt) : new Date();
+  if (!Number.isFinite(endedAt.getTime()) || endedAt.getTime() > Date.now() + 60000) return res.status(400).json({ error: 'invalid_ended_at' });
   if (subject.length > 300 || location.length > 200 || note.length > 500) return res.status(400).json({ error: 'field_too_long' });
   try {
     const result = await pool.query(
-      'INSERT INTO study_records(owner_id,duration_seconds,subject,location,note,from_name,to_name,distance_km,nickname) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", nickname, ended_at AS "endedAt"',
-      [ownerId, durationSeconds, subject, location, note, fromName, toName, distanceKm, nickname]
+      'INSERT INTO study_records(owner_id,duration_seconds,subject,location,note,from_name,to_name,distance_km,nickname,ended_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING record_id AS id, duration_seconds AS "durationSeconds", subject, location, note, from_name AS "fromName", to_name AS "toName", distance_km AS "distanceKm", nickname, ended_at AS "endedAt"',
+      [ownerId, durationSeconds, subject, location, note, fromName, toName, distanceKm, nickname, endedAt.toISOString()]
     );
     res.status(201).json({ record: result.rows[0] });
   } catch (error) { console.error(error); res.status(503).json({ error: 'record_save_failed' }); }

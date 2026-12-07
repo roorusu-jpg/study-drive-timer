@@ -351,8 +351,22 @@ const municipalityGeometryBounds = geometry => {
 const municipalityRepresentativePoint = geometry => {
   const bounds=municipalityGeometryBounds(geometry);
   if(!bounds)return null;
-  // Use the center of the geographic bounds as a stable first-pass waypoint.
-  return {lat:(bounds.minLat+bounds.maxLat)/2,lon:(bounds.minLon+bounds.maxLon)/2};
+  // Prefer a point actually inside the municipality instead of the bounding-box
+  // center, which can fall in the sea or outside narrow/irregular municipalities.
+  const center={lat:(bounds.minLat+bounds.maxLat)/2,lon:(bounds.minLon+bounds.maxLon)/2};
+  if(pointInGeometry([center.lat,center.lon],geometry))return center;
+  for(let divisions=4;divisions<=16;divisions*=2){
+    for(let row=0;row<=divisions;row++){
+      for(let col=0;col<=divisions;col++){
+        const candidate={
+          lat:bounds.minLat+(bounds.maxLat-bounds.minLat)*row/divisions,
+          lon:bounds.minLon+(bounds.maxLon-bounds.minLon)*col/divisions
+        };
+        if(pointInGeometry([candidate.lat,candidate.lon],geometry))return candidate;
+      }
+    }
+  }
+  return center;
 };
 const buildMunicipalityRoutePlan = (master,features) => {
   const byId=new Map();
@@ -1802,8 +1816,8 @@ function App() {
       const requestLeg = async (a, b, options) => {
         const request = {
           locations: [
-            {lat:a.lat,lon:a.lon,type:'break'},
-            {lat:b.lat,lon:b.lon,type:'break'}
+            {lat:a.lat,lon:a.lon,type:'break',radius:5000},
+            {lat:b.lat,lon:b.lon,type:'break',radius:5000}
           ],
           costing:'auto',
           costing_options:{auto:options},
@@ -1838,7 +1852,7 @@ function App() {
           distanceKm+=Number(part.trip.summary?.length ?? partLegs.reduce((sum,leg)=>sum+Number(leg.summary?.length||0),0));
         }
       } else {
-        const locations=[{lat:routeStart.lat,lon:routeStart.lon,type:'break'},{lat:goal.lat,lon:goal.lon,type:'break'}];
+        const locations=[{lat:routeStart.lat,lon:routeStart.lon,type:'break',radius:5000},{lat:goal.lat,lon:goal.lon,type:'break',radius:5000}];
         const request={
           locations,
           costing:'auto',
@@ -1892,9 +1906,12 @@ function App() {
       if (wasRunning) setRouteInfoMessage('ドライブを継続中！現在地から新しいルートに切り替えたよ。');
     } catch(e) {
       const message = e.message || '道路ルートを取得できませんでした。通信を確認して、もう一度試してね。';
-      const canUseGameFerry = nationalJourney.active && !/接続できません|通信|サービスに接続/i.test(message);
+      const fallbackDistanceKm = kmBetween({lat:routeStart.lat,lon:routeStart.lon},{lat:goal.lat,lon:goal.lon});
+      // Never draw a short straight line as a road. A fallback line is reserved
+      // for long sea-crossing candidates only; short failed road legs pause safely.
+      const canUseGameFerry = nationalJourney.active && fallbackDistanceKm >= 35 && !/接続できません|通信|サービスに接続/i.test(message);
       if (canUseGameFerry) {
-        const distanceKm = kmBetween({lat:routeStart.lat,lon:routeStart.lon},{lat:goal.lat,lon:goal.lon});
+        const distanceKm = fallbackDistanceKm;
         if (Number.isFinite(distanceKm) && distanceKm > 0) {
           const points = Array.from({length:41},(_,index)=>{
             const t=index/40;

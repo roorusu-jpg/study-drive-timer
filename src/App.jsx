@@ -327,8 +327,8 @@ const pointInGeometry = (point,geometry) => {
 const municipalityFeatureNames = feature => {
   const p=feature?.properties||{};
   return {
-    prefecture:String(p.N03_003||p.prefecture||p.prefecture_name||p.PREF_NAME||'').trim(),
-    municipality:String(p.N03_004||p.municipality||p.municipality_name||p.city||p.CITY_NAME||'').trim()
+    prefecture:String(p.N03_001||p.prefecture||p.prefecture_name||p.PREF_NAME||p.prefectureName||p.prefName||'').trim(),
+    municipality:String(p.N03_004||p.municipality||p.municipality_name||p.city||p.CITY_NAME||p.municipalityName||p.cityName||p.N03_003||'').trim()
   };
 };
 const municipalityKey = names => names?.prefecture && names?.municipality ? names.prefecture+'::'+names.municipality : '';

@@ -1015,23 +1015,6 @@ function App() {
     try{localStorage.setItem('sd_municipality_visited',JSON.stringify(municipalityVisitedData));}catch{}
   },[municipalityVisitedData]);
   useEffect(()=>{
-    if(!running||municipalityLoadStatus!=='ready'||!municipalityFeatures.length)return;
-    const [lat,lon]=currentPoint||[];
-    if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
-    const feature=municipalityFeatures.find(candidate=>{
-      const b=candidate._bounds;
-      return b&&lat>=b.minLat&&lat<=b.maxLat&&lon>=b.minLon&&lon<=b.maxLon&&pointInGeometry([lat,lon],candidate.geometry);
-    });
-    if(!feature)return;
-    const names=municipalityFeatureNames(feature);
-    const id=municipalityKey(names);
-    if(!id||municipalityVisitedRef.current.earned.includes(id))return;
-    const earned=[...municipalityVisitedRef.current.earned,id];
-    municipalityVisitedRef.current={earned};
-    setMunicipalityVisitedData({earned});
-    setGachaNotice('🗾 '+names.prefecture+' '+names.municipality+' を初訪問！全国市区町村図鑑に記録したよ。');
-  },[running,currentPoint,municipalityLoadStatus,municipalityFeatures]);
-  useEffect(()=>{
     if(running||municipalityLoadStatus!=='ready')return;
     const tick=()=>{
       const [lat,lon]=currentPointRef.current||[];
@@ -1118,6 +1101,24 @@ function App() {
   },[route,earnedKm,start]);
   const currentPointRef = useRef(currentPoint);
   currentPointRef.current=currentPoint;
+  useEffect(()=>{
+    if(!running||municipalityLoadStatus!=='ready'||!municipalityFeatures.length)return;
+    const [lat,lon]=currentPoint||[];
+    if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+    const feature=municipalityFeatures.find(candidate=>{
+      const b=candidate._bounds;
+      return b&&lat>=b.minLat&&lat<=b.maxLat&&lon>=b.minLon&&lon<=b.maxLon&&pointInGeometry([lat,lon],candidate.geometry);
+    });
+    if(!feature)return;
+    const names=municipalityFeatureNames(feature);
+    const id=municipalityKey(names);
+    if(!id||municipalityVisitedRef.current.earned.includes(id))return;
+    const earned=[...municipalityVisitedRef.current.earned,id];
+    municipalityVisitedRef.current={earned};
+    setMunicipalityVisitedData({earned});
+    setGachaNotice('🗾 '+names.prefecture+' '+names.municipality+' を初訪問！全国市区町村図鑑に記録したよ。');
+  },[running,currentPoint,municipalityLoadStatus,municipalityFeatures]);
+
   const equippedFrame = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.frame);
   const equippedAura = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.aura);
   const equippedTrail = ITEM_CATALOG.find(item=>item.id===gachaData.equippedItems.trail);

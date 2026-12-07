@@ -291,6 +291,11 @@ app.post('/api/convoy/gather', async (_req, res) => {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `);
+    const existing = await pool.query('SELECT id, target_sessions FROM convoy_commands ORDER BY id DESC LIMIT 1');
+    if (existing.rows.length) {
+      const previous = existing.rows[0];
+      return res.json({ ok: true, commandId: previous.id, targetCount: Array.isArray(previous.target_sessions) ? previous.target_sessions.length : 0, alreadyTriggered: true });
+    }
     const active = await pool.query(
       "SELECT COALESCE(json_agg(session_id), '[]'::json) AS ids FROM drive_presence WHERE updated_at >= now() - interval '90 seconds'"
     );

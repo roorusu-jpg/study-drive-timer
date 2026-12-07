@@ -1373,6 +1373,45 @@ function App() {
     window.addEventListener('pagehide', saveState);
     return () => window.removeEventListener('pagehide', saveState);
   }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeTransport, nationalJourney, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
+  const drivePointTickRef = useRef(null);
+  useEffect(() => {
+    if (!running) {
+      drivePointTickRef.current = null;
+      return;
+    }
+    drivePointTickRef.current = Date.now();
+    const awardDrivePoints = () => {
+      const now = Date.now();
+      const previous = drivePointTickRef.current ?? now;
+      const wholeSeconds = Math.floor((now - previous) / 1000);
+      if (wholeSeconds <= 0) return;
+      drivePointTickRef.current = previous + wholeSeconds * 1000;
+      setGachaData(current => {
+        const totalSeconds = Math.max(0, Number(current.pointRemainderSeconds) || 0) + wholeSeconds;
+        const earnedPoints = Math.floor(totalSeconds / 60);
+        if (earnedPoints > 0) {
+          setGachaNotice('走行時間に応じて ' + earnedPoints + ' pt 獲得したよ！');
+        }
+        return {
+          ...current,
+          studyPoints: current.studyPoints + earnedPoints,
+          pointRemainderSeconds: totalSeconds % 60
+        };
+      });
+    };
+    const timer = setInterval(awardDrivePoints, 1000);
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') awardDrivePoints();
+    };
+    document.addEventListener('visibilitychange', handleVisible);
+    window.addEventListener('focus', handleVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisible);
+      window.removeEventListener('focus', handleVisible);
+      drivePointTickRef.current = null;
+    };
+  }, [running]);
   useEffect(() => {
     if (!running) {
       runStartedAtRef.current = null;
@@ -1907,11 +1946,8 @@ function App() {
       let ledger=[];
       try { const stored=JSON.parse(safeRead('sd_gacha_processed_trips','[]')); ledger=Array.isArray(stored)?stored:[]; } catch {}
       if(!ledger.includes(tripId)){
-        const totalSeconds=(Number(gachaData.pointRemainderSeconds)||0)+Math.max(0,Number(trip.durationSeconds)||0);
-        const earnedPoints=Math.floor(totalSeconds/60);
-        setGachaData(previous=>({...previous,studyPoints:previous.studyPoints+earnedPoints,pointRemainderSeconds:totalSeconds%60}));
+        // 走行ポイントは走行中にリアルタイムで付与するため、終了時の二重付与はしない。
         try { localStorage.setItem('sd_gacha_processed_trips',JSON.stringify([...ledger,tripId].slice(-300))); } catch { /* in-memory guard still prevents a second award this session */ }
-        if(earnedPoints>0) setGachaNotice('勉強時間に応じて '+earnedPoints+' pt 獲得したよ！');
       }
     }
     const tripEndedAt = new Date(trip.endedAt || Date.now());

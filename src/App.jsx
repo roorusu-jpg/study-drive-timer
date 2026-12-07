@@ -912,6 +912,7 @@ function App() {
   const [presenceUsers, setPresenceUsers] = useState([]);
   const [presenceStatus, setPresenceStatus] = useState('');
   const presencePayloadRef = useRef(null);
+  const lastGatherCommandRef = useRef(safeRead('sd_last_gather_command', ''));
   const [sessionId] = useState(() => { let id = safeRead('sd_presence_id', ''); if (!id) { id = globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }); try { localStorage.setItem('sd_presence_id', id); } catch {} } return id; });
   if (savedStateRef.current === null) savedStateRef.current = loadDriveState();
   const saved = savedStateRef.current;
@@ -1263,6 +1264,39 @@ function App() {
     const timer = setInterval(loadPresence, 5000);
     return () => { active = false; clearInterval(timer); };
   }, []);
+  useEffect(() => {
+    let active = true;
+    const checkGatherCommand = async () => {
+      try {
+        const response = await fetch('https://study-drive-presence-api.onrender.com/api/convoy/command/' + encodeURIComponent(sessionId));
+        if (!response.ok) return;
+        const data = await response.json();
+        const commandId = String(data.command?.id || '');
+        if (!commandId || commandId === lastGatherCommandRef.current) return;
+        lastGatherCommandRef.current = commandId;
+        try { localStorage.setItem('sd_last_gather_command', commandId); } catch {}
+        runStartedAtRef.current = null;
+        setRunning(false);
+        setCurrentLocation({ name:'東京駅', region:'東京都', lat:35.6812, lon:139.7671 });
+        setFrom('東京駅');
+        setTo('東京駅');
+        setCustomGoal({ name:'東京駅', region:'東京都', lat:35.6812, lon:139.7671, address:'東京都千代田区丸の内1丁目' });
+        setRoute([]);
+        setRouteKm(0);
+        setRoadProfile(null);
+        setMotionElapsed(elapsed);
+        setRouteElapsedOffset(0);
+        setDistanceBeforeReroute(0);
+        setError('');
+        setRouteInfoMessage('🚉 全国一斉集合：東京駅に到着したよ。全国ルートの出発準備ができたよ。');
+        setMapView('follow');
+      } catch {}
+    };
+    checkGatherCommand();
+    const timer = setInterval(() => { if (active) checkGatherCommand(); }, 4000);
+    return () => { active = false; clearInterval(timer); };
+  }, [sessionId]);
+
   useEffect(() => {
     if (page !== 'leaderboard') return;
     let active = true;

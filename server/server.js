@@ -282,6 +282,51 @@ app.post('/api/presence', async (req, res) => {
     res.json({ ok: true });
   } catch (error) { console.error(error); res.status(503).json({ error: 'presence_unavailable' }); }
 });
+app.post('/api/convoy/gather', async (_req, res) => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS convoy_commands (
+        id BIGSERIAL PRIMARY KEY,
+        target_sessions JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    const active = await pool.query(
+      "SELECT COALESCE(json_agg(session_id), '[]'::json) AS ids FROM drive_presence WHERE updated_at >= now() - interval '90 seconds'"
+    );
+    const targetIds = active.rows[0]?.ids || [];
+    if (!targetIds.length) return res.json({ ok: true, commandId: null, targetCount: 0 });
+    const inserted = await pool.query(
+      'INSERT INTO convoy_commands(target_sessions) VALUES($1::jsonb) RETURNING id',
+      [JSON.stringify(targetIds)]
+    );
+    res.json({ ok: true, commandId: inserted.rows[0].id, targetCount: targetIds.length });
+  } catch (error) {
+    console.error('Convoy gather command error:', error);
+    res.status(503).json({ error: 'convoy_gather_unavailable' });
+  }
+});
+app.get('/api/convoy/command/:sessionId', async (req, res) => {
+  const sessionId = String(req.params.sessionId || '');
+  if (!/^[a-f0-9-]{20,40}$/i.test(sessionId)) return res.status(400).json({ error: 'invalid_session' });
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS convoy_commands (
+        id BIGSERIAL PRIMARY KEY,
+        target_sessions JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    const result = await pool.query(
+      "SELECT id, created_at AS \"createdAt\" FROM convoy_commands WHERE target_sessions @> jsonb_build_array($1::text) AND created_at >= now() - interval '10 minutes' ORDER BY id DESC LIMIT 1",
+      [sessionId]
+    );
+    res.json({ command: result.rows[0] || null });
+  } catch (error) {
+    console.error('Convoy command lookup error:', error);
+    res.status(503).json({ error: 'convoy_command_unavailable' });
+  }
+});
 app.delete('/api/presence/:sessionId', async (req, res) => {
   if (!/^[a-f0-9-]{20,40}$/i.test(req.params.sessionId)) return res.status(400).json({ error: 'invalid_session' });
   try { await pool.query('DELETE FROM drive_presence WHERE session_id=$1', [req.params.sessionId]); res.json({ ok: true }); }

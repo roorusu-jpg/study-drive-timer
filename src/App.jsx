@@ -944,6 +944,8 @@ function App() {
   const [icBusy, setIcBusy] = useState(false);
   const [icMessage, setIcMessage] = useState('');
   const [roadProfile, setRoadProfile] = useState(saved?.roadProfile || null);
+  const [routeTransport, setRouteTransport] = useState(saved?.routeTransport || 'road');
+  const [nationalJourney, setNationalJourney] = useState(() => saved?.nationalJourney && typeof saved.nationalJourney === 'object' ? saved.nationalJourney : {active:false,index:0,drivingSeconds:0,status:'inactive'});
   const [routeInfoMessage, setRouteInfoMessage] = useState(saved?.routeInfoMessage || '');
   const [elapsed, setElapsed] = useState(() => saved?.elapsed ?? (Number(safeRead('sd_elapsed', '0')) || 0));
   const [routeElapsedOffset, setRouteElapsedOffset] = useState(() => Math.max(0, Number(saved?.routeElapsedOffset) || 0));
@@ -1360,7 +1362,7 @@ function App() {
         localStorage.setItem('sd_drive_state', JSON.stringify({
           from, currentLocation, to, customGoal, addressQuery, addressMessage,
           route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC,
-          roadProfile, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView,
+          roadProfile, routeTransport, nationalJourney, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView,
           history, carColor, savedAt: Date.now()
         }));
       } catch (storageError) {
@@ -1370,7 +1372,7 @@ function App() {
     saveState();
     window.addEventListener('pagehide', saveState);
     return () => window.removeEventListener('pagehide', saveState);
-  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
+  }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeTransport, nationalJourney, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
   useEffect(() => {
     if (!running) {
       runStartedAtRef.current = null;
@@ -1412,8 +1414,35 @@ function App() {
     return () => cancelAnimationFrame(frameId);
   }, [running, routeSeconds]);
   useEffect(() => {
-    if (running && routeKm > 0 && elapsed - routeElapsedOffset >= routeSeconds) beginTripEnd('到着');
-  }, [running, elapsed, routeElapsedOffset, routeKm, routeSeconds]);
+    if (!running || routeKm <= 0 || elapsed - routeElapsedOffset < routeSeconds) return;
+    if (nationalJourney.active) completeNationalJourneyLeg();
+    else beginTripEnd('到着');
+  }, [running, elapsed, routeElapsedOffset, routeKm, routeSeconds, nationalJourney.active, nationalJourney.index, municipalityRoutePlan]);
+  useEffect(() => {
+    if (!nationalJourney.active || nationalJourney.status !== 'preparing' || busy || municipalityLoadStatus !== 'ready' || !municipalityRoutePlan?.stops?.length) return;
+    makeRoute();
+  }, [nationalJourney.active,nationalJourney.status,busy,municipalityLoadStatus,municipalityRoutePlan,currentLocation,customGoal]);
+  useEffect(() => {
+    if (!nationalJourney.active || nationalJourney.status !== 'ready' || !route.length || running || busy) return;
+    runStartedAtRef.current = Date.now() - elapsed*1000;
+    setMapView('follow');
+    setRunning(true);
+    setNationalJourney(previous=>({...previous,status:'running'}));
+  }, [nationalJourney.active,nationalJourney.status,route.length,running,busy]);
+  useEffect(() => {
+    if (!nationalJourney.active || !running) return;
+    const timer = setInterval(() => {
+      setNationalJourney(previous=>({...previous,drivingSeconds:Math.min(10800,(Number(previous.drivingSeconds)||0)+1)}));
+    },1000);
+    return () => clearInterval(timer);
+  }, [nationalJourney.active,running]);
+  useEffect(() => {
+    if (!nationalJourney.active || !running || nationalJourney.drivingSeconds < 10800) return;
+    runStartedAtRef.current = null;
+    setRunning(false);
+    setNationalJourney(previous=>({...previous,status:'paused'}));
+    setRouteInfoMessage('⏸️ 3時間走行したので全国ルートを一時停止したよ。「再開する」を押すと続きから走るよ。');
+  }, [nationalJourney.active,running,nationalJourney.drivingSeconds]);
   async function searchAddress() {
     if (running) { setAddressMessage('ドライブ中はルート検索できないよ。ドライブ終了後に検索してね。'); return; }
     const query = addressQuery.trim();
@@ -1620,6 +1649,74 @@ function App() {
     else { setExitIC(selected); setExitQuery(item.name); setExitResults([]); }
     setIcMessage('ICを設定したよ');
   }
+  function stopNationalJourney() {
+    runStartedAtRef.current = null;
+    setRunning(false);
+    setNationalJourney({active:false,index:0,drivingSeconds:0,status:'inactive'});
+    setRouteInfoMessage('全国ルートを停止したよ。通常のドライブに戻れるよ。');
+  }
+  function startNationalJourney() {
+    if (!municipalityRoutePlan?.stops?.length || busy) return;
+    const tokyo = {name:'東京駅',region:'東京都',lat:35.6812,lon:139.7671,address:'東京都千代田区丸の内1丁目'};
+    const first = municipalityRoutePlan.stops[0];
+    runStartedAtRef.current = null;
+    setRunning(false);
+    setCurrentLocation(tokyo);
+    setFrom('東京駅');
+    setTo(first.prefecture+' '+first.municipality);
+    setCustomGoal({name:first.prefecture+' '+first.municipality,region:first.prefecture,lat:first.lat,lon:first.lon,address:first.prefecture+' '+first.municipality});
+    setRoute([]);
+    setRouteKm(0);
+    setRoadProfile(null);
+    setRouteTransport('road');
+    setElapsed(0);
+    setMotionElapsed(0);
+    setRouteElapsedOffset(0);
+    setDistanceBeforeReroute(0);
+    setNationalJourney({active:true,index:0,drivingSeconds:0,status:'preparing'});
+    setMapView('follow');
+    setError('');
+    setRouteInfoMessage('東京駅から全国ルートを準備中…');
+  }
+  function completeNationalJourneyLeg() {
+    if (!nationalJourney.active || !municipalityRoutePlan?.stops?.length) return false;
+    runStartedAtRef.current = null;
+    setRunning(false);
+    const stops = municipalityRoutePlan.stops;
+    const index = Math.max(0,Number(nationalJourney.index)||0);
+    const arrived = index < stops.length ? stops[index] : null;
+    const tokyo = {name:'東京駅',region:'東京都',lat:35.6812,lon:139.7671,address:'東京都千代田区丸の内1丁目'};
+    const arrivedLocation = arrived
+      ? {name:arrived.prefecture+' '+arrived.municipality,region:arrived.prefecture,lat:arrived.lat,lon:arrived.lon,address:arrived.prefecture+' '+arrived.municipality}
+      : tokyo;
+    let nextIndex;
+    if (index < stops.length-1) nextIndex = index+1;
+    else if (index === stops.length-1) nextIndex = stops.length;
+    else nextIndex = 0;
+    const next = nextIndex < stops.length ? stops[nextIndex] : tokyo;
+    setCurrentLocation(arrivedLocation);
+    setFrom(arrivedLocation.name);
+    setTo(next.name || (next.prefecture+' '+next.municipality));
+    setCustomGoal(nextIndex < stops.length
+      ? {name:next.prefecture+' '+next.municipality,region:next.prefecture,lat:next.lat,lon:next.lon,address:next.prefecture+' '+next.municipality}
+      : tokyo);
+    setRoute([]);
+    setRouteKm(0);
+    setRoadProfile(null);
+    setRouteTransport('road');
+    setElapsed(0);
+    setMotionElapsed(0);
+    setRouteElapsedOffset(0);
+    setDistanceBeforeReroute(0);
+    setNationalJourney(previous=>({...previous,index:nextIndex,drivingSeconds:nextIndex===0?0:previous.drivingSeconds,status:'preparing'}));
+    setRouteInfoMessage(nextIndex===0
+      ? '東京駅に一周して戻ったよ。次の周回を準備中…'
+      : nextIndex===stops.length
+        ? '全国の市区町村を巡ったよ！東京駅への帰路を準備中…'
+        : '次の市区町村へ進むよ。ルートを準備中…');
+    return true;
+  }
+
   async function makeRoute() {
     if (running) { setRouteInfoMessage('ドライブ中はルート検索できないよ。到着またはリタイア後に新しいルートを設定してね。'); return; }
     if (routeSearchLockRef.current) return;
@@ -1720,6 +1817,8 @@ function App() {
       setRoute(coords);
       setRouteKm(distanceKm);
       setRoadProfile(profile);
+      setRouteTransport('road');
+      if (nationalJourney.active) setNationalJourney(previous=>({...previous,status:'ready'}));
       setRouteElapsedOffset(wasRunning ? elapsedAtSearch : 0);
       setDistanceBeforeReroute(distanceAtSearch);
       if (wasRunning) setRouteInfoMessage('ドライブを継続中！現在地から新しいルートに切り替えたよ。');
@@ -1741,8 +1840,34 @@ function App() {
       }
       if (wasRunning) setRouteInfoMessage('ドライブを継続中！現在地から新しいルートに切り替えたよ。');
     } catch(e) {
-      setError(e.message||'道路ルートを取得できませんでした。通信を確認して、もう一度試してね。');
-      setRouteInfoMessage('');
+      const message = e.message || '道路ルートを取得できませんでした。通信を確認して、もう一度試してね。';
+      const canUseGameFerry = nationalJourney.active && !/接続できません|通信|サービスに接続/i.test(message);
+      if (canUseGameFerry) {
+        const distanceKm = kmBetween({lat:routeStart.lat,lon:routeStart.lon},{lat:goal.lat,lon:goal.lon});
+        if (Number.isFinite(distanceKm) && distanceKm > 0) {
+          const points = Array.from({length:41},(_,index)=>{
+            const t=index/40;
+            return [routeStart.lat+(goal.lat-routeStart.lat)*t,routeStart.lon+(goal.lon-routeStart.lon)*t];
+          });
+          setRoute(points);
+          setRouteKm(distanceKm);
+          setRoadProfile({totals:{highway:0,main:0,local:0},segments:[{distanceKm,speed:35}],seconds:distanceKm/35*3600});
+          setRouteTransport('ferry');
+          setRouteElapsedOffset(0);
+          setDistanceBeforeReroute(0);
+          setNationalJourney(previous=>({...previous,status:'ready'}));
+          setError('');
+          setRouteInfoMessage('⛴️ 道路ルートが見つからなかったため、ゲーム内の仮航路に切り替えたよ。海上を結ぶ表示用ルートで、実際のフェリー航路・時刻表とは異なるよ。');
+        } else {
+          setError(message);
+          setNationalJourney(previous=>({...previous,status:'paused'}));
+          setRouteInfoMessage('航路の距離を計算できなかったよ。位置データを確認してね。');
+        }
+      } else {
+        setError(message);
+        if (nationalJourney.active) setNationalJourney(previous=>({...previous,status:'paused'}));
+        setRouteInfoMessage('');
+      }
     } finally { routeSearchLockRef.current = false; setBusy(false); }
   }
   function cancelRouteDisplay() {
@@ -1929,7 +2054,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
-              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:'#9bb0c4',weight:6,opacity:.75}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:'#42c7e8',weight:6,opacity:.95}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></StableCarMarker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地</Popup></StableCarMarker>{friendMarkers}</>}
+              {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:routeTransport==='ferry'?'#3b82f6':'#9bb0c4',weight:6,opacity:.8,dashArray:routeTransport==='ferry'?'10 10':undefined}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:routeTransport==='ferry'?'#7dd3fc':'#42c7e8',weight:6,opacity:.95,dashArray:routeTransport==='ferry'?'7 9':undefined}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></StableCarMarker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地</Popup></StableCarMarker>{friendMarkers}</>}
             </MapContainer>
             
             {route.length>0 && <div className="map-view-switch" role="group" aria-label="地図表示切り替え">
@@ -1946,7 +2071,7 @@ function App() {
       <aside className="side-column">
         <div className="panel trip-panel"><div className="panel-title"><span className="panel-icon">🧭</span><div><h2>ドライブルート</h2><p>行き先を決めよう</p></div></div>
           {running && <p className="address-message" role="status" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>🔒 ドライブ中はルート検索をロック中。到着またはリタイア後に新しいルートを設定できるよ。</p>}
-          <fieldset disabled={running || busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+          <fieldset disabled={running || busy || nationalJourney.active} style={{border:0,padding:0,margin:0,minWidth:0}}>
           {currentLocation && <div className="current-departure"><span>現在の出発地</span><strong>📍 {currentLocation.name}</strong><small>前の目的地から旅を続けているよ</small><button type="button" onClick={restartJourney} disabled={running}>旅のスタート地点を設定し直す</button></div>}
           <div className="route-connector"><span></span><small>TO</small><span></span></div>
           <label>ルートの決め方<select value={routeMode} onChange={e=>setRouteMode(e.target.value)}>{routeModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
@@ -1996,8 +2121,8 @@ function App() {
           </fieldset>
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、リタイアするまで走行！</p></div></div>
-          <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>
-          <div className="timer-actions"><button className="start-btn" onClick={()=>{runStartedAtRef.current=Date.now()-elapsed*1000;setMapView('follow');setRunning(true);}} disabled={!route.length||running}>🚙 出発する</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
+          <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{nationalJourney.active?'全国ルート '+(nationalJourney.index+1)+' / '+(municipalityRoutePlan?.totalStops||0)+' 地点・'+(running?'走行中':nationalJourney.status==='paused'?'3時間休憩中':'次区間を準備中'):running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>{nationalJourney.active&&<p className="address-message">⏱️ 3時間休憩まで：{Math.max(0,Math.ceil((10800-nationalJourney.drivingSeconds)/60))}分</p>}
+          <div className="timer-actions"><button className="start-btn" onClick={()=>{if(nationalJourney.active){if(nationalJourney.status==='paused')setNationalJourney(previous=>({...previous,status:'ready'}));return;}runStartedAtRef.current=Date.now()-elapsed*1000;setMapView('follow');setRunning(true);}} disabled={!route.length||running||busy||(nationalJourney.active&&nationalJourney.status!=='paused')}>{nationalJourney.active?(nationalJourney.status==='paused'?'▶ 再開する':'🚙 全国ルート走行中'):'🚙 出発する'}</button><button className="pause-btn" onClick={retireTrip} disabled={!running}>リタイア</button></div>
           <div className="speed-summary"><strong>道路別の設定速度</strong><span>高速 80 km/h ・ 国道/県道 60 km/h ・ その他 45 km/h</span></div>
           {routeKm>0&&<div className="progress-block"><div className="progress-label"><span>目的地までの進捗</span><strong>{progress.toFixed(1)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{width:`${progress}%`}}/></div><div className="progress-foot"><span>残り約 {Math.ceil(eta/60)} 分</span><span>{goal.name} 到着予定</span></div></div>}
           {routeKm>0&&running&&earnedKm>=routeKm&&<p className="address-message">目的地に到着しました！旅の記録を保存しています。</p>}
@@ -2103,7 +2228,12 @@ function App() {
                     <small style={{whiteSpace:'nowrap',color:stop.transport==='ferry-candidate'?'#75c8e8':'#aebdca'}}>{stop.transport==='ferry-candidate'?'⛴ 航路確認':'🚗 道路候補'}・約{Math.round(stop.fromDistanceKm)}km</small>
                   </div>)}
                 </div>
-                <small>※現在は訪問順の試作段階。道路区間は道路ルート検索で接続可否を確認し、接続できない区間のみ航路として正式設定するよ。</small>
+                <small>道路区間は次の目的地へ進む直前に検索し、道路がつながらない場合はゲーム内の仮航路（青い破線）に切り替えるよ。実際のフェリー便・時刻表を示すものではないよ。</small>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
+                  <button type="button" className="primary-btn" onClick={startNationalJourney} disabled={!municipalityRoutePlan.stops.length||municipalityLoadStatus!=='ready'||busy||nationalJourney.active}>🚉 東京駅から全国ルートを開始</button>
+                  {nationalJourney.active&&<button type="button" className="gacha-back" onClick={stopNationalJourney}>全国ルートを停止</button>}
+                </div>
+                {nationalJourney.active&&<small>現在：{nationalJourney.index<municipalityRoutePlan.stops.length?(municipalityRoutePlan.stops[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan.stops[nationalJourney.index]?.municipality):'東京駅へ帰還中'} ・ {nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}</small>}
               </div>}
               <div className="gacha-filter-row" style={{margin:'14px 0'}}>
                 <select value={municipalityPrefFilter} onChange={event=>setMunicipalityPrefFilter(event.target.value)} aria-label="都道府県で絞り込み">

@@ -1437,7 +1437,7 @@ function App() {
     return () => clearInterval(timer);
   }, [nationalJourney.active,running]);
   useEffect(() => {
-    if (!nationalJourney.active || !running || nationalJourney.drivingSeconds < 10800) return;
+    if (!nationalJourney.active || !running || nationalJourney.drivingSeconds < 10800 || (routeKm > 0 && elapsed - routeElapsedOffset >= routeSeconds)) return;
     runStartedAtRef.current = null;
     setRunning(false);
     setNationalJourney(previous=>({...previous,status:'paused'}));

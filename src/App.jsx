@@ -348,6 +348,42 @@ const municipalityGeometryBounds = geometry => {
   visit(geometry.coordinates);
   return minLat<=maxLat?{minLat,maxLat,minLon,maxLon}:null;
 };
+const municipalityRepresentativePoint = geometry => {
+  const bounds=municipalityGeometryBounds(geometry);
+  if(!bounds)return null;
+  // Use the center of the geographic bounds as a stable first-pass waypoint.
+  return {lat:(bounds.minLat+bounds.maxLat)/2,lon:(bounds.minLon+bounds.maxLon)/2};
+};
+const buildMunicipalityRoutePlan = (master,features) => {
+  const byId=new Map();
+  for(const feature of features||[]){
+    const names=municipalityFeatureNames(feature);
+    const id=municipalityKey(names);
+    if(!id||byId.has(id))continue;
+    const point=municipalityRepresentativePoint(feature.geometry);
+    if(point)byId.set(id,{...names,id,...point});
+  }
+  const remaining=master.map(item=>byId.get(item.id)).filter(Boolean);
+  const ordered=[];
+  let current={lat:35.6812,lon:139.7671,name:'東京駅'};
+  const distance=(a,b)=>{
+    const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad;
+    const x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+    return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+  };
+  while(remaining.length){
+    let bestIndex=0,bestDistance=Infinity;
+    for(let i=0;i<remaining.length;i++){
+      const d=distance(current,remaining[i]);
+      if(d<bestDistance){bestDistance=d;bestIndex=i;}
+    }
+    const next=remaining.splice(bestIndex,1)[0];
+    ordered.push({...next,fromDistanceKm:bestDistance,transport:bestDistance>=35?'ferry-candidate':'road-candidate'});
+    current=next;
+  }
+  const returnDistance=distance(current,{lat:35.6812,lon:139.7671});
+  return {start:{name:'東京駅',lat:35.6812,lon:139.7671},stops:ordered,returnDistanceKm:returnDistance,totalStops:ordered.length};
+};
 const loadMunicipalityVisitedState = () => {
   try {
     const saved=JSON.parse(safeRead('sd_municipality_visited','null'));
@@ -960,6 +996,7 @@ function App() {
   const [footprintNow,setFootprintNow] = useState(Date.now());
   const [municipalityFeatures,setMunicipalityFeatures] = useState([]);
   const [municipalityMaster,setMunicipalityMaster] = useState([]);
+  const [municipalityRoutePlan,setMunicipalityRoutePlan] = useState(null);
   const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
   const municipalityVisitedRef = useRef(municipalityVisitedData);
   municipalityVisitedRef.current=municipalityVisitedData;
@@ -998,6 +1035,7 @@ function App() {
         );
         setMunicipalityFeatures(features);
         setMunicipalityMaster(master);
+        setMunicipalityRoutePlan(buildMunicipalityRoutePlan(master,features));
         setMunicipalityLoadStatus('ready');
       })
       .catch(()=>{
@@ -2016,6 +2054,19 @@ function App() {
                 {municipalityLoadStatus==='error'&&<small>行政区域データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
                 {municipalityLoadStatus==='ready'&&<small>走行中に車が自治体の区域へ入ると、自動で初訪問として記録するよ。既に訪問した場所は再カウントしないよ。</small>}
               </div>
+              {municipalityRoutePlan&&<div className="specialty-progress-panel" style={{marginTop:12}}>
+                <strong>🚙 東京駅発・全国一筆書きルート（試作）</strong>
+                <span>{municipalityRoutePlan.totalStops.toLocaleString('ja-JP')} 市区町村を重複なしで巡る順番を作成</span>
+                <small>市区町村の代表地点を使い、現在地から最も近い未訪問地点を順に選ぶ仮ルートだよ。東京駅へ戻る周回ルート。</small>
+                <small>道路が接続しない区間は航路に切り替える設計。直線距離35km以上は航路確認候補として表示するよ。</small>
+                <div style={{maxHeight:260,overflowY:'auto',marginTop:8}}>
+                  {municipalityRoutePlan.stops.slice(0,12).map((stop,index)=><div key={stop.id} style={{display:'flex',justifyContent:'space-between',gap:10,padding:'7px 0',borderBottom:'1px solid #26384b',fontSize:12}}>
+                    <span>{index+1}. {stop.prefecture} {stop.municipality}</span>
+                    <small style={{whiteSpace:'nowrap',color:stop.transport==='ferry-candidate'?'#75c8e8':'#aebdca'}}>{stop.transport==='ferry-candidate'?'⛴ 航路確認':'🚗 道路候補'}・約{Math.round(stop.fromDistanceKm)}km</small>
+                  </div>)}
+                </div>
+                <small>※現在は訪問順の試作段階。道路区間は道路ルート検索で接続可否を確認し、接続できない区間のみ航路として正式設定するよ。</small>
+              </div>}
               <div className="gacha-filter-row" style={{margin:'14px 0'}}>
                 <select value={municipalityPrefFilter} onChange={event=>setMunicipalityPrefFilter(event.target.value)} aria-label="都道府県で絞り込み">
                   <option value="all">すべての都道府県</option>

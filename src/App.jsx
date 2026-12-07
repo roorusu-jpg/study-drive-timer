@@ -976,6 +976,12 @@ function App() {
   const [recordColors, setRecordColors] = useState(() => { try { return JSON.parse(safeRead('sd_record_colors','{}')) || {}; } catch { return {}; } });
   const [recordSaving, setRecordSaving] = useState(false);
   const [recordMessage, setRecordMessage] = useState('');
+  const [studyReportOpen, setStudyReportOpen] = useState(false);
+  const [studyReportHours, setStudyReportHours] = useState('0');
+  const [studyReportMinutes, setStudyReportMinutes] = useState('30');
+  const [studyReportDate, setStudyReportDate] = useState(() => new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Tokyo'}));
+  const [studyReportSaving, setStudyReportSaving] = useState(false);
+  const [studyReportMessage, setStudyReportMessage] = useState('');
   const [recordsPeriod, setRecordsPeriod] = useState('7');
   const [selectedChartKey, setSelectedChartKey] = useState('');
   const [leaderboardPeriod, setLeaderboardPeriod] = useState('day');
@@ -2005,6 +2011,41 @@ function App() {
     } finally { setRecordSaving(false); }
   }
 
+  async function saveManualStudyReport() {
+    if (studyReportSaving) return;
+    const durationSeconds = (Math.max(0, Number(studyReportHours) || 0) * 3600) + (Math.max(0, Number(studyReportMinutes) || 0) * 60);
+    if (!durationSeconds || durationSeconds > 604800) {
+      setStudyReportMessage('勉強時間を1分以上、7日以内で入力してね。');
+      return;
+    }
+    if (!studyReportDate) {
+      setStudyReportMessage('勉強した日付を入力してね。');
+      return;
+    }
+    setStudyReportSaving(true);
+    setStudyReportMessage('');
+    try {
+      const endedAt = new Date(studyReportDate + 'T12:00:00+09:00').toISOString();
+      const response = await fetch('https://study-drive-presence-api.onrender.com/api/study-records', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          ownerId:sessionId, nickname:(nickname.trim() || ('ゲスト-' + sessionId.slice(0,4))),
+          durationSeconds, subject:recordSubject, location:recordLocation, note:recordNote,
+          fromName:'手動報告', toName:'勉強分析', distanceKm:0, endedAt
+        })
+      });
+      if (!response.ok) throw new Error('保存できませんでした');
+      const data = await response.json();
+      setRecordColors(previous=>{ const next={...previous,[data.record.id]:recordColor}; try { localStorage.setItem('sd_record_colors',JSON.stringify(next)); } catch {} return next; });
+      setStudyRecords(records=>[{...data.record,color:recordColor},...records].slice(0,500));
+      setStudyReportOpen(false);
+      setStudyReportHours('0'); setStudyReportMinutes('30');
+      setRecordLocation(''); setRecordNote('');
+    } catch {
+      setStudyReportMessage('保存に失敗したよ。通信を確認して、もう一度試してね。');
+    } finally { setStudyReportSaving(false); }
+  }
+
   function runGacha(count) {
     const cost=count*100;
     if(gachaData.studyPoints<cost){setGachaNotice('勉強ポイントが足りないよ');return;}
@@ -2485,6 +2526,7 @@ function App() {
         <div className="welcome"><div><p className="eyebrow">STUDY ANALYTICS</p><h1>勉強の<em>記録</em>を振り返ろう。</h1><p className="subcopy">日別・週別の勉強時間をチェック。</p></div><div className="road-art">📊</div></div>
                 <div className="panel" style={{padding:18,marginBottom:16}}>
           <div className="panel-title"><span className="panel-icon">📊</span><div><h2>勉強記録・分析</h2><p>ドライブごとの勉強時間を振り返ろう</p></div></div>
+          <button type="button" onClick={()=>{setStudyReportDate(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}));setStudyReportMessage('');setRecordSubject('国語');setRecordColor(RECORD_COLORS[0].value);setRecordLocation('');setRecordNote('');setStudyReportOpen(true);}} style={{width:'100%',marginTop:12,padding:13,border:0,borderRadius:10,background:'#e9a15d',color:'#182538',fontWeight:800,fontSize:14,cursor:'pointer'}}>＋ 勉強時間を報告</button>
           <div style={{display:'flex',gap:6,margin:'12px 0'}}>
             <button type="button" onClick={()=>setRecordsPeriod('7')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='7'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・7日</button>
             <button type="button" onClick={()=>setRecordsPeriod('30')} style={{flex:1,padding:9,borderRadius:9,border:0,background:recordsPeriod==='30'?'#e9a15d':'#24364d',color:'#fff',fontSize:12}}>日別・30日</button>
@@ -2522,6 +2564,38 @@ function App() {
 
       </section>
     </main>}
+    {studyReportOpen&&<div style={{position:'fixed',inset:0,zIndex:2100,background:'rgba(4,10,20,.84)',display:'grid',placeItems:'center',padding:16}}>
+      <div role="dialog" aria-modal="true" aria-label="勉強時間を報告" style={{width:'min(100%,480px)',maxHeight:'90vh',overflowY:'auto',background:'#14243a',color:'#f4f7fb',border:'1px solid #526176',borderRadius:18,padding:20,boxShadow:'0 20px 60px rgba(0,0,0,.45)'}}>
+        <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY TIME REPORT</div>
+        <h2 style={{margin:'6px 0 4px'}}>勉強時間を報告</h2>
+        <p style={{margin:'0 0 16px',color:'#b7c5d5',fontSize:13}}>ドライブを使わずに勉強した時間も記録できるよ。</p>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した日
+          <input type="date" value={studyReportDate} max={new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})} onChange={e=>setStudyReportDate(e.target.value)} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
+        </label>
+        <div style={{fontSize:13,marginBottom:6}}>勉強時間</div>
+        <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:12}}>
+          <label style={{flex:1,fontSize:12,color:'#b7c5d5'}}>時間<input type="number" min="0" max="168" value={studyReportHours} onChange={e=>setStudyReportHours(e.target.value)} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:5,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/></label>
+          <label style={{flex:1,fontSize:12,color:'#b7c5d5'}}>分<input type="number" min="0" max="59" value={studyReportMinutes} onChange={e=>setStudyReportMinutes(e.target.value)} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:5,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/></label>
+        </div>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した項目
+          <select value={recordSubject} onChange={e=>{setRecordSubject(e.target.value);const selected=RECORD_COLORS.find(c=>c.name===e.target.value);if(selected)setRecordColor(selected.value);}} style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}>
+            {RECORD_COLORS.map(subject=><option key={subject.value} value={subject.name}>{subject.name}</option>)}
+          </select>
+        </label>
+        <div style={{marginBottom:14}}><div style={{fontSize:13,marginBottom:8}}>グラフの色</div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{RECORD_COLORS.map(color=><button key={color.value} type="button" aria-label={color.name} title={color.name} onClick={()=>setRecordColor(color.value)} style={{width:34,height:34,borderRadius:50,background:color.value,border:recordColor===color.value?'3px solid #fff':'2px solid #526176',cursor:'pointer'}}/>)}<span style={{alignSelf:'center',fontSize:12,color:'#b7c5d5'}}>{RECORD_COLORS.find(color=>color.value===recordColor)?.name}</span></div></div>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>勉強した場所（任意）
+          <input value={recordLocation} onChange={e=>setRecordLocation(e.target.value)} maxLength={200} placeholder="例：自宅、図書館、学校" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff'}}/>
+        </label>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>メモ（任意）
+          <textarea value={recordNote} onChange={e=>setRecordNote(e.target.value)} maxLength={500} rows={3} placeholder="勉強した内容や進み具合など" style={{display:'block',width:'100%',boxSizing:'border-box',marginTop:6,padding:11,borderRadius:8,border:'1px solid #526176',background:'#0d1929',color:'#fff',resize:'vertical'}}/>
+        </label>
+        {studyReportMessage&&<p style={{color:'#ffbd8a',fontSize:13}}>{studyReportMessage}</p>}
+        <div style={{display:'flex',gap:8,marginTop:16}}>
+          <button type="button" disabled={studyReportSaving} onClick={saveManualStudyReport} style={{flex:1,padding:12,border:0,borderRadius:9,background:'#e9a15d',color:'#182538',fontWeight:700}}>{studyReportSaving?'保存中…':'報告を保存'}</button>
+          <button type="button" disabled={studyReportSaving} onClick={()=>setStudyReportOpen(false)} style={{padding:12,border:'1px solid #718096',borderRadius:9,background:'transparent',color:'#d8e1ec'}}>キャンセル</button>
+        </div>
+      </div>
+    </div>}
     {pendingTrip&&<div style={{position:'fixed',inset:0,zIndex:2000,background:'rgba(4,10,20,.82)',display:'grid',placeItems:'center',padding:16}}>
       <div role="dialog" aria-modal="true" aria-label="勉強記録" style={{width:'min(100%,480px)',maxHeight:'90vh',overflowY:'auto',background:'#14243a',color:'#f4f7fb',border:'1px solid #526176',borderRadius:18,padding:20,boxShadow:'0 20px 60px rgba(0,0,0,.45)'}}>
         <div style={{fontSize:12,color:'#f2b477',letterSpacing:2}}>STUDY SESSION COMPLETE</div>

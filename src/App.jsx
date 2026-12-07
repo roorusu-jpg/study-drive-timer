@@ -1907,38 +1907,17 @@ function App() {
     } catch(e) {
       const message = e.message || '道路ルートを取得できませんでした。通信を確認して、もう一度試してね。';
       const fallbackDistanceKm = kmBetween({lat:routeStart.lat,lon:routeStart.lon},{lat:goal.lat,lon:goal.lon});
-      // Never draw a short straight line as a road. A fallback line is reserved
-      // for long sea-crossing candidates only; short failed road legs pause safely.
-      const canUseGameFerry = nationalJourney.active && fallbackDistanceKm >= 35 && !/接続できません|通信|サービスに接続/i.test(message);
-      if (canUseGameFerry) {
-        const distanceKm = fallbackDistanceKm;
-        if (Number.isFinite(distanceKm) && distanceKm > 0) {
-          const points = Array.from({length:41},(_,index)=>{
-            const t=index/40;
-            return [routeStart.lat+(goal.lat-routeStart.lat)*t,routeStart.lon+(goal.lon-routeStart.lon)*t];
-          });
-          setRoute(points);
-          setRouteKm(distanceKm);
-          setRoadProfile({totals:{highway:0,main:0,local:0},segments:[{distanceKm,speed:35}],seconds:distanceKm/35*3600});
-          setRouteTransport('ferry');
-          setRouteElapsedOffset(0);
-          setDistanceBeforeReroute(0);
-          setNationalJourney(previous=>({...previous,status:wasRunning ? 'running' : 'ready'}));
-          setError('');
-          setRouteInfoMessage('⛴️ 道路ルートが見つからなかったため、ゲーム内の仮航路に切り替えたよ。海上を結ぶ表示用ルートで、実際のフェリー航路・時刻表とは異なるよ。');
-        } else {
-          setError(message);
-          setNationalJourney(previous=>({...previous,status:'paused'}));
-          setRouteInfoMessage('航路の距離を計算できなかったよ。位置データを確認してね。');
-        }
+      // 道路検索に失敗しただけでは、陸上区間を直線で結ばない。
+      // 航路は島しょ部などの対象区間を明示的に判定できるようになるまで、
+      // 誤った直線移動を避けて安全に停止する。
+      setError(message);
+      if (nationalJourney.active) {
+        runStartedAtRef.current = null;
+        setRunning(false);
+        setNationalJourney(previous=>({...previous,status:'paused'}));
+        setRouteInfoMessage('⚠️ 道路ルートを取得できなかったため停止したよ。直線で道路の代わりに進むことはしないよ。位置を道路に合わせて再検索する必要があるよ。');
       } else {
-        setError(message);
-        if (nationalJourney.active) {
-          runStartedAtRef.current = null;
-          setRunning(false);
-          setNationalJourney(previous=>({...previous,status:'paused'}));
-        }
-        setRouteInfoMessage('');
+        setRouteInfoMessage('道路ルートを取得できなかったよ。出発地・目的地を確認してね。');
       }
     } finally { routeSearchLockRef.current = false; setBusy(false); }
   }

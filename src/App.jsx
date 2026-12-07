@@ -219,6 +219,7 @@ const safeHistory = () => {
   }
 };
 const SPEEDS = { highway: 80, main: 60, local: 45 };
+const PREFECTURE_ORDER = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 
 const MUNICIPALITY_BOUNDARY_URL = 'https://geo.maderaojen.me/datasets/jp-municipalities/releases/v1/2026-08-04.1/data.geojson';
 const MUNICIPALITY_SPECIALTIES = [
@@ -329,6 +330,29 @@ const municipalityFeatureNames = feature => {
     prefecture:String(p.N03_003||p.prefecture||p.prefecture_name||p.PREF_NAME||'').trim(),
     municipality:String(p.N03_004||p.municipality||p.municipality_name||p.city||p.CITY_NAME||'').trim()
   };
+};
+const municipalityKey = names => names?.prefecture && names?.municipality ? names.prefecture+'::'+names.municipality : '';
+const municipalityGeometryBounds = geometry => {
+  if(!geometry?.coordinates)return null;
+  let minLat=90,maxLat=-90,minLon=180,maxLon=-180;
+  const visit=node=>{
+    if(!Array.isArray(node))return;
+    if(typeof node[0]==='number'&&typeof node[1]==='number'){
+      const [lon,lat]=node;
+      minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
+      minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);
+      return;
+    }
+    node.forEach(visit);
+  };
+  visit(geometry.coordinates);
+  return minLat<=maxLat?{minLat,maxLat,minLon,maxLon}:null;
+};
+const loadMunicipalityVisitedState = () => {
+  try {
+    const saved=JSON.parse(safeRead('sd_municipality_visited','null'));
+    return {earned:Array.isArray(saved?.earned)?[...new Set(saved.earned.map(String))]:[]};
+  } catch { return {earned:[]}; }
 };
 
 
@@ -935,6 +959,12 @@ function App() {
   const [footprintMarks,setFootprintMarks] = useState([]);
   const [footprintNow,setFootprintNow] = useState(Date.now());
   const [municipalityFeatures,setMunicipalityFeatures] = useState([]);
+  const [municipalityMaster,setMunicipalityMaster] = useState([]);
+  const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
+  const municipalityVisitedRef = useRef(municipalityVisitedData);
+  municipalityVisitedRef.current=municipalityVisitedData;
+  const [municipalityPrefFilter,setMunicipalityPrefFilter] = useState('all');
+  const [municipalitySearch,setMunicipalitySearch] = useState('');
   const [municipalityLoadStatus,setMunicipalityLoadStatus] = useState('loading');
   const [municipalityReload,setMunicipalityReload] = useState(0);
   const [municipalitySpecialtyData,setMunicipalitySpecialtyData] = useState(loadMunicipalitySpecialtyState);
@@ -951,13 +981,23 @@ function App() {
       .then(response=>{if(!response.ok)throw new Error('boundary download failed');return response.json();})
       .then(data=>{
         if(!active)return;
-        const features=Array.isArray(data.features)?data.features:[];
-        const relevant=features.filter(feature=>{
+        const sourceFeatures=Array.isArray(data.features)?data.features:[];
+        const features=sourceFeatures
+          .filter(feature=>municipalityKey(municipalityFeatureNames(feature))&&feature.geometry)
+          .map(feature=>({...feature,_bounds:municipalityGeometryBounds(feature.geometry)}));
+        if(!features.length)throw new Error('municipality boundaries were empty');
+        const masterMap=new Map();
+        features.forEach(feature=>{
           const names=municipalityFeatureNames(feature);
-          return MUNICIPALITY_SPECIALTIES.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality)||MUNICIPALITY_GOURMETS.some(item=>item.prefecture===names.prefecture&&item.municipality===names.municipality);
+          const id=municipalityKey(names);
+          if(!masterMap.has(id))masterMap.set(id,{id,prefecture:names.prefecture,municipality:names.municipality});
         });
-        if(!relevant.length)throw new Error('municipality names did not match');
-        setMunicipalityFeatures(relevant);
+        const master=[...masterMap.values()].sort((a,b)=>
+          PREFECTURE_ORDER.indexOf(a.prefecture)-PREFECTURE_ORDER.indexOf(b.prefecture)||
+          a.municipality.localeCompare(b.municipality,'ja')
+        );
+        setMunicipalityFeatures(features);
+        setMunicipalityMaster(master);
         setMunicipalityLoadStatus('ready');
       })
       .catch(()=>{
@@ -971,6 +1011,26 @@ function App() {
   useEffect(()=>{
     try{localStorage.setItem('sd_municipality_gourmets',JSON.stringify(municipalityGourmetData));}catch{}
   },[municipalityGourmetData]);
+  useEffect(()=>{
+    try{localStorage.setItem('sd_municipality_visited',JSON.stringify(municipalityVisitedData));}catch{}
+  },[municipalityVisitedData]);
+  useEffect(()=>{
+    if(!running||municipalityLoadStatus!=='ready'||!municipalityFeatures.length)return;
+    const [lat,lon]=currentPoint||[];
+    if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+    const feature=municipalityFeatures.find(candidate=>{
+      const b=candidate._bounds;
+      return b&&lat>=b.minLat&&lat<=b.maxLat&&lon>=b.minLon&&lon<=b.maxLon&&pointInGeometry([lat,lon],candidate.geometry);
+    });
+    if(!feature)return;
+    const names=municipalityFeatureNames(feature);
+    const id=municipalityKey(names);
+    if(!id||municipalityVisitedRef.current.earned.includes(id))return;
+    const earned=[...municipalityVisitedRef.current.earned,id];
+    municipalityVisitedRef.current={earned};
+    setMunicipalityVisitedData({earned});
+    setGachaNotice('🗾 '+names.prefecture+' '+names.municipality+' を初訪問！全国市区町村図鑑に記録したよ。');
+  },[running,currentPoint,municipalityLoadStatus,municipalityFeatures]);
   useEffect(()=>{
     if(running||municipalityLoadStatus!=='ready')return;
     const tick=()=>{
@@ -1893,7 +1953,7 @@ function App() {
         {gachaTab==='shop'&&<section className="gacha-panel"><div className="gacha-section-title"><div><h2>交換ショップ</h2><p>交換ポイントで好きなアイテムを入手しよう。</p></div><strong>{gachaData.exchangePoints.toLocaleString('ja-JP')} pt</strong></div><div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡']].map(([value,label])=><button key={value} type="button" className={shopCategory===value?'active':''} onClick={()=>setShopCategory(value)}>{label}</button>)}</div><div className="gacha-item-grid">{ITEM_CATALOG.filter(item=>shopCategory==='all'||item.type===shopCategory).sort((a,b)=>RARITY_ORDER.indexOf(a.rarity)-RARITY_ORDER.indexOf(b.rarity)).map(item=>{const owned=gachaData.ownedItems.includes(item.id);const price=RARITY_META[item.rarity].cost;return <div className="gacha-item-card shop-card" key={item.id} style={{'--item-color':item.color}}><span className="gacha-rarity" style={{color:RARITY_META[item.rarity].color}}>{item.rarity}</span><ItemArtwork item={item}/><strong>{item.name}</strong><small>{ITEM_TYPE_LABEL[item.type]}</small><em>{price.toLocaleString('ja-JP')} 交換pt</em><button type="button" disabled={owned||gachaData.exchangePoints<price} onClick={()=>buyShopItem(item)}>{owned?'所持済み':'交換する'}</button></div>})}</div></section>}
         {gachaTab==='collection'&&<section className="gacha-panel">
           <div className="gacha-section-title"><div><h2>コレクション</h2><p>獲得した車・アイテムと、走行距離で解放した称号を確認しよう。</p></div><strong>{gachaData.ownedItems.length} アイテム · {municipalitySpecialtyData.earned.length} 地域ブランド · {municipalityGourmetData.earned.length} グルメ · {DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length} 称号</strong></div>
-          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['specialties','🗾 特産品'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
+          <div className="gacha-filter-row">{[['all','すべて'],['car','🚗 車'],['frame','ネームフレーム'],['aura','オーラ'],['trail','足跡'],['specialties','🗾 特産品'],['municipalities','🗾 市区町村'],['titles','🏆 称号']].map(([value,label])=><button key={value} type="button" className={collectionCategory===value?'active':''} onClick={()=>setCollectionCategory(value)}>{label}</button>)}</div>
           {collectionCategory==='specialties' ? (
             <div>
               <div className="gacha-filter-row" style={{margin:'14px 0'}}>{[['brands','🏷️ 地域ブランド図鑑'],['gourmets','🍜 グルメ図鑑']].map(([value,label])=><button key={value} type="button" className={specialtyBook===value?'active':''} onClick={()=>setSpecialtyBook(value)}>{label}</button>)}</div>
@@ -1941,6 +2001,35 @@ function App() {
                 })}</div>
               </>}
               <p className="specialty-attribution">行政区域データ：国土数値情報（国土交通省）を加工したGeoJSON。データ出典・利用条件は <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noreferrer">国土交通省の行政区域データ</a> を参照。</p>
+            </div>
+          ) : collectionCategory==='municipalities' ? (
+            <div>
+              <div className="specialty-progress-panel">
+                <strong>🗾 全国市区町村・訪問図鑑</strong>
+                <span>{municipalityVisitedData.earned.length.toLocaleString('ja-JP')} / {municipalityMaster.length.toLocaleString('ja-JP')} 件訪問</span>
+                <div className="specialty-progress-track"><i style={{width:(municipalityMaster.length?municipalityVisitedData.earned.length/municipalityMaster.length*100:0)+'%'}}/></div>
+                {municipalityLoadStatus==='loading'&&<small>全国の行政区域データを読み込み中…</small>}
+                {municipalityLoadStatus==='error'&&<small>行政区域データを読み込めなかったよ。通信を確認して再読み込みしてね。 <button type="button" onClick={()=>setMunicipalityReload(value=>value+1)}>再読み込み</button></small>}
+                {municipalityLoadStatus==='ready'&&<small>走行中に車が自治体の区域へ入ると、自動で初訪問として記録するよ。既に訪問した場所は再カウントしないよ。</small>}
+              </div>
+              <div className="gacha-filter-row" style={{margin:'14px 0'}}>
+                <select value={municipalityPrefFilter} onChange={event=>setMunicipalityPrefFilter(event.target.value)} aria-label="都道府県で絞り込み">
+                  <option value="all">すべての都道府県</option>
+                  {PREFECTURE_ORDER.map(prefecture=><option key={prefecture} value={prefecture}>{prefecture}</option>)}
+                </select>
+                <input value={municipalitySearch} onChange={event=>setMunicipalitySearch(event.target.value)} placeholder="市区町村名で検索" aria-label="市区町村名で検索"/>
+              </div>
+              <div className="gacha-item-grid">{municipalityMaster.filter(item=>(municipalityPrefFilter==='all'||item.prefecture===municipalityPrefFilter)&&(!municipalitySearch||item.municipality.includes(municipalitySearch))).map(item=>{
+                const visited=municipalityVisitedData.earned.includes(item.id);
+                return <div className={'gacha-item-card specialty-card '+(visited?'specialty-earned':'')} key={item.id} style={{'--item-color':visited?'#c5a46d':'#8294a5'}}>
+                  <span className="gacha-rarity">{visited?'VISITED':'NOT VISITED'}</span>
+                  <div className="specialty-mark">{visited?'✓':'📍'}</div>
+                  <strong>{item.municipality}</strong>
+                  <small>{item.prefecture}</small>
+                  <em>{visited?'✓ 訪問済み':'未訪問'}</em>
+                </div>;
+              })}</div>
+              <p className="specialty-attribution">行政区域データ：国土数値情報（国土交通省）2026年版を加工したGeoJSON。<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noreferrer">データ出典・利用条件</a>。</p>
             </div>
           ) : collectionCategory==='titles' ? (
             DISTANCE_TITLES.filter(([km])=>totalDistanceKm>=km).length===0

@@ -2039,9 +2039,10 @@ function App() {
     runStartedAtRef.current = null;
     setRunning(false);
     if (nationalJourney.active) {
-      setNationalJourney(previous=>({...previous,status:'paused'}));
+      // 休憩ボタンを押したら、次の走行に向けて3時間タイマーをゼロに戻す。
+      setNationalJourney(previous=>({...previous,drivingSeconds:0,status:'paused'}));
     }
-    setRouteInfoMessage('☕ 休憩中だよ。再開ボタンを押すと続きから走るよ。');
+    setRouteInfoMessage('☕ 休憩中だよ。3時間タイマーはリセット済み。再開すると0分から数え直すよ。');
   }
   function restartJourney() {
     if (!window.confirm('旅のスタート地点を設定し直す？現在の出発地点はリセットされるよ。')) return;

@@ -1036,7 +1036,10 @@ function App() {
     const tick=()=>{
       const [lat,lon]=currentPointRef.current||[];
       if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
-      const feature=municipalityFeatures.find(candidate=>pointInGeometry([lat,lon],candidate.geometry));
+      const feature=municipalityFeatures.find(candidate=>{
+        const b=candidate._bounds;
+        return b&&lat>=b.minLat&&lat<=b.maxLat&&lon>=b.minLon&&lon<=b.maxLon&&pointInGeometry([lat,lon],candidate.geometry);
+      });
       const names=feature?municipalityFeatureNames(feature):null;
       const specialty=names&&MUNICIPALITY_SPECIALTIES.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);
       const gourmet=names&&MUNICIPALITY_GOURMETS.find(candidate=>candidate.prefecture===names.prefecture&&candidate.municipality===names.municipality);

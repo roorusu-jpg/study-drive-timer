@@ -1719,8 +1719,9 @@ function App() {
   }
   function completeNationalJourneyLeg() {
     if (!nationalJourney.active || !municipalityRoutePlan?.stops?.length) return false;
-    runStartedAtRef.current = null;
-    setRunning(false);
+    // 市区町村への到着は旅の終了ではなく、次の区間への乗り継ぎ。
+    // 走行状態を維持したまま次区間のルートを準備する。
+    runStartedAtRef.current = Date.now();
     const stops = municipalityRoutePlan.stops;
     const index = Math.max(0,Number(nationalJourney.index)||0);
     const arrived = index < stops.length ? stops[index] : null;
@@ -1757,17 +1758,22 @@ function App() {
   }
 
   async function makeRoute() {
-    if (running) { setRouteInfoMessage('ドライブ中はルート検索できないよ。到着または休憩してから新しいルートを設定してね。'); return; }
+    const seamlessNationalContinuation = nationalJourney.active && nationalJourney.status === 'preparing' && running;
+    if (running && !seamlessNationalContinuation) { setRouteInfoMessage('ドライブ中はルート検索できないよ。到着または休憩してから新しいルートを設定してね。'); return; }
     if (routeSearchLockRef.current) return;
     const wasRunning = running;
     const elapsedAtSearch = wasRunning && runStartedAtRef.current !== null
       ? Math.max(elapsed, (Date.now() - runStartedAtRef.current) / 1000)
       : elapsed;
-    const positionAtSearch = wasRunning ? currentPointRef.current : [start.lat, start.lon];
-    const routeStart = wasRunning
-      ? { ...start, name: '現在地', lat: positionAtSearch[0], lon: positionAtSearch[1] }
-      : start;
-    const distanceAtSearch = wasRunning ? distanceBeforeReroute + earnedKm : 0;
+    const positionAtSearch = seamlessNationalContinuation && currentLocation
+      ? [currentLocation.lat, currentLocation.lon]
+      : wasRunning ? currentPointRef.current : [start.lat, start.lon];
+    const routeStart = seamlessNationalContinuation && currentLocation
+      ? { ...currentLocation, name: '現在地' }
+      : wasRunning
+        ? { ...start, name: '現在地', lat: positionAtSearch[0], lon: positionAtSearch[1] }
+        : start;
+    const distanceAtSearch = seamlessNationalContinuation ? 0 : wasRunning ? distanceBeforeReroute + earnedKm : 0;
     if(Math.abs(routeStart.lat-goal.lat)<0.00001 && Math.abs(routeStart.lon-goal.lon)<0.00001){setError('出発地と目的地を別々に選んでね');return;}
     routeSearchLockRef.current = true;
     if (!wasRunning) { setElapsed(0); setMotionElapsed(0); setRouteElapsedOffset(0); setDistanceBeforeReroute(0); }
@@ -1857,7 +1863,7 @@ function App() {
       setRouteKm(distanceKm);
       setRoadProfile(profile);
       setRouteTransport('road');
-      if (nationalJourney.active) setNationalJourney(previous=>({...previous,status:'ready'}));
+      if (nationalJourney.active) setNationalJourney(previous=>({...previous,status:wasRunning ? 'running' : 'ready'}));
       setRouteElapsedOffset(wasRunning ? elapsedAtSearch : 0);
       setDistanceBeforeReroute(distanceAtSearch);
       if (wasRunning) setRouteInfoMessage('ドライブを継続中！現在地から新しいルートに切り替えたよ。');
@@ -1894,7 +1900,7 @@ function App() {
           setRouteTransport('ferry');
           setRouteElapsedOffset(0);
           setDistanceBeforeReroute(0);
-          setNationalJourney(previous=>({...previous,status:'ready'}));
+          setNationalJourney(previous=>({...previous,status:wasRunning ? 'running' : 'ready'}));
           setError('');
           setRouteInfoMessage('⛴️ 道路ルートが見つからなかったため、ゲーム内の仮航路に切り替えたよ。海上を結ぶ表示用ルートで、実際のフェリー航路・時刻表とは異なるよ。');
         } else {
@@ -1904,7 +1910,11 @@ function App() {
         }
       } else {
         setError(message);
-        if (nationalJourney.active) setNationalJourney(previous=>({...previous,status:'paused'}));
+        if (nationalJourney.active) {
+          runStartedAtRef.current = null;
+          setRunning(false);
+          setNationalJourney(previous=>({...previous,status:'paused'}));
+        }
         setRouteInfoMessage('');
       }
     } finally { routeSearchLockRef.current = false; setBusy(false); }

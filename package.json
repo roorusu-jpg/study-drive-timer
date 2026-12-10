@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/nationalRoute/engine.test.js"
+    "test": "node --test src/nationalRoute/engine.test.js",
+    "build:national-route": "node scripts/build-national-route-manifest.js"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

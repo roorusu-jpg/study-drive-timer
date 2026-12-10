@@ -99,3 +99,6 @@ Official references:
 - MLIT N03 2026 dataset and its attributes/downloads: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html
 - e-Stat municipality code search and historical point-in-time lists: https://www.e-stat.go.jp/municipalities/cities
 - Geofabrik Japan OSM PBF download and update information: https://download.geofabrik.de/asia/japan/
+
+- Added `scripts/extract-municipalities-from-n03.py` to stream and deduplicate the official N03 GML ZIP by five-digit local-government code. Added a small fixture test proving Tokyo special wards remain included and designated-city wards do not become separate municipality stops.
+- Added the fixture test to the rebuild GitHub Actions workflow. The workflow has not yet reported a run for the latest commit; treat tests/build as pending until GitHub reports a completed result.

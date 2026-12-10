@@ -86,3 +86,16 @@ Example command:
 `npm run build:national-route -- data/municipalities.json data/routed-legs.json public/data/national-route.json`
 
 Important: this is a strict assembly/validation stage, not a route finder. It will not manufacture missing route geometry or guess ferry crossings. A routing backend still needs to generate and verify the routed legs from a road graph. The canonical catalog must be checked against MLIT N03 and the current official local-government code list, including a documented policy for Tokyo special wards and designated-city wards.
+
+## Official N03 municipality extraction
+The official N03 attribute definitions distinguish `N03_004` (municipalities and Tokyo special wards) from `N03_005` (administrative wards inside designated cities). The extractor therefore creates municipality records from `N03_004` + the five-digit `N03_007` code and does not create separate municipality stops from `N03_005`. This preserves Tokyo special wards while avoiding treating Osaka/Yokohama/etc. designated-city wards as independent municipalities.
+
+Run:
+`python3 scripts/extract-municipalities-from-n03.py N03-20260101_GML.zip data/municipalities.json`
+
+The script streams GML feature members from the ZIP, deduplicates by official five-digit code, checks name consistency, and emits a prefecture/code-sorted catalog. It has not yet been run against the 765.94MB official ZIP in this environment; the resulting record count still needs to be checked against e-Stat's time-specific municipality list before routing.
+
+Official references:
+- MLIT N03 2026 dataset and its attributes/downloads: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html
+- e-Stat municipality code search and historical point-in-time lists: https://www.e-stat.go.jp/municipalities/cities
+- Geofabrik Japan OSM PBF download and update information: https://download.geofabrik.de/asia/japan/

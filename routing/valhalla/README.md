@@ -123,3 +123,21 @@ Valhalla Docker documentation: https://github.com/valhalla/valhalla/blob/master/
 - Before using the output in MOTION, independently verify every snapped point is within its municipality, all roads are legal for cars, the visit order includes every municipality once, all island crossings are explicitly modeled, and the final leg returns to Tokyo Station.
 - Never enable the route in the app until the full manifest passes the existing route-engine validator and representative mainland/island cases have been reviewed.
 - Do not upload the PBF or graph tiles to GitHub or the frontend's static assets.
+
+### Explicit ferry input
+
+If a particular consecutive pair is a documented ferry connection, add an `explicitFerryLegs` object to the visit-points file. The key must be the exact ordered pair `FROM_ID->TO_ID`:
+
+```json
+{
+  "explicitFerryLegs": {
+    "island-code-a->island-code-b": {
+      "ferryRouteId": "operator-or-route-reference",
+      "distanceMeters": 12345,
+      "evidence": "Reviewed official ferry timetable/route source and terminal pair"
+    }
+  }
+}
+```
+
+The example values are placeholders, not a real ferry service. Ferry distance and evidence must be researched and reviewed before use. The generator skips road routing only for the exact declared pair; every other pair must return a drivable road route or generation stops.

@@ -1,0 +1,125 @@
+# MOTION Japan road graph pipeline
+
+This directory builds a **private, locally hosted Valhalla routing graph** from a versioned Geofabrik Japan OSM PBF, then generates real road polylines for the ordered municipality visit points.
+
+The pipeline is intentionally separate from the React app and Render production service. It does not run during a frontend build and does not call a public demo routing server.
+
+## Requirements
+
+- Docker Engine + Docker Compose
+- A workstation/server with several GB of free disk space beyond the input PBF; nationwide graph generation can require substantial RAM and disk.
+- A versioned Japan PBF from [Geofabrik Japan](https://download.geofabrik.de/asia/japan/).
+- Node.js 20 or later for the batch route generator.
+
+Geofabrik's current nationwide extract is approximately 2.4 GB. Download a dated snapshot rather than relying on a moving `latest` file so the generated route can be reproduced. Keep the PBF filename/date and its published checksum with the resulting manifest metadata.
+
+## 1. Prepare the OSM input
+
+From this directory:
+
+```sh
+mkdir -p data
+# Download a dated file from Geofabrik's Japan page into ./data.
+# Example filename pattern: japan-YYYYMMDD.osm.pbf
+# Verify it with the matching .md5 file published by Geofabrik.
+```
+
+Do not commit the PBF, Valhalla graph tiles, or generated route data to Git.
+
+## 2. Build and start the local graph
+
+The compose service mounts `./data` into Valhalla's `/custom_files`. Place exactly one selected Japan PBF in that directory, then run:
+
+```sh
+docker compose up -d
+docker compose logs -f valhalla
+```
+
+The scripted Valhalla image detects local PBF input, builds graph tiles and starts its HTTP service. The first build can take a long time. Wait until the container is healthy:
+
+```sh
+curl http://127.0.0.1:8002/status
+```
+
+The port is bound to loopback only. Do not expose this development routing service directly to the public internet.
+
+## 3. Prepare visit points
+
+Create `data/visit-points.json` using the canonical municipality catalog and a separately reviewed visit-point dataset:
+
+```json
+{
+  "sourceVersion": "MLIT-N03-2026-01-01",
+  "roadDatasetVersion": "Geofabrik Japan YYYY-MM-DD",
+  "startLocation": {
+    "id": "TOKYO_STATION",
+    "name": "東京駅",
+    "lat": 35.6812,
+    "lon": 139.7671
+  },
+  "municipalities": [
+    {
+      "id": "official-five-digit-code",
+      "name": "sample municipality",
+      "prefectureCode": "01",
+      "lat": 43.0,
+      "lon": 141.0
+    }
+  ]
+}
+```
+
+The coordinates above are illustrative only. Real visit points must be generated from municipality polygons and snapped to a legal drivable road. Do not use municipality centroids as final visit points without checking the snap distance and whether the snapped road is actually inside the intended municipality.
+
+The municipality array is the exact visit order. Its order must be selected using the road graph and checked for disconnected components; do not sort it by straight-line distance.
+
+## 4. Generate road legs
+
+From the repository root, run:
+
+```sh
+node routing/valhalla/build-routed-legs.mjs \
+  routing/valhalla/data/visit-points.json \
+  routing/valhalla/data/routed-legs.json
+```
+
+The generator calls only the local Valhalla service at `127.0.0.1:8002`, one leg at a time. It requests automobile costing, checks that Valhalla returned a route, checks snapped endpoints against a configurable maximum snap distance, decodes the returned polyline6, and writes explicit road geometry and measured distance.
+
+Optional environment variables:
+
+- `VALHALLA_URL`: defaults to `http://127.0.0.1:8002`
+- `MAX_SNAP_METERS`: defaults to `1500`; legs exceeding it fail instead of silently snapping far away.
+- `ROUTE_PAUSE_MS`: defaults to `100`; delay between local requests.
+
+If a pair cannot be connected by a legal road route, generation stops with the pair IDs. It never substitutes a straight line. Disconnected islands must be handled as a separately researched, explicitly identified ferry leg; do not relabel an arbitrary failed route as a ferry.
+
+## 5. Validate and assemble the app manifest
+
+After the canonical catalog and routed legs have been reviewed:
+
+```sh
+npm run build:national-route -- \
+  data/municipalities.json \
+  routing/valhalla/data/routed-legs.json \
+  public/data/national-route.json
+```
+
+The manifest validator requires every municipality exactly once, Tokyo Station at both ends, and one validated road/ferry leg per route interval. The resulting manifest should be stored as a versioned build artifact, not generated in a browser session.
+
+## 6. Attribution and licensing
+
+OpenStreetMap data is licensed under the ODbL. Any public-facing map or derived database must include appropriate OpenStreetMap attribution and comply with ODbL obligations. Display a visible credit such as **© OpenStreetMap contributors** and review the ODbL requirements before publishing derived datasets.
+
+Source: https://www.openstreetmap.org/copyright
+
+Geofabrik download page and dataset metadata: https://download.geofabrik.de/asia/japan/
+
+Valhalla Docker documentation: https://github.com/valhalla/valhalla/blob/master/docker/README.md
+
+## Important limitations / acceptance gates
+
+- This creates the road graph and routes **between supplied visit points**. It does not yet produce the official municipality catalog, choose valid visit points, optimize the nationwide visit order, or identify ferry services.
+- A successful HTTP status is not proof that all Japan roads are connected or that every municipality is covered.
+- Before using the output in MOTION, independently verify every snapped point is within its municipality, all roads are legal for cars, the visit order includes every municipality once, all island crossings are explicitly modeled, and the final leg returns to Tokyo Station.
+- Never enable the route in the app until the full manifest passes the existing route-engine validator and representative mainland/island cases have been reviewed.
+- Do not upload the PBF or graph tiles to GitHub or the frontend's static assets.

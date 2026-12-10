@@ -43,21 +43,32 @@ test('awards one point per completed kilometre and carries the remainder', () =>
   assert.equal(second.fractionalMeters, 500);
 });
 
-test('validates deterministic municipality order and explicitly typed legs', () => {
+test('validates a complete Tokyo Station loop through every municipality', () => {
   const manifest = {
     schemaVersion: 1,
-    routeVersion: 'test-v1',
+    routeVersion: 'test-v2',
+    startLocation: { id: 'TOKYO_STATION' },
     municipalities: [{ id: 'A' }, { id: 'B' }],
     legs: [
-      { fromMunicipalityId: 'A', toMunicipalityId: 'B', transport: 'road',
-        geometry: road, distanceMeters: measurePolyline(road) },
-      { fromMunicipalityId: 'B', toMunicipalityId: 'A', transport: 'ferry',
-        ferryRouteId: 'test-ferry', distanceMeters: 10000 }
+      { fromMunicipalityId: 'TOKYO_STATION', toMunicipalityId: 'A',
+        transport: 'road', geometry: road, distanceMeters: measurePolyline(road) },
+      { fromMunicipalityId: 'A', toMunicipalityId: 'B',
+        transport: 'road', geometry: road, distanceMeters: measurePolyline(road) },
+      { fromMunicipalityId: 'B', toMunicipalityId: 'TOKYO_STATION',
+        transport: 'ferry', ferryRouteId: 'test-return-ferry', distanceMeters: 10000 }
     ]
   };
-  assert.equal(validateRouteManifest(manifest).municipalityCount, 2);
+  const summary = validateRouteManifest(manifest);
+  assert.equal(summary.municipalityCount, 2);
+  assert.equal(summary.legCount, 3);
   assert.throws(() => validateRouteManifest({
     ...manifest,
-    legs: [{ ...manifest.legs[0], geometry: undefined }]
+    legs: manifest.legs.slice(0, 2)
+  }));
+  assert.throws(() => validateRouteManifest({
+    ...manifest,
+    legs: manifest.legs.map((leg, index) => index === 2
+      ? { ...leg, toMunicipalityId: 'C' }
+      : leg)
   }));
 });

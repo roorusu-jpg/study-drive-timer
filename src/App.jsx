@@ -1440,7 +1440,7 @@ function App() {
       window.removeEventListener('focus', handleVisible);
       drivePointTickRef.current = null;
     };
-  }, [running, routeKm, routeSeconds]);
+  }, [running, routeKm, routeSeconds, route]);
   useEffect(() => {
     if (!running) {
       drivePointTickRef.current = null;

@@ -1144,6 +1144,8 @@ function App() {
   const routeProgressElapsed = Math.max(0, displayElapsed - routeElapsedOffset);
   const progress = routeSeconds ? Math.min(100, routeProgressElapsed / routeSeconds * 100) : 0;
   const earnedKm = roadProfile ? (() => { let time=routeProgressElapsed, distance=0; for (const part of roadProfile.segments) { const needed=part.distanceKm/part.speed*3600; if(time>=needed){distance+=part.distanceKm;time-=needed;} else {distance+=time*part.speed/3600;break;} } return Math.min(routeKm,distance); })() : routeKm*progress/100;
+  const earnedKmRef = useRef(earnedKm);
+  earnedKmRef.current = earnedKm;
   const currentPoint = useMemo(() => {
     if (!route.length) return [start.lat,start.lon];
     const lengths = [];
@@ -1394,6 +1396,7 @@ function App() {
     return () => window.removeEventListener('pagehide', saveState);
   }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeTransport, nationalJourney, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
   const drivePointTickRef = useRef(null);
+  const drivePointLastEarnedKmRef = useRef(0);
   const drivePointRemainderRef = useRef(Math.max(0, Math.min(999,
     Number(safeRead('sd_drive_point_remainder_meters', '0')) || 0
   )));
@@ -1403,14 +1406,16 @@ function App() {
       return;
     }
     drivePointTickRef.current = Date.now();
+    drivePointLastEarnedKmRef.current = earnedKmRef.current;
     const awardDrivePoints = () => {
       const now = Date.now();
       const previous = drivePointTickRef.current ?? now;
       const elapsedMs = Math.max(0, Math.min(5000, now - previous));
       if (elapsedMs <= 0) return;
       drivePointTickRef.current = now;
-      if (!(routeKm > 0) || !(routeSeconds > 0)) return;
-      const travelledMeters = routeKm * 1000 * (elapsedMs / 1000) / routeSeconds;
+      const currentEarnedKm = earnedKmRef.current;
+      const travelledMeters = Math.max(0, currentEarnedKm - drivePointLastEarnedKmRef.current) * 1000;
+      drivePointLastEarnedKmRef.current = currentEarnedKm;
       const combinedMeters = drivePointRemainderRef.current + travelledMeters;
       const earnedPoints = Math.floor(combinedMeters / 1000);
       drivePointRemainderRef.current = combinedMeters - earnedPoints * 1000;

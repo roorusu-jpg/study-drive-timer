@@ -51,6 +51,8 @@ export function measurePolyline(points) {
 export function validateRouteManifest(manifest) {
   if (!manifest || manifest.schemaVersion !== 1 ||
       typeof manifest.routeVersion !== 'string' ||
+      !manifest.startLocation || typeof manifest.startLocation.id !== 'string' ||
+      !manifest.startLocation.id.trim() ||
       !Array.isArray(manifest.municipalities) ||
       !Array.isArray(manifest.legs) ||
       manifest.municipalities.length === 0) {
@@ -60,23 +62,30 @@ export function validateRouteManifest(manifest) {
   const ids = new Set();
   for (const municipality of manifest.municipalities) {
     if (!municipality || typeof municipality.id !== 'string' ||
-        !municipality.id.trim() || ids.has(municipality.id)) {
-      throw new Error('市区町村IDが空、または重複しています');
+        !municipality.id.trim() || ids.has(municipality.id) ||
+        municipality.id === manifest.startLocation.id) {
+      throw new Error('市区町村IDが空、重複、または出発地点と競合しています');
     }
     ids.add(municipality.id);
   }
 
-  if (manifest.legs.length !== manifest.municipalities.length) {
-    throw new Error('市区町村の訪問数とルート区間数が一致しません');
+  // One leg from Tokyo Station to the first municipality, between each
+  // municipality, and one final leg returning to Tokyo Station.
+  if (manifest.legs.length !== manifest.municipalities.length + 1) {
+    throw new Error('東京駅出発・帰着を含むルート区間数が一致しません');
   }
+
+  const routeNodes = [
+    manifest.startLocation.id,
+    ...manifest.municipalities.map(item => item.id),
+    manifest.startLocation.id
+  ];
 
   for (let i = 0; i < manifest.legs.length; i += 1) {
     const leg = manifest.legs[i];
-    const expectedFrom = manifest.municipalities[i].id;
-    const expectedTo = manifest.municipalities[(i + 1) % manifest.municipalities.length].id;
-    if (leg.fromMunicipalityId !== expectedFrom ||
-        leg.toMunicipalityId !== expectedTo) {
-      throw new Error('ルート区間の訪問順が一致しません');
+    if (leg.fromMunicipalityId !== routeNodes[i] ||
+        leg.toMunicipalityId !== routeNodes[i + 1]) {
+      throw new Error('ルート区間の訪問順または東京駅への帰着が一致しません');
     }
 
     if (leg.transport === 'road') {

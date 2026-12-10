@@ -1,0 +1,7 @@
+# Local routing data and generated graph artifacts
+data/
+*.osm.pbf
+*.osm.pbf.md5
+*.tar
+*.gph
+valhalla.json

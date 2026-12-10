@@ -2225,7 +2225,8 @@ function App() {
             現在：{nationalJourney.index<(municipalityRoutePlan?.stops?.length||0)?(municipalityRoutePlan?.stops?.[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan?.stops?.[nationalJourney.index]?.municipality):'東京駅へ帰還中'}
             {' ・ '}{nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}
           </small>}
-          {municipalityLoadStatus!=='ready'&&<small>全国の行政区域データを読み込み中…</small>}\n           {municipalityLoadStatus==='ready'&&!municipalityRoutePlan&&<small>全国の固定道路ルートは検証中だよ。道路形状と航路を確認できるまで、仮の直線ルートでは開始しないよ。</small>}
+          {municipalityLoadStatus!=='ready'&&<small>全国の行政区域データを読み込み中…</small>}
+           {municipalityLoadStatus==='ready'&&!municipalityRoutePlan&&<small>全国の固定道路ルートは検証中だよ。道路形状と航路を確認できるまで、仮の直線ルートでは開始しないよ。</small>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、休憩するまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{nationalJourney.active?'全国ルート '+(nationalJourney.index+1)+' / '+(municipalityRoutePlan?.totalStops||0)+' 地点・'+(running?'走行中':nationalJourney.status==='paused'?'3時間休憩中':'次区間を準備中'):running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>{nationalJourney.active&&<p className="address-message">⏱️ 3時間休憩まで：{Math.max(0,Math.ceil((10800-nationalJourney.drivingSeconds)/60))}分</p>}

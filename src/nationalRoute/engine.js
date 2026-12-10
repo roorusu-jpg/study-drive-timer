@@ -1,0 +1,176 @@
+/**
+ * MOTION nationwide road-route engine (isolated rebuild module).
+ *
+ * This module is intentionally not wired into the production UI yet.
+ * It accepts only validated road polylines or explicitly classified ferry legs.
+ * A road leg without a real polyline is rejected; straight-line fallback is forbidden.
+ */
+
+const EARTH_RADIUS_M = 6371008.8;
+const MIN_JAPAN_LAT = 20;
+const MAX_JAPAN_LAT = 50;
+const MIN_JAPAN_LON = 120;
+const MAX_JAPAN_LON = 155;
+
+function radians(value) {
+  return value * Math.PI / 180;
+}
+
+export function haversineMeters(a, b) {
+  const lat1 = radians(a.lat);
+  const lat2 = radians(b.lat);
+  const dLat = lat2 - lat1;
+  const dLon = radians(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+
+function validPoint(point) {
+  return point &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lon) &&
+    point.lat >= MIN_JAPAN_LAT && point.lat <= MAX_JAPAN_LAT &&
+    point.lon >= MIN_JAPAN_LON && point.lon <= MAX_JAPAN_LON;
+}
+
+export function measurePolyline(points) {
+  if (!Array.isArray(points) || points.length < 2 || !points.every(validPoint)) {
+    throw new Error('道路ルートの形状が不正です');
+  }
+  let meters = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    meters += haversineMeters(points[i - 1], points[i]);
+  }
+  if (!Number.isFinite(meters) || meters <= 0) {
+    throw new Error('道路ルートの距離を計算できません');
+  }
+  return meters;
+}
+
+export function validateRouteManifest(manifest) {
+  if (!manifest || manifest.schemaVersion !== 1 ||
+      typeof manifest.routeVersion !== 'string' ||
+      !Array.isArray(manifest.municipalities) ||
+      !Array.isArray(manifest.legs) ||
+      manifest.municipalities.length === 0) {
+    throw new Error('全国ルートマニフェストの形式が不正です');
+  }
+
+  const ids = new Set();
+  for (const municipality of manifest.municipalities) {
+    if (!municipality || typeof municipality.id !== 'string' ||
+        !municipality.id.trim() || ids.has(municipality.id)) {
+      throw new Error('市区町村IDが空、または重複しています');
+    }
+    ids.add(municipality.id);
+  }
+
+  if (manifest.legs.length !== manifest.municipalities.length) {
+    throw new Error('市区町村の訪問数とルート区間数が一致しません');
+  }
+
+  for (let i = 0; i < manifest.legs.length; i += 1) {
+    const leg = manifest.legs[i];
+    const expectedFrom = manifest.municipalities[i].id;
+    const expectedTo = manifest.municipalities[(i + 1) % manifest.municipalities.length].id;
+    if (leg.fromMunicipalityId !== expectedFrom ||
+        leg.toMunicipalityId !== expectedTo) {
+      throw new Error('ルート区間の訪問順が一致しません');
+    }
+
+    if (leg.transport === 'road') {
+      const measured = measurePolyline(leg.geometry);
+      if (!Number.isFinite(leg.distanceMeters) ||
+          Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
+        throw new Error('道路区間の距離と形状が一致しません');
+      }
+    } else if (leg.transport === 'ferry') {
+      if (!leg.ferryRouteId || !Number.isFinite(leg.distanceMeters) ||
+          leg.distanceMeters <= 0) {
+        throw new Error('航路には明示的な航路IDと距離が必要です');
+      }
+    } else {
+      throw new Error('道路または明示的な航路以外の区間は使用できません');
+    }
+  }
+
+  return {
+    municipalityCount: ids.size,
+    legCount: manifest.legs.length,
+    totalRoadMeters: manifest.legs
+      .filter(leg => leg.transport === 'road')
+      .reduce((sum, leg) => sum + leg.distanceMeters, 0),
+    totalFerryMeters: manifest.legs
+      .filter(leg => leg.transport === 'ferry')
+      .reduce((sum, leg) => sum + leg.distanceMeters, 0)
+  };
+}
+
+/** Returns a point on the road geometry at a distance from its first vertex. */
+export function pointAtDistance(points, distanceMeters) {
+  const total = measurePolyline(points);
+  const target = Math.max(0, Math.min(total, Number(distanceMeters) || 0));
+  let travelled = 0;
+
+  for (let i = 1; i < points.length; i += 1) {
+    const start = points[i - 1];
+    const end = points[i];
+    const segment = haversineMeters(start, end);
+    if (travelled + segment >= target) {
+      const ratio = segment === 0 ? 0 : (target - travelled) / segment;
+      return {
+        lat: start.lat + (end.lat - start.lat) * ratio,
+        lon: start.lon + (end.lon - start.lon) * ratio
+      };
+    }
+    travelled += segment;
+  }
+  return { ...points[points.length - 1] };
+}
+
+/**
+ * Applies travelled distance to a leg and awards one point per completed km.
+ * fractionalMeters is carried across legs, pauses, and reloads by the caller.
+ */
+export function advanceDistance({ legDistanceMeters, travelledMeters, fractionalMeters = 0 }) {
+  if (!Number.isFinite(legDistanceMeters) || legDistanceMeters < 0 ||
+      !Number.isFinite(travelledMeters) || travelledMeters < 0 ||
+      !Number.isFinite(fractionalMeters) || fractionalMeters < 0 ||
+      fractionalMeters >= 1000) {
+    throw new Error('走行距離または端数データが不正です');
+  }
+
+  const appliedMeters = Math.min(travelledMeters, legDistanceMeters);
+  const combined = fractionalMeters + appliedMeters;
+  const pointsEarned = Math.floor(combined / 1000);
+  return {
+    appliedMeters,
+    pointsEarned,
+    fractionalMeters: combined - pointsEarned * 1000,
+    legCompleted: appliedMeters >= legDistanceMeters
+  };
+}
+
+/** Progress is stored by route version, leg index, and distance along that leg. */
+export function normalizeRouteProgress(progress, manifest) {
+  if (!progress || progress.routeVersion !== manifest.routeVersion ||
+      !Number.isInteger(progress.legIndex) ||
+      progress.legIndex < 0 || progress.legIndex >= manifest.legs.length ||
+      !Number.isFinite(progress.distanceAlongLegMeters) ||
+      progress.distanceAlongLegMeters < 0 ||
+      !Number.isFinite(progress.fractionalMeters) ||
+      progress.fractionalMeters < 0 || progress.fractionalMeters >= 1000) {
+    return {
+      routeVersion: manifest.routeVersion,
+      legIndex: 0,
+      distanceAlongLegMeters: 0,
+      fractionalMeters: 0
+    };
+  }
+  const leg = manifest.legs[progress.legIndex];
+  return {
+    ...progress,
+    distanceAlongLegMeters: Math.min(progress.distanceAlongLegMeters, leg.distanceMeters)
+  };
+}

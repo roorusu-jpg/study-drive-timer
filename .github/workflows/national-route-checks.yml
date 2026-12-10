@@ -17,5 +17,9 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_n03_extractor.py
       - run: npm test
       - run: npm run build

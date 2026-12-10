@@ -68,3 +68,21 @@ The current frontend is a large React component in `src/App.jsx`; API routing is
 - Disabled the old nearest-centroid municipality itinerary in the rebuild branch. It was only an ordering heuristic, not a road-network route. The national-drive start remains unavailable until a complete validated road/ferry manifest is supplied.
 - Added a GitHub Actions workflow intended to run `npm ci`, `npm test`, and `npm run build` on this branch. No workflow run or successful build has been observed yet, so validation is still pending.
 - No production branch, Render service, or user database has been changed.
+
+## Manifest assembly pipeline
+The route engine's manifest contract explicitly represents the Tokyo Station start/end anchor. For N municipalities, the manifest must contain N+1 legs:
+- Tokyo Station -> first municipality
+- municipality -> next municipality for every adjacent pair
+- final municipality -> Tokyo Station
+
+The validator rejects a missing return leg, a changed visit order, missing road geometry, implausible geometry/distance mismatch, and ferry legs without an explicit ferry route ID.
+
+The new `scripts/build-national-route-manifest.js` assembles:
+- `municipalities.json`: `{ "sourceVersion": "...", "municipalities": [{ "id": "official-local-government-code", "name": "...", "prefectureCode": "..." }] }`
+- `routed-legs.json`: `{ "routeVersion": "...", "roadDatasetVersion": "...", "startLocation": { "id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671 }, "orderedMunicipalityIds": ["..."], "legs": [{ "fromMunicipalityId": "...", "toMunicipalityId": "...", "transport": "road", "distanceMeters": 1234, "geometry": [{ "lat": 35.0, "lon": 139.0 }, { "lat": 35.1, "lon": 139.1 }] }] }`
+- Output: compact validated JSON manifest suitable for hosting as a static versioned asset.
+
+Example command:
+`npm run build:national-route -- data/municipalities.json data/routed-legs.json public/data/national-route.json`
+
+Important: this is a strict assembly/validation stage, not a route finder. It will not manufacture missing route geometry or guess ferry crossings. A routing backend still needs to generate and verify the routed legs from a road graph. The canonical catalog must be checked against MLIT N03 and the current official local-government code list, including a documented policy for Tokyo special wards and designated-city wards.

@@ -46,8 +46,17 @@ Replace only the driving/route engine while preserving the existing MOTION featu
 The current frontend is a large React component in `src/App.jsx`; API routing is in `server/server.js`. The current Valhalla proxy globally rate-limits requests to at least 1.1 seconds and caches results. This makes live sequential routing of the full nationwide itinerary unsuitable; a precomputed, validated route manifest or a dedicated routing data pipeline is required.
 
 ## Verified source research (2026-12-11)
-- Municipality boundaries: MLIT National Land Numerical Information, 2026 administrative-area dataset. The official page states the reference date is 2026-01-01 and the nationwide download is about 765.94 MB. A processed GeoJSON mirror exists with 1,905 records, based on MLIT data; validate municipality identity/count against official codes before use.
-- Road graph source: Geofabrik Japan OpenStreetMap PBF. The current Japan extract is about 2.4 GB. This is raw road/map data, not a ready-to-query routing service.
+- Municipality boundaries: use the official MLIT National Land Numerical Information N03 2026 administrative-area dataset. Its reference date is 2026-01-01 and the nationwide GML ZIP is 765.94 MB. It includes prefecture, county, municipality, designated-city ward names, and local-government codes. Use official municipality codes as stable IDs; do not treat administrative subregions or designated-city wards as ordinary municipalities without an explicit product decision.
+- Road graph source: Geofabrik Japan OpenStreetMap PBF is about 2.4 GB. It is raw OSM data, not a ready-to-query routing service. Also evaluate the official MLIT road GIS dataset announced in 2026; compare coverage, update date, road access attributes, and licensing against OSM before choosing the routing graph.
 - Routing deployment implication: the existing public Valhalla proxy throttles upstream requests globally to one per 1.1 seconds. Sequentially generating every municipality leg through this endpoint would take too long and would overload a public demo. A dedicated, appropriately sized routing backend or a validated precomputed manifest is needed.
 - Candidate routing tiles research: Queria publishes Japan routing PMTiles (~2.1 GB), but its published description focuses on isochrone/reachability calculations. Do not assume it supplies turn-by-turn route geometry until its spec/API is verified.
 - Attribution: preserve OpenStreetMap contributors attribution and comply with ODbL; preserve the MLIT source attribution and its dataset terms.
+
+## Next engineering phase
+1. Acquire and process the official 2026 N03 source outside the browser; derive one canonical record per municipality code, retaining source metadata and explicitly handling Tokyo special wards and designated-city wards.
+2. Build a routable graph from a selected licensed road dataset. The route order must be based on graph reachability, not geographic nearest-neighbour straight-line distance.
+3. For each municipality, snap a representative visit point to a legal, drivable road edge inside its polygon. Reject points that cannot be snapped within a configured tolerance.
+4. Construct a deterministic nationwide visit order over connected road components. Disconnected islands must be joined only by explicitly modeled ferry legs with documented terminals/route metadata; never infer ferry from distance alone.
+5. Precompute route legs against a dedicated routing engine. Store full road geometry, route distance, source dataset version, and validation status in a versioned manifest.
+6. Run coverage and geometry validation before shipping the manifest. The frontend consumes the manifest and interpolates positions along its geometry; it does not decide route order or invent fallback lines.
+7. Integrate the new engine behind a feature flag only after a test account has completed a representative mainland loop and an island/ferry case.

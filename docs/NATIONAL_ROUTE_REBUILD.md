@@ -44,3 +44,10 @@ Replace only the driving/route engine while preserving the existing MOTION featu
 
 ## Current implementation notes
 The current frontend is a large React component in `src/App.jsx`; API routing is in `server/server.js`. The current Valhalla proxy globally rate-limits requests to at least 1.1 seconds and caches results. This makes live sequential routing of the full nationwide itinerary unsuitable; a precomputed, validated route manifest or a dedicated routing data pipeline is required.
+
+## Verified source research (2026-12-11)
+- Municipality boundaries: MLIT National Land Numerical Information, 2026 administrative-area dataset. The official page states the reference date is 2026-01-01 and the nationwide download is about 765.94 MB. A processed GeoJSON mirror exists with 1,905 records, based on MLIT data; validate municipality identity/count against official codes before use.
+- Road graph source: Geofabrik Japan OpenStreetMap PBF. The current Japan extract is about 2.4 GB. This is raw road/map data, not a ready-to-query routing service.
+- Routing deployment implication: the existing public Valhalla proxy throttles upstream requests globally to one per 1.1 seconds. Sequentially generating every municipality leg through this endpoint would take too long and would overload a public demo. A dedicated, appropriately sized routing backend or a validated precomputed manifest is needed.
+- Candidate routing tiles research: Queria publishes Japan routing PMTiles (~2.1 GB), but its published description focuses on isochrone/reachability calculations. Do not assume it supplies turn-by-turn route geometry until its spec/API is verified.
+- Attribution: preserve OpenStreetMap contributors attribution and comply with ODbL; preserve the MLIT source attribution and its dataset terms.

@@ -1058,7 +1058,8 @@ function App() {
         );
         setMunicipalityFeatures(features);
         setMunicipalityMaster(master);
-        // The old nearest-centroid order is not a verified road itinerary.\n        // Keep national driving disabled until a validated road/ferry manifest exists.\n        setMunicipalityRoutePlan(null);
+        // The old nearest-centroid order is not a verified road itinerary.
+        // Keep national driving disabled until a validated road/ferry manifest exists.\n        setMunicipalityRoutePlan(null);
         setMunicipalityLoadStatus('ready');
       })
       .catch(()=>{

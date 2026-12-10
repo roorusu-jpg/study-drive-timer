@@ -60,3 +60,11 @@ The current frontend is a large React component in `src/App.jsx`; API routing is
 5. Precompute route legs against a dedicated routing engine. Store full road geometry, route distance, source dataset version, and validation status in a versioned manifest.
 6. Run coverage and geometry validation before shipping the manifest. The frontend consumes the manifest and interpolates positions along its geometry; it does not decide route order or invent fallback lines.
 7. Integrate the new engine behind a feature flag only after a test account has completed a representative mainland loop and an island/ferry case.
+
+## Implemented on rebuild branch (not production)
+- Added an isolated route-engine module with polyline distance measurement, position interpolation, route-manifest validation, explicit road/ferry leg typing, and kilometre remainder accounting.
+- Added Node test coverage and an npm test script for those route-engine primitives.
+- Changed drive-point accounting to use the same road-distance progress value used to move the car on the displayed route. One point is granted per completed kilometre; the remaining metres are saved separately in `sd_drive_point_remainder_meters`. The previous seconds-based point remainder is retained in existing saved data for backward compatibility, but is no longer used for new awards.
+- Disabled the old nearest-centroid municipality itinerary in the rebuild branch. It was only an ordering heuristic, not a road-network route. The national-drive start remains unavailable until a complete validated road/ferry manifest is supplied.
+- Added a GitHub Actions workflow intended to run `npm ci`, `npm test`, and `npm run build` on this branch. No workflow run or successful build has been observed yet, so validation is still pending.
+- No production branch, Render service, or user database has been changed.

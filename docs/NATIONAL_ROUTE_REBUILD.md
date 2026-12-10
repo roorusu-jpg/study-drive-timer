@@ -102,3 +102,13 @@ Official references:
 
 - Added `scripts/extract-municipalities-from-n03.py` to stream and deduplicate the official N03 GML ZIP by five-digit local-government code. Added a small fixture test proving Tokyo special wards remain included and designated-city wards do not become separate municipality stops.
 - Added the fixture test to the rebuild GitHub Actions workflow. The workflow has not yet reported a run for the latest commit; treat tests/build as pending until GitHub reports a completed result.
+
+
+## Local Valhalla road-graph pipeline (development branch)
+- Added `routing/valhalla/docker-compose.yml` using the official scripted Valhalla container. It mounts local data persistently and binds port 8002 to loopback only; the nationwide PBF and graph tiles stay out of Git and out of Render frontend builds.
+- Added `routing/valhalla/README.md` with a reproducible workflow for downloading a dated Geofabrik Japan PBF, building the graph locally, checking service health, preparing visit points, generating routed legs, and assembling the final manifest.
+- Added `routing/valhalla/build-routed-legs.mjs`. It queries only the local Valhalla service using automobile costing, decodes returned polyline6 road geometry, measures distance from the geometry, and rejects missing routes or endpoint snaps beyond the configured tolerance. There is no straight-line fallback.
+- The route generator supports explicit ferry records only when a route ID, positive distance, and evidence string are supplied. It does not infer a ferry when road routing fails.
+- Added a Node syntax check for the route generator to `npm test`.
+- This is the graph-building and leg-generation toolchain, not a completed nationwide route. It still needs a canonical visit-point file, an independently reviewed road-graph-based municipality order, explicit ferry records, a full graph build, and validation of the resulting nationwide manifest.
+- No PBF, graph tiles, production branch, Render service, or player database has been changed. CI/build results remain pending until GitHub reports a run.

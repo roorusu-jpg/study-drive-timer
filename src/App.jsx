@@ -1058,7 +1058,7 @@ function App() {
         );
         setMunicipalityFeatures(features);
         setMunicipalityMaster(master);
-        setMunicipalityRoutePlan(buildMunicipalityRoutePlan(master,features));
+        // The old nearest-centroid order is not a verified road itinerary.\n        // Keep national driving disabled until a validated road/ferry manifest exists.\n        setMunicipalityRoutePlan(null);
         setMunicipalityLoadStatus('ready');
       })
       .catch(()=>{
@@ -1394,6 +1394,47 @@ function App() {
     return () => window.removeEventListener('pagehide', saveState);
   }, [from, currentLocation, to, customGoal, addressQuery, addressMessage, route, routeKm, routeMode, icMode, entryQuery, exitQuery, entryIC, exitIC, roadProfile, routeTransport, nationalJourney, routeInfoMessage, elapsed, routeElapsedOffset, distanceBeforeReroute, running, mapView, history]);
   const drivePointTickRef = useRef(null);
+  const drivePointRemainderRef = useRef(Math.max(0, Math.min(999,
+    Number(safeRead('sd_drive_point_remainder_meters', '0')) || 0
+  )));
+  useEffect(() => {
+    if (!running) {
+      drivePointTickRef.current = null;
+      return;
+    }
+    drivePointTickRef.current = Date.now();
+    const awardDrivePoints = () => {
+      const now = Date.now();
+      const previous = drivePointTickRef.current ?? now;
+      const elapsedMs = Math.max(0, Math.min(5000, now - previous));
+      if (elapsedMs <= 0) return;
+      drivePointTickRef.current = now;
+      if (!(routeKm > 0) || !(routeSeconds > 0)) return;
+      const travelledMeters = routeKm * 1000 * (elapsedMs / 1000) / routeSeconds;
+      const combinedMeters = drivePointRemainderRef.current + travelledMeters;
+      const earnedPoints = Math.floor(combinedMeters / 1000);
+      drivePointRemainderRef.current = combinedMeters - earnedPoints * 1000;
+      try {
+        localStorage.setItem('sd_drive_point_remainder_meters', String(drivePointRemainderRef.current));
+      } catch {}
+      if (earnedPoints > 0) {
+        setGachaData(current => ({ ...current, studyPoints: current.studyPoints + earnedPoints }));
+        setGachaNotice('走行距離に応じて ' + earnedPoints + ' pt 獲得したよ！（1km＝1pt）');
+      }
+    };
+    const timer = setInterval(awardDrivePoints, 1000);
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') awardDrivePoints();
+    };
+    document.addEventListener('visibilitychange', handleVisible);
+    window.addEventListener('focus', handleVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisible);
+      window.removeEventListener('focus', handleVisible);
+      drivePointTickRef.current = null;
+    };
+  }, [running, routeKm, routeSeconds]);
   useEffect(() => {
     if (!running) {
       drivePointTickRef.current = null;
@@ -2178,7 +2219,7 @@ function App() {
             現在：{nationalJourney.index<(municipalityRoutePlan?.stops?.length||0)?(municipalityRoutePlan?.stops?.[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan?.stops?.[nationalJourney.index]?.municipality):'東京駅へ帰還中'}
             {' ・ '}{nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}
           </small>}
-          {municipalityLoadStatus!=='ready'&&<small>全国ルートを読み込み中…</small>}
+          {municipalityLoadStatus!=='ready'&&<small>全国の行政区域データを読み込み中…</small>}\n           {municipalityLoadStatus==='ready'&&!municipalityRoutePlan&&<small>全国の固定道路ルートは検証中だよ。道路形状と航路を確認できるまで、仮の直線ルートでは開始しないよ。</small>}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、休憩するまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{nationalJourney.active?'全国ルート '+(nationalJourney.index+1)+' / '+(municipalityRoutePlan?.totalStops||0)+' 地点・'+(running?'走行中':nationalJourney.status==='paused'?'3時間休憩中':'次区間を準備中'):running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>{nationalJourney.active&&<p className="address-message">⏱️ 3時間休憩まで：{Math.max(0,Math.ceil((10800-nationalJourney.drivingSeconds)/60))}分</p>}

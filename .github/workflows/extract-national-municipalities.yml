@@ -49,8 +49,35 @@ jobs:
             data/source/N03-20260101_GML.zip \
             data/generated/municipalities.json
 
+      - name: Extract municipality boundary polygons
+        run: |
+          python scripts/extract-municipality-boundaries.py \\
+            data/source/N03-20260101_GML.zip \\
+            data/generated/municipality-boundaries.geojson
+
       - name: Validate extracted catalog
         run: python scripts/validate-municipality-catalog.py data/generated/municipalities.json
+
+      - name: Validate boundary GeoJSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/generated/municipality-boundaries.geojson")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["type"] == "FeatureCollection"
+          assert data["municipalityCount"] == len(data["features"])
+          assert data["municipalityCount"] > 0
+          ids = [f["properties"]["id"] for f in data["features"]]
+          assert len(ids) == len(set(ids)), "duplicate municipality codes"
+          for feature in data["features"]:
+              geometry = feature["geometry"]
+              assert geometry["type"] == "MultiPolygon"
+              assert geometry["coordinates"], feature["properties"]["id"]
+              for polygon in geometry["coordinates"]:
+                  assert polygon and len(polygon[0]) >= 4
+          print(f"Validated {len(ids)} municipality boundary features")
+          PY
 
       - name: Upload extracted catalog artifact
         uses: actions/upload-artifact@v4
@@ -58,6 +85,7 @@ jobs:
           name: national-municipalities-mlit-n03-20260101
           path: |
             data/generated/municipalities.json
+            data/generated/municipality-boundaries.geojson
             data/source/N03-20260101_GML.zip.sha256
           if-no-files-found: error
           retention-days: 14

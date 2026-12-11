@@ -47,33 +47,7 @@ jobs:
             data/generated/municipalities.json
 
       - name: Validate extracted catalog
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          path = Path("data/generated/municipalities.json")
-          data = json.loads(path.read_text(encoding="utf-8"))
-          municipalities = data["municipalities"]
-          ids = [item["id"] for item in municipalities]
-          assert data["sourceVersion"] == "MLIT-N03-2026-01-01"
-          assert data["municipalityCount"] == len(municipalities)
-          assert len(ids) == len(set(ids)), "duplicate municipality IDs"
-          assert all(len(code) == 5 and code.isdigit() for code in ids)
-          assert all(item.get("name") and item.get("prefecture") for item in municipalities)
-          assert any(item["id"] == "13101" for item in municipalities), "Tokyo Chiyoda ward missing"
-          assert data["license"] == "CC BY 4.0"
-          print(json.dumps({
-              "sourceVersion": data["sourceVersion"],
-              "municipalityCount": len(municipalities),
-              "prefectureCount": len({item["prefectureCode"] for item in municipalities}),
-              "first": municipalities[0],
-              "last": municipalities[-1],
-              "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()
-          }, ensure_ascii=False, indent=2))
-          PY
+        run: python scripts/validate-municipality-catalog.py data/generated/municipalities.json
 
       - name: Upload extracted catalog artifact
         uses: actions/upload-artifact@v4

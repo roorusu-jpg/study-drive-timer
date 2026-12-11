@@ -21,5 +21,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_n03_extractor.py
+      - run: bash -n routing/valhalla/build-japan-graph.sh
       - run: npm test
       - run: npm run build

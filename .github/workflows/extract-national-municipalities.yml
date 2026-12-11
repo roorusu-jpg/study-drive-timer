@@ -1,6 +1,9 @@
 name: Extract national municipalities
 
 on:
+  push:
+    branches:
+      - rebuild/national-road-route
   workflow_dispatch:
 
 permissions:

@@ -64,7 +64,7 @@ def main():
         large_output = temp_path / "large-municipalities.json"
         members = []
         for number in range(1, 3001):
-            code = f"13{number:03d}"
+            code = f"{10000 + number:05d}"
             members.append(
                 "<gml:featureMember><ksj:N03>"
                 "<ksj:N03_001>東京都</ksj:N03_001>"

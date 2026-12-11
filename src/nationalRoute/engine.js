@@ -5,6 +5,7 @@
  * It accepts only validated road polylines or explicitly classified ferry legs.
  * A road leg without a real polyline is rejected; straight-line fallback is forbidden.
  */
+import { decodePolyline6 } from './polyline6.js';
 
 const EARTH_RADIUS_M = 6371008.8;
 const MIN_JAPAN_LAT = 20;
@@ -34,7 +35,8 @@ function validPoint(point) {
     point.lon >= MIN_JAPAN_LON && point.lon <= MAX_JAPAN_LON;
 }
 
-export function measurePolyline(points) {
+export function measurePolyline(input) {
+  const points = typeof input === 'string' ? decodePolyline6(input) : input;
   if (!Array.isArray(points) || points.length < 2 || !points.every(validPoint)) {
     throw new Error('道路ルートの形状が不正です');
   }
@@ -89,7 +91,9 @@ export function validateRouteManifest(manifest) {
     }
 
     if (leg.transport === 'road') {
-      const measured = measurePolyline(leg.geometry);
+      const encoded = leg.geometryPolyline6;
+      const geometry = Array.isArray(leg.geometry) ? leg.geometry : encoded;
+      const measured = measurePolyline(geometry);
       if (!Number.isFinite(leg.distanceMeters) ||
           Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
         throw new Error('道路区間の距離と形状が一致しません');
@@ -117,7 +121,8 @@ export function validateRouteManifest(manifest) {
 }
 
 /** Returns a point on the road geometry at a distance from its first vertex. */
-export function pointAtDistance(points, distanceMeters) {
+export function pointAtDistance(input, distanceMeters) {
+  const points = typeof input === 'string' ? decodePolyline6(input) : input;
   const total = measurePolyline(points);
   const target = Math.max(0, Math.min(total, Number(distanceMeters) || 0));
   let travelled = 0;
@@ -136,6 +141,11 @@ export function pointAtDistance(points, distanceMeters) {
     travelled += segment;
   }
   return { ...points[points.length - 1] };
+}
+
+export function pointAtLegDistance(leg, distanceMeters) {
+  if (leg?.transport !== 'road') throw new Error('道路区間ではありません');
+  return pointAtDistance(leg.geometryPolyline6 ?? leg.geometry, distanceMeters);
 }
 
 /**

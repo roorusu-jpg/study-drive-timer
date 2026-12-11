@@ -13,18 +13,24 @@ The pipeline is intentionally separate from the React app and Render production 
 
 Geofabrik's current nationwide extract is approximately 2.4 GB. Download a dated snapshot rather than relying on a moving `latest` file so the generated route can be reproduced. Keep the PBF filename/date and its published checksum with the resulting manifest metadata.
 
-## 1. Prepare the OSM input
+## 1. Download a dated OSM snapshot and build the graph
 
-From this directory:
+A bootstrap script downloads a dated Geofabrik extract, verifies its published MD5 checksum, starts the local Valhalla container, and waits for its status endpoint. From the repository root:
 
 ```sh
-mkdir -p data
-# Download a dated file from Geofabrik's Japan page into ./data.
-# Example filename pattern: japan-YYYYMMDD.osm.pbf
-# Verify it with the matching .md5 file published by Geofabrik.
+bash routing/valhalla/build-japan-graph.sh 261209
 ```
 
-Do not commit the PBF, Valhalla graph tiles, or generated route data to Git.
+`261209` is the 2026-12-09 snapshot, selected as a fixed reproducible input rather than the moving `latest` file. You can pass another six-digit `YYMMDD` snapshot that exists in Geofabrik's archive. The input is approximately 2.4 GB; graph construction needs additional free disk space and can take a long time. Make sure Docker is installed and has enough memory/disk allocated before starting.
+
+The script stores the PBF and generated Valhalla files under `routing/valhalla/data/`, which is ignored by Git. It refuses to mix a second PBF snapshot into the same data directory. To inspect progress or diagnose a timeout:
+
+```sh
+cd routing/valhalla
+docker compose logs -f valhalla
+```
+
+Do not commit the PBF, checksum, Valhalla graph tiles, or generated route data to Git.
 
 ## 2. Build and start the local graph
 

@@ -147,3 +147,23 @@ If a particular consecutive pair is a documented ferry connection, add an `expli
 ```
 
 The example values are placeholders, not a real ferry service. Ferry distance and evidence must be researched and reviewed before use. The generator skips road routing only for the exact declared pair; every other pair must return a drivable road route or generation stops.
+
+
+## 7. Compact delivery for the browser
+
+The route-generation pipeline stores each road leg as `geometryPolyline6` rather than thousands of `{lat,lon}` JSON objects. The app can decode it only for the active leg.
+
+After assembling and validating the full manifest, split it into small chunks and create gzip copies:
+
+```sh
+npm run pack:national-route -- public/data/national-route.json public/data/national-route 40
+```
+
+This writes:
+- `index.json`: route version, municipality labels, and a small chunk directory.
+- `chunk-0000.json`, etc.: 40 route legs per chunk by default.
+- Matching `.json.gz` files: high-compression transfer copies.
+
+Publish the generated directory as static assets at `/data/national-route/`. The browser helper `src/nationalRoute/loader.js` fetches the index once, downloads only the chunk containing the requested leg, uses gzip decompression where supported, and keeps at most three chunks in its small LRU cache. It falls back to the uncompressed JSON file if gzip streaming is unavailable.
+
+The national road graph and raw PBF remain build-time-only inputs; they are never shipped to the browser. The browser receives only the validated route geometry required for driving. Do not put the graph tiles or PBF in `public/`.

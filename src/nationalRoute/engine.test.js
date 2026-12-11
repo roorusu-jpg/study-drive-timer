@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { encodePolyline6, decodePolyline6 } from './polyline6.js';
 import {
   advanceDistance,
   measurePolyline,
@@ -71,4 +72,35 @@ test('validates a complete Tokyo Station loop through every municipality', () =>
       ? { ...leg, toMunicipalityId: 'C' }
       : leg)
   }));
+});
+
+test('encodes and decodes compact polyline6 geometry without losing road shape', () => {
+  const encoded = encodePolyline6(road);
+  const decoded = decodePolyline6(encoded);
+  assert.ok(encoded.length < JSON.stringify(road).length);
+  assert.equal(decoded.length, road.length);
+  decoded.forEach((point, index) => {
+    assert.ok(Math.abs(point.lat - road[index].lat) <= 0.000001);
+    assert.ok(Math.abs(point.lon - road[index].lon) <= 0.000001);
+  });
+  assert.ok(Math.abs(measurePolyline(encoded) - measurePolyline(road)) < 0.3);
+});
+
+test('validates compact encoded road geometry and interpolates on it', () => {
+  const encoded = encodePolyline6(road);
+  const manifest = {
+    schemaVersion: 1,
+    routeVersion: 'encoded-test-v1',
+    startLocation: { id: 'TOKYO_STATION' },
+    municipalities: [{ id: 'A' }],
+    legs: [
+      { fromMunicipalityId: 'TOKYO_STATION', toMunicipalityId: 'A',
+        transport: 'road', geometryPolyline6: encoded, distanceMeters: measurePolyline(road) },
+      { fromMunicipalityId: 'A', toMunicipalityId: 'TOKYO_STATION',
+        transport: 'road', geometryPolyline6: encoded, distanceMeters: measurePolyline(road) }
+    ]
+  };
+  assert.equal(validateRouteManifest(manifest).legCount, 2);
+  const point = pointAtDistance(encoded, measurePolyline(road) / 2);
+  assert.ok(Number.isFinite(point.lat));
 });

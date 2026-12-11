@@ -145,3 +145,12 @@ To run it: open the repository's **Actions** tab, choose **Extract national muni
 This workflow is a data-extraction step only. It does not yet choose visit points, order municipalities, generate road geometry, or deploy anything to Render. The extracted municipality count must still be compared against the matching official local-government code list before it is accepted for route generation.
 
 Official dataset page: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html
+
+
+## Nationwide catalog acceptance checks (rebuild branch)
+
+Added `scripts/validate-municipality-catalog.py` as a reusable gate before route planning. It verifies five-digit unique codes, matching municipality counts, required source/license metadata, prefecture-code consistency, coverage of all 47 prefecture codes, and all 23 Tokyo special-ward codes (13101–13123). It emits a per-prefecture count report and first/last records for review. The manual extraction workflow now calls this validator before uploading its artifact.
+
+The fixture test `scripts/test_municipality_catalog_validator.py` checks a complete synthetic 47-prefecture/23-ward catalog and confirms missing Tokyo wards and duplicate codes are rejected. The normal rebuild CI runs this fixture test too.
+
+Important: these checks are structural acceptance gates, not a substitute for the later e-Stat point-in-time cross-check. The N03 extraction workflow must still be run against the official ZIP, and the resulting real catalog must be reviewed before generating visit points.

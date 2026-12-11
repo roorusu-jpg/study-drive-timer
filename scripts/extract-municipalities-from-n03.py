@@ -29,12 +29,23 @@ def text_of(element):
 
 
 def extract_features(stream):
-    # GML files use gml:featureMember containers; clear each member after use
-    # so the 765MB nationwide source does not need to be loaded into memory.
-    for event, element in ET.iterparse(stream, events=("end",)):
+    # Keep only the current featureMember subtree. Clearing an element alone
+    # leaves empty children attached to the root, which can still accumulate
+    # across a nationwide GML file. Remove each completed member from its
+    # parent as well, so memory use stays bounded by the current feature.
+    stack = []
+    for event, element in ET.iterparse(stream, events=("start", "end")):
+        if event == "start":
+            stack.append(element)
+            continue
+
         if local_name(element.tag) == "featureMember":
             yield element
+            if len(stack) >= 2:
+                stack[-2].remove(element)
             element.clear()
+
+        stack.pop()
 
 
 def main():
@@ -111,10 +122,14 @@ def main():
         "municipalities": municipalities,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
+    # Write atomically: an interrupted extraction must not leave a truncated
+    # municipalities.json that a later route build could mistake as complete.
+    temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    temporary_path.write_text(
         json.dumps(output, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8"
     )
+    temporary_path.replace(output_path)
     print(json.dumps({
         "output": str(output_path),
         "municipalityCount": len(municipalities),

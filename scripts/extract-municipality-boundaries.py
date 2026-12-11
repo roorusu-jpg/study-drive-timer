@@ -6,7 +6,6 @@ are longitude then latitude. Each source administrative feature is preserved
 as a GeoJSON feature; a municipality may therefore have multiple features
 with the same five-digit code (for separate polygon parts).
 """
-import codecs
 import json
 import re
 import sys
@@ -82,17 +81,10 @@ def polygon_rings(polygon):
 
 
 def extract_features(stream):
-    prefix = stream.read(512)
-    stream.seek(0)
-    declaration = re.search(
-        br"<\\?xml[^>]*encoding\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]",
-        prefix,
-        re.IGNORECASE,
-    )
-    encoding = declaration.group(1).decode("ascii") if declaration else "utf-8"
-    decoded_stream = codecs.getreader(encoding)(stream)
+    # Keep the original binary stream. ElementTree honors the XML declaration
+    # and decodes source files such as Shift_JIS without forcing UTF-8.
     stack = []
-    for event, element in ET.iterparse(decoded_stream, events=("start", "end")):
+    for event, element in ET.iterparse(stream, events=("start", "end")):
         if event == "start":
             stack.append(element)
             continue

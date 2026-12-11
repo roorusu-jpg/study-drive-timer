@@ -8,6 +8,7 @@
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { encodePolyline6 } from '../../src/nationalRoute/polyline6.js';
 
 const [inputPath, outputPath] = process.argv.slice(2);
 if (!inputPath || !outputPath) {
@@ -109,7 +110,7 @@ for (let i = 0; i < nodes.length - 1; i += 1) {
     toMunicipalityId: to.id,
     transport: 'road',
     distanceMeters: Math.round(distanceMeters * 100) / 100,
-    geometry
+    geometryPolyline6: encodePolyline6(geometry)
   });
 
   console.log(`[${i + 1}/${nodes.length - 1}] ${from.id} -> ${to.id}: ${(distanceMeters / 1000).toFixed(2)} km`);

@@ -43,9 +43,14 @@ export function createNationalRouteLoader({
     let payload;
     if (typeof DecompressionStream === 'function' && descriptor.gzipFile) {
       const compressed = await fetchImpl(base + descriptor.gzipFile);
-      if (compressed.ok) {
-        const stream = compressed.body.pipeThrough(new DecompressionStream('gzip'));
-        payload = await new Response(stream).json();
+      if (compressed.ok && compressed.body) {
+        try {
+          const stream = compressed.body.pipeThrough(new DecompressionStream('gzip'));
+          payload = await new Response(stream).json();
+        } catch {
+          // If a browser cannot decode this stream, use the plain JSON twin.
+          payload = null;
+        }
       }
     }
     if (!payload) {

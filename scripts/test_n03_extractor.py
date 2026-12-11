@@ -11,29 +11,29 @@ FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
 <gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml"
  xmlns:ksj="https://example.invalid/ksj">
   <gml:featureMember>
-    <ksj:N03>
+    <ksj:AdministrativeBoundary>
       <ksj:N03_001>東京都</ksj:N03_001>
       <ksj:N03_004>千代田区</ksj:N03_004>
       <ksj:N03_007>13101</ksj:N03_007>
-    </ksj:N03>
+    </ksj:AdministrativeBoundary>
   </gml:featureMember>
   <gml:featureMember>
-    <ksj:N03>
+    <ksj:AdministrativeBoundary>
       <ksj:N03_001>大阪府</ksj:N03_001>
       <ksj:N03_003>大阪市</ksj:N03_003>
       <ksj:N03_004>大阪市</ksj:N03_004>
       <ksj:N03_005>北区</ksj:N03_005>
       <ksj:N03_007>27100</ksj:N03_007>
-    </ksj:N03>
+    </ksj:AdministrativeBoundary>
   </gml:featureMember>
   <gml:featureMember>
-    <ksj:N03>
+    <ksj:AdministrativeBoundary>
       <ksj:N03_001>大阪府</ksj:N03_001>
       <ksj:N03_003>大阪市</ksj:N03_003>
       <ksj:N03_004>大阪市</ksj:N03_004>
       <ksj:N03_005>中央区</ksj:N03_005>
       <ksj:N03_007>27100</ksj:N03_007>
-    </ksj:N03>
+    </ksj:AdministrativeBoundary>
   </gml:featureMember>
 </gml:FeatureCollection>
 """
@@ -66,11 +66,11 @@ def main():
         for number in range(1, 3001):
             code = f"{10000 + number:05d}"
             members.append(
-                "<gml:featureMember><ksj:N03>"
+                "<gml:featureMember><ksj:AdministrativeBoundary>"
                 "<ksj:N03_001>東京都</ksj:N03_001>"
                 f"<ksj:N03_004>テスト市{number}</ksj:N03_004>"
                 f"<ksj:N03_007>{code}</ksj:N03_007>"
-                "</ksj:N03></gml:featureMember>"
+                "</ksj:AdministrativeBoundary></gml:featureMember>"
             )
         large_xml = (
             '<gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml" '

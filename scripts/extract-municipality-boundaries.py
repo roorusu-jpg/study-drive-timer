@@ -6,6 +6,7 @@ are latitude, longitude. GeoJSON requires longitude, latitude; conversion is
 performed here. Multiple administrative-area features sharing N03_007 are
 combined into one MultiPolygon. No representative points are guessed here.
 """
+import codecs
 import json
 import re
 import sys
@@ -82,9 +83,19 @@ def polygon_rings(polygon):
 
 
 def extract_features(stream):
+    # Match the established N03 extractor's encoding-aware XML reader.
+    prefix = stream.read(512)
+    stream.seek(0)
+    declaration = re.search(
+        br"<\\?xml[^>]*encoding\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]",
+        prefix,
+        re.IGNORECASE,
+    )
+    encoding = declaration.group(1).decode("ascii") if declaration else "utf-8"
+    decoded_stream = codecs.getreader(encoding)(stream)
     # iterparse clears completed feature members to bound memory use.
     stack = []
-    for event, element in ET.iterparse(stream, events=("start", "end")):
+    for event, element in ET.iterparse(decoded_stream, events=("start", "end")):
         if event == "start":
             stack.append(element)
             continue

@@ -66,17 +66,18 @@ jobs:
           path = Path("data/generated/municipality-boundaries.geojson")
           data = json.loads(path.read_text(encoding="utf-8"))
           assert data["type"] == "FeatureCollection"
-          assert data["municipalityCount"] == len(data["features"])
+          assert data["featureCount"] == len(data["features"])
           assert data["municipalityCount"] > 0
           ids = [f["properties"]["id"] for f in data["features"]]
-          assert len(ids) == len(set(ids)), "duplicate municipality codes"
+          assert len(set(ids)) == data["municipalityCount"], "municipality count mismatch"
+          assert all(len(code) == 5 and code.isdigit() for code in ids)
           for feature in data["features"]:
               geometry = feature["geometry"]
               assert geometry["type"] == "MultiPolygon"
               assert geometry["coordinates"], feature["properties"]["id"]
               for polygon in geometry["coordinates"]:
                   assert polygon and len(polygon[0]) >= 4
-          print(f"Validated {len(ids)} municipality boundary features")
+          print(f"Validated {data['municipalityCount']} municipalities across {len(ids)} boundary features")
           PY
 
       - name: Upload extracted catalog artifact

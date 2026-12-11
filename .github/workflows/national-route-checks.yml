@@ -20,8 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install shapely==2.1.2
       - run: python scripts/test_n03_extractor.py
       - run: python scripts/test_n03_boundaries.py
+      - run: python scripts/test_municipality_visit_candidates.py
       - run: python scripts/test_municipality_catalog_validator.py
       - run: bash -n routing/valhalla/build-japan-graph.sh
       - run: npm test

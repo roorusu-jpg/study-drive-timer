@@ -112,3 +112,16 @@ Official references:
 - Added a Node syntax check for the route generator to `npm test`.
 - This is the graph-building and leg-generation toolchain, not a completed nationwide route. It still needs a canonical visit-point file, an independently reviewed road-graph-based municipality order, explicit ferry records, a full graph build, and validation of the resulting nationwide manifest.
 - No PBF, graph tiles, production branch, Render service, or player database has been changed. CI/build results remain pending until GitHub reports a run.
+
+
+## Compact nationwide route delivery (development branch)
+
+The road graph/PBF is a build-time-only dependency and is not shipped to clients. Routed land geometry is stored as encoded polyline6 (`geometryPolyline6`) rather than verbose arrays of latitude/longitude objects. The route engine decodes the active leg when measuring or interpolating a vehicle position.
+
+After a complete manifest is built and validated, run:
+
+`npm run pack:national-route -- public/data/national-route.json public/data/national-route 40`
+
+The packer emits a small `index.json`, 40-leg JSON chunks, and gzip-compressed copies. `src/nationalRoute/loader.js` loads only the chunk for a requested leg, decompresses gzip in supported browsers, falls back to the plain JSON chunk, and maintains a three-chunk LRU cache. Municipality labels and the chunk directory remain in the small index; full road geometry is not loaded all at once.
+
+This is a delivery/loader module, not yet connected to the existing driving UI. It is safe to integrate after a real nationwide manifest exists and passes the road/ferry acceptance checks. It does not change the current drive screen or production data.

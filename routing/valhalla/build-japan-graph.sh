@@ -9,6 +9,22 @@ if [[ ! "$SNAPSHOT" =~ ^[0-9]{6}$ ]]; then
   exit 2
 fi
 
+# Fail fast before downloading the multi-gigabyte extract.
+for command_name in curl md5sum docker; do
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    echo "必要なコマンドがありません: $command_name" >&2
+    exit 1
+  fi
+done
+if ! docker compose version >/dev/null 2>&1; then
+  echo "Docker Compose v2 が必要です。" >&2
+  exit 1
+fi
+if ! docker info >/dev/null 2>&1; then
+  echo "Dockerデーモンに接続できません。Docker Desktop/Engineを起動してください。" >&2
+  exit 1
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DATA_DIR="$ROOT_DIR/routing/valhalla/data"
 BASE_URL="https://download.geofabrik.de/asia"

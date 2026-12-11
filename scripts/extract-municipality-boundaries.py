@@ -88,7 +88,7 @@ def extract_features(stream):
     prefix = stream.read(512)
     stream.seek(0)
     declaration = re.search(
-        br"<\\?xml[^>]*encoding\\s*=\\s*['\\"]([^'\\"]+)['\\"]",
+        br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""",
         prefix,
         re.IGNORECASE,
     )

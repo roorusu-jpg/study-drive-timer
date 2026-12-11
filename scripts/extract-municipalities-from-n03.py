@@ -118,6 +118,8 @@ def main():
     output = {
         "sourceVersion": "MLIT-N03-2026-01-01",
         "sourceFile": archive_path.name,
+        "sourceAttribution": "出典：国土交通省 国土数値情報（行政区域データ、2026年1月1日時点）",
+        "license": "CC BY 4.0",
         "municipalityCount": len(municipalities),
         "municipalities": municipalities,
     }

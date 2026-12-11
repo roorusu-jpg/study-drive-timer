@@ -88,14 +88,14 @@ def main():
                     values = {}
                     for node in feature.iter():
                         key = local_name(node.tag)
-                        if key in {"N03_001", "N03_003", "N03_004", "N03_005", "N03_007"}:
+                        if key in {"N03_001", "N03_003", "N03_004", "N03_005", "N03_007", "prefectureName", "districtName", "municipalityName", "wardName", "administrativeAreaCode"}:
                             value = text_of(node)
                             if value:
                                 values.setdefault(key, value)
 
-                    code = values.get("N03_007", "")
-                    name = values.get("N03_004", "")
-                    prefecture = values.get("N03_001", "")
+                    code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")
+                    name = values.get("municipalityName", "") or values.get("N03_004", "")
+                    prefecture = values.get("prefectureName", "") or values.get("N03_001", "")
                     if not code or not name or not prefecture:
                         continue
                     if not re.fullmatch(r"\d{5}", code):
@@ -107,8 +107,8 @@ def main():
                         "prefecture": prefecture,
                         "prefectureCode": code[:2],
                     }
-                    if values.get("N03_003"):
-                        record["countyOrDesignatedCity"] = values["N03_003"]
+                    if values.get("districtName") or values.get("N03_003"):
+                        record["countyOrDesignatedCity"] = values.get("districtName") or values["N03_003"]
 
                     previous = records.get(code)
                     if previous and (

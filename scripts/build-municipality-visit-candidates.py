@@ -16,17 +16,14 @@ MAX_CANDIDATES_PER_MUNICIPALITY = 5
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         raise SystemExit(
             "Usage: python scripts/build-municipality-visit-candidates.py "
             "<municipality-boundaries.geojson> <municipalities.json> <output.json>"
         )
     boundary_path = Path(sys.argv[1])
     catalog_path = Path(sys.argv[2])
-    output_path = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    # Keep argument validation explicit; the documented interface is three paths.
-    if output_path is None:
-        raise SystemExit("output path is required")
+    output_path = Path(sys.argv[3])
 
     boundaries = json.loads(boundary_path.read_text(encoding="utf-8"))
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))

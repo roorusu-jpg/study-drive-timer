@@ -39,13 +39,25 @@ if [[ -e "${existing_pbf[0]}" && "${existing_pbf[0]}" != "$PBF" ]]; then
   exit 1
 fi
 
+# Download to temporary files and rename only after a successful transfer.
+# This prevents an interrupted multi-gigabyte download from looking complete
+# on the next run.
+PBF_TMP="$PBF.tmp"
+MD5_TMP="$PBF.md5.tmp"
+trap 'rm -f "$PBF_TMP" "$MD5_TMP"' EXIT
+rm -f "$PBF_TMP" "$MD5_TMP"
+
 if [[ ! -s "$PBF" ]]; then
   echo "Geofabrik Japan snapshot をダウンロードします: $PBF"
-  curl --fail --location --retry 5 --retry-delay 3 --output "$PBF" "$BASE_URL/$PBF"
+  curl --fail --location --retry 5 --retry-delay 3 --output "$PBF_TMP" "$BASE_URL/$PBF"
+  test -s "$PBF_TMP"
+  mv "$PBF_TMP" "$PBF"
 fi
 
 if [[ ! -s "$PBF.md5" ]]; then
-  curl --fail --location --retry 5 --retry-delay 3 --output "$PBF.md5" "$BASE_URL/$PBF.md5"
+  curl --fail --location --retry 5 --retry-delay 3 --output "$MD5_TMP" "$BASE_URL/$PBF.md5"
+  test -s "$MD5_TMP"
+  mv "$MD5_TMP" "$PBF.md5"
 fi
 
 echo "MD5チェックを実行します"

@@ -125,3 +125,12 @@ After a complete manifest is built and validated, run:
 The packer emits a small `index.json`, 40-leg JSON chunks, and gzip-compressed copies. `src/nationalRoute/loader.js` loads only the chunk for a requested leg, decompresses gzip in supported browsers, falls back to the plain JSON chunk, and maintains a three-chunk LRU cache. Municipality labels and the chunk directory remain in the small index; full road geometry is not loaded all at once.
 
 This is a delivery/loader module, not yet connected to the existing driving UI. It is safe to integrate after a real nationwide manifest exists and passes the road/ferry acceptance checks. It does not change the current drive screen or production data.
+
+
+## N03 extraction hardening (rebuild branch)
+
+The official 2026 N03 extractor now removes each completed `gml:featureMember` from its parent XML element after processing. This avoids retaining thousands of empty XML nodes during the nationwide stream. The JSON catalog is written to a temporary file and atomically renamed only after extraction completes, so interrupted runs cannot leave a truncated catalog at the final path.
+
+The emitted catalog preserves the MLIT attribution and CC BY 4.0 license metadata. The fixture test now processes both the Tokyo/designated-city example and a generated 3,000-member GML stream. The official MLIT page lists the 2026-01-01 nationwide GML ZIP at 765.94 MB and states that the dataset is CC BY 4.0; boundary areas marked as provisional/unsettled must be treated carefully when choosing visit points.
+
+Official source: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html

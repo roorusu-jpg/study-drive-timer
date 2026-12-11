@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: national-municipality-extraction
+  group: national-municipality-extraction-v2
   cancel-in-progress: false
 
 jobs:

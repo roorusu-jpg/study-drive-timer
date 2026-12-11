@@ -18,6 +18,8 @@ const outputDir = resolve(outputDirArg);
 await mkdir(outputDir, { recursive: true });
 
 const chunks = [];
+let rawBytes = 0;
+let gzipBytes = 0;
 for (let start = 0; start < manifest.legs.length; start += chunkSize) {
   const end = Math.min(manifest.legs.length, start + chunkSize);
   const id = String(chunks.length).padStart(4, '0');
@@ -30,8 +32,11 @@ for (let start = 0; start < manifest.legs.length; start += chunkSize) {
     legs: manifest.legs.slice(start, end)
   };
   const json = Buffer.from(JSON.stringify(payload));
+  const compressed = gzipSync(json, { level: 9 });
   await writeFile(join(outputDir, file), json);
-  await writeFile(join(outputDir, file + '.gz'), gzipSync(json, { level: 9 }));
+  await writeFile(join(outputDir, file + '.gz'), compressed);
+  rawBytes += json.length;
+  gzipBytes += compressed.length;
   chunks.push({ id, file, gzipFile: file + '.gz', fromLeg: start, toLegExclusive: end });
 }
 
@@ -52,7 +57,8 @@ console.log(JSON.stringify({
   legCount: summary.legCount,
   chunkCount: chunks.length,
   legsPerChunk: chunkSize,
-  rawBytes: chunks.reduce((sum, item) => sum + 0, 0),
-  gzipBytes: chunks.reduce((sum, item) => sum + 0, 0),
+  rawBytes,
+  gzipBytes,
+  compressionRatio: rawBytes ? Math.round((1 - gzipBytes / rawBytes) * 1000) / 10 : 0,
   note: '各チャンクはJSONとgzipを出力。ブラウザは必要な区間だけ取得する。'
 }, null, 2));

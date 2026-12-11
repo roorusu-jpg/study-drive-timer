@@ -12,6 +12,7 @@ Usage:
   python3 scripts/extract-municipalities-from-n03.py \
     N03-20260101_GML.zip data/municipalities.json
 """
+import codecs
 import json
 import re
 import sys
@@ -29,6 +30,17 @@ def text_of(element):
 
 
 def extract_features(stream):
+    # Decode XML incrementally because Expat's byte parser rejects some
+    # multi-byte encodings used by geospatial GML files.
+    prefix = stream.read(512)
+    stream.seek(0)
+    declaration = re.search(
+        br"<\?xml[^>]*encoding\s*=\s*['\"]([^'\"]+)['\"]",
+        prefix,
+        re.IGNORECASE,
+    )
+    encoding = declaration.group(1).decode("ascii") if declaration else "utf-8"
+    stream = codecs.getreader(encoding)(stream)
     # Keep only the current featureMember subtree. Clearing an element alone
     # leaves empty children attached to the root, which can still accumulate
     # across a nationwide GML file. Remove each completed member from its

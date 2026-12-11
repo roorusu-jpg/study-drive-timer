@@ -51,7 +51,7 @@ def extract_features(stream):
             stack.append(element)
             continue
 
-        if local_name(element.tag) == "featureMember":
+        if local_name(element.tag) == "AdministrativeBoundary":
             yield element
             if len(stack) >= 2:
                 stack[-2].remove(element)

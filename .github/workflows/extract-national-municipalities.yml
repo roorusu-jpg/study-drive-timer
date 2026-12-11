@@ -34,7 +34,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           mkdir -p data/source data/generated
-          url="https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20260101_GML.zip"
+          url="https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_GML.zip"
           archive="data/source/N03-20260101_GML.zip"
           echo "Downloading official 2026-01-01 nationwide N03 dataset..."
           curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 5 \

@@ -1,0 +1,87 @@
+name: Extract national municipalities
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: national-municipality-extraction
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Download MLIT N03 and extract municipality catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download official MLIT N03 2026 nationwide dataset
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p data/source data/generated
+          url="https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20260101_GML.zip"
+          archive="data/source/N03-20260101_GML.zip"
+          echo "Downloading official 2026-01-01 nationwide N03 dataset..."
+          curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 5 \
+            --continue-at - --output "$archive" "$url"
+          test -s "$archive"
+          python -m zipfile -t "$archive"
+          sha256sum "$archive" | tee data/source/N03-20260101_GML.zip.sha256
+
+      - name: Extract municipality catalog
+        run: |
+          python scripts/extract-municipalities-from-n03.py \
+            data/source/N03-20260101_GML.zip \
+            data/generated/municipalities.json
+
+      - name: Validate extracted catalog
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/generated/municipalities.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          municipalities = data["municipalities"]
+          ids = [item["id"] for item in municipalities]
+          assert data["sourceVersion"] == "MLIT-N03-2026-01-01"
+          assert data["municipalityCount"] == len(municipalities)
+          assert len(ids) == len(set(ids)), "duplicate municipality IDs"
+          assert all(len(code) == 5 and code.isdigit() for code in ids)
+          assert all(item.get("name") and item.get("prefecture") for item in municipalities)
+          assert any(item["id"] == "13101" for item in municipalities), "Tokyo Chiyoda ward missing"
+          assert data["license"] == "CC BY 4.0"
+          print(json.dumps({
+              "sourceVersion": data["sourceVersion"],
+              "municipalityCount": len(municipalities),
+              "prefectureCount": len({item["prefectureCode"] for item in municipalities}),
+              "first": municipalities[0],
+              "last": municipalities[-1],
+              "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest()
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload extracted catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-municipalities-mlit-n03-20260101
+          path: |
+            data/generated/municipalities.json
+            data/source/N03-20260101_GML.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6

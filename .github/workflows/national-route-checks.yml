@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_n03_extractor.py
+      - run: python scripts/test_n03_boundaries.py
       - run: python scripts/test_municipality_catalog_validator.py
       - run: bash -n routing/valhalla/build-japan-graph.sh
       - run: npm test

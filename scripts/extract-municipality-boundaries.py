@@ -30,7 +30,7 @@ def values_for(feature):
     code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")
     name = values.get("municipalityName", "") or values.get("N03_004", "")
     prefecture = values.get("prefectureName", "") or values.get("N03_001", "")
-    if not re.fullmatch(r"\\d{5}", code) or not name or not prefecture:
+    if not re.fullmatch(r"\d{5}", code) or not name or not prefecture:
         return None
     return code, name, prefecture
 

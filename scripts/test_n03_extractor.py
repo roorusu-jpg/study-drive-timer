@@ -57,7 +57,39 @@ def main():
         assert ids == ["13101", "27100"], ids
         assert data["municipalityCount"] == 2
         assert sum(item["name"] == "大阪市" for item in data["municipalities"]) == 1
-        print("N03 extractor fixture test passed")
+
+        # Exercise many sequential GML members so the streaming parser's
+        # parent-removal path is covered, not just the tiny two-record fixture.
+        large_archive = temp_path / "large-fixture.zip"
+        large_output = temp_path / "large-municipalities.json"
+        members = []
+        for number in range(1, 3001):
+            code = f"13{number:03d}"
+            members.append(
+                "<gml:featureMember><ksj:N03>"
+                "<ksj:N03_001>東京都</ksj:N03_001>"
+                f"<ksj:N03_004>テスト市{number}</ksj:N03_004>"
+                f"<ksj:N03_007>{code}</ksj:N03_007>"
+                "</ksj:N03></gml:featureMember>"
+            )
+        large_xml = (
+            '<gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml" '
+            'xmlns:ksj="https://example.invalid/ksj">'
+            + "".join(members)
+            + "</gml:FeatureCollection>"
+        )
+        with zipfile.ZipFile(large_archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("large.gml", large_xml)
+        subprocess.run(
+            [sys.executable, str(extractor), str(large_archive), str(large_output)],
+            check=True, capture_output=True, text=True
+        )
+        large_data = json.loads(large_output.read_text(encoding="utf-8"))
+        assert large_data["municipalityCount"] == 3000
+        assert len({item["id"] for item in large_data["municipalities"]}) == 3000
+        assert not large_output.with_suffix(".json.tmp").exists()
+
+        print("N03 extractor fixture test passed (small + 3,000-member stream)")
         print(result.stdout.strip())
 
 if __name__ == "__main__":

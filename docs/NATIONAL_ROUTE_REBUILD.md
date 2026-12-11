@@ -134,3 +134,14 @@ The official 2026 N03 extractor now removes each completed `gml:featureMember` f
 The emitted catalog preserves the MLIT attribution and CC BY 4.0 license metadata. The fixture test now processes both the Tokyo/designated-city example and a generated 3,000-member GML stream. The official MLIT page lists the 2026-01-01 nationwide GML ZIP at 765.94 MB and states that the dataset is CC BY 4.0; boundary areas marked as provisional/unsettled must be treated carefully when choosing visit points.
 
 Official source: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html
+
+
+## Manual GitHub Actions extraction (development branch)
+
+The workflow `.github/workflows/extract-national-municipalities.yml` adds a manual-only `workflow_dispatch` job. It downloads the official nationwide `N03-20260101_GML.zip` from the MLIT data host, checks the ZIP, runs the streaming extractor, validates five-digit unique municipality codes and the Tokyo Chiyoda special ward record, then uploads only the generated catalog and source ZIP SHA-256 file as a 14-day Actions artifact. The large source ZIP itself is not committed to Git and is not uploaded as an artifact.
+
+To run it: open the repository's **Actions** tab, choose **Extract national municipalities**, select branch `rebuild/national-road-route`, and press **Run workflow**. After the run succeeds, download the artifact named `national-municipalities-mlit-n03-20260101`. GitHub Actions artifacts are retained temporarily; this workflow explicitly sets 14 days. The workflow is manual-only so normal code pushes do not repeatedly download the 765.94MB dataset.
+
+This workflow is a data-extraction step only. It does not yet choose visit points, order municipalities, generate road geometry, or deploy anything to Render. The extracted municipality count must still be compared against the matching official local-government code list before it is accepted for route generation.
+
+Official dataset page: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html

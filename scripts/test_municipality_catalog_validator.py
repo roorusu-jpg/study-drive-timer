@@ -41,7 +41,7 @@ def main():
     report = MODULE.validate_catalog(data)
     assert report["prefectureCount"] == 47
     assert report["tokyoSpecialWardCount"] == 23
-    assert report["municipalityCount"] == 69
+    assert report["municipalityCount"] == 70
 
     broken = fixture()
     broken["municipalities"] = [

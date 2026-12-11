@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Extract N03 administrative-area polygons as a municipality-level GeoJSON.
+"""Stream N03 municipality boundary polygons into GeoJSON.
 
-N03 coordinates are documented as JGD2011/(B,L), so GML coordinate pairs
-are latitude, longitude. GeoJSON requires longitude, latitude; conversion is
-performed here. Multiple administrative-area features sharing N03_007 are
-combined into one MultiPolygon. No representative points are guessed here.
+N03 uses JGD2011/(B,L), i.e. latitude then longitude. GeoJSON coordinates
+are longitude then latitude. Each source administrative feature is preserved
+as a GeoJSON feature; a municipality may therefore have multiple features
+with the same five-digit code (for separate polygon parts).
 """
 import codecs
 import json
@@ -30,7 +30,7 @@ def values_for(feature):
     code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")
     name = values.get("municipalityName", "") or values.get("N03_004", "")
     prefecture = values.get("prefectureName", "") or values.get("N03_001", "")
-    if not re.fullmatch(r"\d{5}", code) or not name or not prefecture:
+    if not re.fullmatch(r"\\d{5}", code) or not name or not prefecture:
         return None
     return code, name, prefecture
 
@@ -44,7 +44,6 @@ def parse_ring(ring):
             if len(raw) % 2:
                 raise ValueError("gml:posList has an odd coordinate count")
             for i in range(0, len(raw), 2):
-                # N03 uses JGD2011/(B,L): latitude first, longitude second.
                 lat, lon = float(raw[i]), float(raw[i + 1])
                 coords.append([lon, lat])
         elif tag == "pos":
@@ -83,7 +82,6 @@ def polygon_rings(polygon):
 
 
 def extract_features(stream):
-    # Match the established N03 extractor's encoding-aware XML reader.
     prefix = stream.read(512)
     stream.seek(0)
     declaration = re.search(
@@ -93,7 +91,6 @@ def extract_features(stream):
     )
     encoding = declaration.group(1).decode("ascii") if declaration else "utf-8"
     decoded_stream = codecs.getreader(encoding)(stream)
-    # iterparse clears completed feature members to bound memory use.
     stack = []
     for event, element in ET.iterparse(decoded_stream, events=("start", "end")):
         if event == "start":
@@ -114,51 +111,71 @@ def main():
     if not archive_path.is_file():
         raise SystemExit(f"Input ZIP not found: {archive_path}")
 
-    records = {}
-    with zipfile.ZipFile(archive_path) as archive:
-        members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
-        if not members:
-            raise SystemExit("ZIP内にGML/XMLファイルがありません")
-        for member in members:
-            with archive.open(member) as stream:
-                for feature in extract_features(stream):
-                    attrs = values_for(feature)
-                    if not attrs:
-                        continue
-                    code, name, prefecture = attrs
-                    polygons = []
-                    for node in feature.iter():
-                        if local_name(node.tag) in {"Polygon", "PolygonPatch"}:
-                            polygons.append(polygon_rings(node))
-                    if not polygons:
-                        raise SystemExit(f"行政区域 {code} ({name}) にポリゴン形状がありません")
-                    record = records.setdefault(code, {
-                        "type": "Feature",
-                        "properties": {"id": code, "name": name, "prefecture": prefecture},
-                        "geometry": {"type": "MultiPolygon", "coordinates": []},
-                    })
-                    if record["properties"]["name"] != name or record["properties"]["prefecture"] != prefecture:
-                        raise SystemExit(f"行政コード {code} の名称が一致しません")
-                    record["geometry"]["coordinates"].extend(polygons)
-
-    if not records:
-        raise SystemExit("市区町村境界を抽出できませんでした")
-    features = [records[k] for k in sorted(records)]
-    output = {
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temp = output_path.with_suffix(output_path.suffix + ".tmp")
+    seen = {}
+    feature_count = 0
+    first = True
+    metadata = {
         "type": "FeatureCollection",
-        "name": "MLIT N03 municipality boundaries",
+        "name": "MLIT N03 municipality boundary parts",
         "sourceVersion": "MLIT-N03-2026-01-01",
         "sourceAttribution": "出典：国土交通省 国土数値情報（行政区域データ、2026年1月1日時点）",
         "license": "CC BY 4.0",
         "coordinateReferenceSystem": "OGC:CRS84 (GeoJSON longitude, latitude); source JGD2011/(B,L)",
-        "municipalityCount": len(features),
-        "features": features,
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    temp = output_path.with_suffix(output_path.suffix + ".tmp")
-    temp.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    temp.replace(output_path)
-    print(json.dumps({"output": str(output_path), "municipalityCount": len(features)}, ensure_ascii=False))
+    try:
+        with temp.open("w", encoding="utf-8") as output:
+            output.write(json.dumps(metadata, ensure_ascii=False, separators=(",", ":"))[:-1])
+            output.write(',"features":[')
+            with zipfile.ZipFile(archive_path) as archive:
+                members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
+                if not members:
+                    raise SystemExit("ZIP内にGML/XMLファイルがありません")
+                for member in members:
+                    with archive.open(member) as stream:
+                        for feature in extract_features(stream):
+                            attrs = values_for(feature)
+                            if not attrs:
+                                continue
+                            code, name, prefecture = attrs
+                            polygons = []
+                            for node in feature.iter():
+                                if local_name(node.tag) in {"Polygon", "PolygonPatch"}:
+                                    polygons.append(polygon_rings(node))
+                            if not polygons:
+                                raise SystemExit(f"行政区域 {code} ({name}) にポリゴン形状がありません")
+                            previous = seen.get(code)
+                            if previous and previous != (name, prefecture):
+                                raise SystemExit(f"行政コード {code} の名称が一致しません")
+                            seen[code] = (name, prefecture)
+                            item = {
+                                "type": "Feature",
+                                "properties": {"id": code, "name": name, "prefecture": prefecture},
+                                "geometry": {"type": "MultiPolygon", "coordinates": polygons},
+                            }
+                            if not first:
+                                output.write(",")
+                            output.write(json.dumps(item, ensure_ascii=False, separators=(",", ":")))
+                            first = False
+                            feature_count += 1
+            if not seen:
+                raise SystemExit("市区町村境界を抽出できませんでした")
+            output.write('],"municipalityCount":')
+            output.write(str(len(seen)))
+            output.write(',"featureCount":')
+            output.write(str(feature_count))
+            output.write("}")
+        temp.replace(output_path)
+    except Exception:
+        temp.unlink(missing_ok=True)
+        raise
+
+    print(json.dumps({
+        "output": str(output_path),
+        "municipalityCount": len(seen),
+        "featureCount": feature_count,
+    }, ensure_ascii=False))
 
 
 if __name__ == "__main__":

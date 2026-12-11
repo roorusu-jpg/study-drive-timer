@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encodePolyline6, decodePolyline6 } from './polyline6.js';
+import { createNationalRouteLoader } from './loader.js';
 import {
   advanceDistance,
   measurePolyline,
@@ -103,4 +104,37 @@ test('validates compact encoded road geometry and interpolates on it', () => {
   assert.equal(validateRouteManifest(manifest).legCount, 2);
   const point = pointAtDistance(encoded, measurePolyline(road) / 2);
   assert.ok(Number.isFinite(point.lat));
+});
+
+test('loads only the requested route chunk and caches it', async () => {
+  const calls = [];
+  const index = {
+    schemaVersion: 1,
+    routeVersion: 'loader-test',
+    legCount: 2,
+    chunks: [{ id: '0000', file: 'chunk-0000.json', fromLeg: 0, toLegExclusive: 2 }]
+  };
+  const chunk = {
+    routeVersion: 'loader-test',
+    fromLeg: 0,
+    toLegExclusive: 2,
+    legs: [{ transport: 'road', geometryPolyline6: encodePolyline6(road) },
+      { transport: 'ferry', ferryRouteId: 'test' }]
+  };
+  const fetchMock = async url => {
+    calls.push(String(url));
+    if (String(url).endsWith('/index.json')) return new Response(JSON.stringify(index));
+    if (String(url).endsWith('/chunk-0000.json')) return new Response(JSON.stringify(chunk));
+    return new Response('', { status: 404 });
+  };
+  const loader = createNationalRouteLoader({
+    indexUrl: '/data/national-route/index.json',
+    fetchImpl: fetchMock
+  });
+  const first = await loader.loadLeg(0);
+  const second = await loader.loadLeg(1);
+  assert.equal(first.transport, 'road');
+  assert.equal(second.transport, 'ferry');
+  assert.equal(loader.getCachedChunkCount(), 1);
+  assert.equal(calls.filter(url => url.endsWith('/chunk-0000.json')).length, 1);
 });

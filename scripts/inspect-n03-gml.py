@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect N03 geometry references and recursively resolve local GML objects."""
+"""Inspect N03 geometry references and locate referenced GML objects."""
 import re
 import sys
 import zipfile
@@ -23,11 +23,12 @@ def main():
         raise SystemExit("usage: inspect-n03-gml.py <zip> <municipality-code>")
     archive_path, target = sys.argv[1:]
     with zipfile.ZipFile(archive_path) as archive:
-        for member in archive.namelist():
-            if not member.lower().endswith((".gml", ".xml")) or member.endswith("/"):
-                continue
+        xml_members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
+        print("ARCHIVE_MEMBERS", xml_members)
+        for member in xml_members:
             with archive.open(member) as stream:
-                root = parse_xml(stream.read())
+                raw = stream.read()
+            root = parse_xml(raw)
             by_id = {}
             for node in root.iter():
                 for key, value in node.attrib.items():
@@ -58,6 +59,16 @@ def main():
                     node = by_id.get(ref)
                     print("REF", ref, "FOUND", node is not None, "TAG", local(node.tag) if node is not None else None)
                     if node is None:
+                        needle = ('id="' + ref + '"').encode()
+                        for other in xml_members:
+                            if other == member:
+                                continue
+                            with archive.open(other) as other_stream:
+                                other_raw = other_stream.read()
+                            pos = other_raw.find(needle)
+                            if pos >= 0:
+                                print("REF_RAW_MATCH_IN_MEMBER", other)
+                                print("REF_RAW_CONTEXT", other_raw[max(0, pos - 500):pos + 1500].decode("utf-8", "replace"))
                         continue
                     print("OBJECT_XML", ET.tostring(node, encoding="unicode")[:20000])
                     for sub in node.iter():

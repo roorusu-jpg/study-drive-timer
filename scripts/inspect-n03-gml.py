@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect N03 geometry references and locate referenced GML objects."""
+"""Inspect N03 geometry references across all XML members in a prefecture ZIP."""
 import re
 import sys
 import zipfile
@@ -25,15 +25,17 @@ def main():
     with zipfile.ZipFile(archive_path) as archive:
         xml_members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
         print("ARCHIVE_MEMBERS", xml_members)
+        roots = {}
+        by_id = {}
         for member in xml_members:
             with archive.open(member) as stream:
-                raw = stream.read()
-            root = parse_xml(raw)
-            by_id = {}
+                root = parse_xml(stream.read())
+            roots[member] = root
             for node in root.iter():
                 for key, value in node.attrib.items():
                     if local(key) == "id":
-                        by_id[value] = node
+                        by_id[value] = (member, node)
+        for member, root in roots.items():
             for feature in root.iter():
                 if local(feature.tag) != "AdministrativeBoundary":
                     continue
@@ -44,7 +46,7 @@ def main():
                         values.setdefault(name, (node.text or "").strip())
                 if values.get("administrativeAreaCode") != target:
                     continue
-                print("MEMBER", member, "ATTRIBUTES", values)
+                print("FEATURE_MEMBER", member, "ATTRIBUTES", values)
                 queue = []
                 for node in feature.iter():
                     for key, value in node.attrib.items():
@@ -56,20 +58,11 @@ def main():
                     if ref in visited:
                         continue
                     visited.add(ref)
-                    node = by_id.get(ref)
-                    print("REF", ref, "FOUND", node is not None, "TAG", local(node.tag) if node is not None else None)
-                    if node is None:
-                        needle = ref.encode()
-                        for other in xml_members:
-                            if other == member:
-                                continue
-                            with archive.open(other) as other_stream:
-                                other_raw = other_stream.read()
-                            pos = other_raw.find(needle)
-                            if pos >= 0:
-                                print("REF_RAW_MATCH_IN_MEMBER", other)
-                                print("REF_RAW_CONTEXT", other_raw[max(0, pos - 500):pos + 1500].decode("utf-8", "replace"))
+                    found = by_id.get(ref)
+                    print("REF", ref, "FOUND", found is not None, "MEMBER", found[0] if found else None, "TAG", local(found[1].tag) if found else None)
+                    if found is None:
                         continue
+                    source_member, node = found
                     print("OBJECT_XML", ET.tostring(node, encoding="unicode")[:20000])
                     for sub in node.iter():
                         name = local(sub.tag)

@@ -59,7 +59,7 @@ def main():
                     node = by_id.get(ref)
                     print("REF", ref, "FOUND", node is not None, "TAG", local(node.tag) if node is not None else None)
                     if node is None:
-                        needle = ('id="' + ref + '"').encode()
+                        needle = ref.encode()
                         for other in xml_members:
                             if other == member:
                                 continue

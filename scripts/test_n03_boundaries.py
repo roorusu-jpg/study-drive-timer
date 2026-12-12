@@ -50,6 +50,38 @@ def main():
         assert hole[0] == [140.12, 35.72], hole[0]
         assert exterior[0] == exterior[-1]
         assert not output.with_suffix(".geojson.tmp").exists()
+
+        paired_archive = Path(temp) / "paired-fixture.zip"
+        paired_output = Path(temp) / "paired-boundaries.geojson"
+        main_gml = """<?xml version="1.0" encoding="UTF-8"?>
+        <gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2"
+         xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ksj="https://example.invalid/ksj">
+         <gml:featureMember><ksj:AdministrativeBoundary>
+          <ksj:prefectureName>北海道</ksj:prefectureName>
+          <ksj:municipalityName>札幌市</ksj:municipalityName>
+          <ksj:administrativeAreaCode>01101</ksj:administrativeAreaCode>
+          <gml:bounds xlink:href="#sf0"/>
+         </ksj:AdministrativeBoundary></gml:featureMember>
+        </gml:FeatureCollection>"""
+        geometry_gml = """<?xml version="1.0" encoding="UTF-8"?>
+        <gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2"
+         xmlns:xlink="http://www.w3.org/1999/xlink">
+         <gml:Curve gml:id="cv0_0"><gml:segments><gml:LineStringSegment>
+          <gml:posList>43.0 141.0 43.0 141.1 43.1 141.1 43.0 141.0</gml:posList>
+         </gml:LineStringSegment></gml:segments></gml:Curve>
+         <gml:Surface gml:id="sf0"><gml:patches><gml:PolygonPatch>
+          <gml:exterior><gml:Ring><gml:curveMember xlink:href="#_cv0_0"/></gml:Ring></gml:exterior>
+         </gml:PolygonPatch></gml:patches></gml:Surface>
+        </gml:FeatureCollection>"""
+        with zipfile.ZipFile(paired_archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("N03-20260101_01.xml", main_gml)
+            zf.writestr("N03-20260101_01_subprefectures.xml", geometry_gml)
+        subprocess.run([sys.executable, str(extractor), str(paired_archive), str(paired_output)], check=True)
+        paired_data = json.loads(paired_output.read_text(encoding="utf-8"))
+        assert paired_data["municipalityCount"] == 1
+        paired_ring = paired_data["features"][0]["geometry"]["coordinates"][0][0]
+        assert paired_ring[0] == [141.0, 43.0], paired_ring[0]
+        assert paired_ring[0] == paired_ring[-1]
     print("N03 boundary GeoJSON fixture test passed")
 
 

@@ -25,8 +25,7 @@ def main():
     with zipfile.ZipFile(archive_path) as archive:
         xml_members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
         print("ARCHIVE_MEMBERS", xml_members)
-        roots = {}
-        by_id = {}
+        roots, by_id = {}, {}
         for member in xml_members:
             with archive.open(member) as stream:
                 root = parse_xml(stream.read())
@@ -59,10 +58,16 @@ def main():
                         continue
                     visited.add(ref)
                     found = by_id.get(ref)
-                    print("REF", ref, "FOUND", found is not None, "MEMBER", found[0] if found else None, "TAG", local(found[1].tag) if found else None)
+                    if found is None and ref.startswith("_"):
+                        found = by_id.get(ref[1:])
+                        if found:
+                            print("REF_ALIAS_MATCH", ref, "AS", ref[1:])
                     if found is None:
+                        near = [key for key in by_id if ref.strip("_") in key or key.strip("_") == ref.strip("_")]
+                        print("REF", ref, "FOUND", False, "SIMILAR_IDS", near[:20])
                         continue
                     source_member, node = found
+                    print("REF", ref, "FOUND", True, "MEMBER", source_member, "TAG", local(node.tag))
                     print("OBJECT_XML", ET.tostring(node, encoding="unicode")[:20000])
                     for sub in node.iter():
                         name = local(sub.tag)

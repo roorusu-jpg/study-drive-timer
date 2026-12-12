@@ -1,5 +1,11 @@
 name: Inspect N03 boundary geometry
 on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/inspect-n03-gml.py"
+      - ".github/workflows/inspect-n03-boundary-geometry.yml"
   workflow_dispatch:
     inputs:
       municipality_code:
@@ -24,4 +30,4 @@ jobs:
             https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_01_GML.zip
           python -m zipfile -t /tmp/n03-hokkaido.zip
       - name: Inspect target geometry structure
-        run: python scripts/inspect-n03-gml.py /tmp/n03-hokkaido.zip "${{ inputs.municipality_code }}"
+        run: python scripts/inspect-n03-gml.py /tmp/n03-hokkaido.zip "${{ inputs.municipality_code || '01101' }}"

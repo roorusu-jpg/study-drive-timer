@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect N03 geometry references and the referenced GML object."""
-import io
+"""Inspect N03 geometry references and recursively resolve local GML objects."""
 import re
 import sys
 import zipfile
@@ -11,16 +10,10 @@ def local(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def encoding_for(data):
-    prefix = data[:512]
-    match = re.search(br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""", prefix, re.I)
-    return match.group(1).decode("ascii") if match else "utf-8"
-
-
 def parse_xml(data):
-    encoding = encoding_for(data)
+    match = re.search(br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""", data[:512], re.I)
+    encoding = match.group(1).decode("ascii") if match else "utf-8"
     decoded = data.decode(encoding)
-    # ElementTree's Unicode input must not contain an XML encoding declaration.
     decoded = re.sub(r"^\ufeff?\s*<\?xml[^?]*\?>", "", decoded, count=1, flags=re.I)
     return ET.fromstring(decoded)
 
@@ -35,46 +28,48 @@ def main():
                 continue
             with archive.open(member) as stream:
                 root = parse_xml(stream.read())
-            target_feature = None
-            for elem in root.iter():
-                if local(elem.tag) != "AdministrativeBoundary":
-                    continue
-                values = {}
-                for node in elem.iter():
-                    name = local(node.tag)
-                    if name in {"administrativeAreaCode", "N03_007", "municipalityName", "N03_004", "wardName", "prefectureName", "N03_001"}:
-                        values.setdefault(name, (node.text or "").strip())
-                if (values.get("administrativeAreaCode") or values.get("N03_007")) == target:
-                    target_feature = elem
-                    print("MEMBER", member)
-                    print("ATTRIBUTES", values)
-                    break
-            if target_feature is None:
-                continue
-            hrefs = []
-            for node in target_feature.iter():
-                for key, value in node.attrib.items():
-                    if local(key) == "href" and value.startswith("#"):
-                        hrefs.append(value[1:])
-            print("REFERENCES", hrefs)
             by_id = {}
             for node in root.iter():
                 for key, value in node.attrib.items():
                     if local(key) == "id":
                         by_id[value] = node
-            for ref in hrefs:
-                node = by_id.get(ref)
-                print("REF_TARGET", ref, "FOUND", node is not None,
-                      "TAG", local(node.tag) if node is not None else None)
-                if node is not None:
-                    print("REF_XML", ET.tostring(node, encoding="unicode")[:30000])
+            for feature in root.iter():
+                if local(feature.tag) != "AdministrativeBoundary":
+                    continue
+                values = {}
+                for node in feature.iter():
+                    name = local(node.tag)
+                    if name in {"administrativeAreaCode", "municipalityName", "wardName", "prefectureName"}:
+                        values.setdefault(name, (node.text or "").strip())
+                if values.get("administrativeAreaCode") != target:
+                    continue
+                print("MEMBER", member, "ATTRIBUTES", values)
+                queue = []
+                for node in feature.iter():
+                    for key, value in node.attrib.items():
+                        if local(key) == "href" and value.startswith("#"):
+                            queue.append(value[1:])
+                visited = set()
+                while queue:
+                    ref = queue.pop(0)
+                    if ref in visited:
+                        continue
+                    visited.add(ref)
+                    node = by_id.get(ref)
+                    print("REF", ref, "FOUND", node is not None, "TAG", local(node.tag) if node is not None else None)
+                    if node is None:
+                        continue
+                    print("OBJECT_XML", ET.tostring(node, encoding="unicode")[:20000])
                     for sub in node.iter():
                         name = local(sub.tag)
                         attrs = {local(k): v for k, v in sub.attrib.items()}
-                        if name in {"Surface", "Polygon", "PolygonPatch", "MultiSurface", "CompositeSurface", "surfaceMember", "patches", "exterior", "interior", "LinearRing", "posList", "pos", "Ring", "curveMember", "LineStringSegment"} or attrs:
-                            sample = " ".join((sub.text or "").split())[:180]
-                            print("GEOM_NODE", name, attrs, "TEXT", sample)
-            return
+                        sample = " ".join((sub.text or "").split())[:300]
+                        if name in {"posList", "pos", "coordinates", "LineStringSegment", "ArcString", "LinearRing", "Ring", "curveMember", "segments"} or sample:
+                            print("NODE", name, attrs, "TEXT", sample)
+                        for key, value in sub.attrib.items():
+                            if local(key) == "href" and value.startswith("#") and value[1:] not in visited:
+                                queue.append(value[1:])
+                return
     raise SystemExit(f"target municipality {target} not found")
 
 

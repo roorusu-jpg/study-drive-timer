@@ -1,0 +1,27 @@
+name: Inspect N03 boundary geometry
+on:
+  workflow_dispatch:
+    inputs:
+      municipality_code:
+        description: "5-digit municipality code to inspect"
+        required: true
+        default: "01101"
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Hokkaido N03 sample
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --show-error --retry 3 \
+            --output /tmp/n03-hokkaido.zip \
+            https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_01_GML.zip
+          python -m zipfile -t /tmp/n03-hokkaido.zip
+      - name: Inspect target geometry structure
+        run: python scripts/inspect-n03-gml.py /tmp/n03-hokkaido.zip "${{ inputs.municipality_code }}"

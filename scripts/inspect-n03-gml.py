@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inspect N03 geometry references and the referenced GML object."""
-import codecs
+import io
 import re
 import sys
 import zipfile
@@ -11,11 +11,18 @@ def local(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def encoding_for(stream):
-    prefix = stream.read(512)
-    stream.seek(0)
+def encoding_for(data):
+    prefix = data[:512]
     match = re.search(br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""", prefix, re.I)
     return match.group(1).decode("ascii") if match else "utf-8"
+
+
+def parse_xml(data):
+    encoding = encoding_for(data)
+    decoded = data.decode(encoding)
+    # ElementTree's Unicode input must not contain an XML encoding declaration.
+    decoded = re.sub(r"^\ufeff?\s*<\?xml[^?]*\?>", "", decoded, count=1, flags=re.I)
+    return ET.fromstring(decoded)
 
 
 def main():
@@ -27,8 +34,7 @@ def main():
             if not member.lower().endswith((".gml", ".xml")) or member.endswith("/"):
                 continue
             with archive.open(member) as stream:
-                reader = codecs.getreader(encoding_for(stream))(stream)
-                root = ET.parse(reader).getroot()
+                root = parse_xml(stream.read())
             target_feature = None
             for elem in root.iter():
                 if local(elem.tag) != "AdministrativeBoundary":

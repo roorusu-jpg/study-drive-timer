@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect official N03 GML geometry encoding for one municipality without extracting the full dataset."""
+"""Inspect N03 geometry references and the referenced GML object."""
 import codecs
 import re
 import sys
@@ -28,28 +28,47 @@ def main():
                 continue
             with archive.open(member) as stream:
                 reader = codecs.getreader(encoding_for(stream))(stream)
-                for event, elem in ET.iterparse(reader, events=("end",)):
-                    if local(elem.tag) != "AdministrativeBoundary":
-                        continue
-                    values = {}
-                    for node in elem.iter():
-                        name = local(node.tag)
-                        if name in {"administrativeAreaCode", "N03_007", "cityName", "N03_004", "prefectureName", "N03_001"}:
-                            values.setdefault(name, (node.text or "").strip())
-                    code = values.get("administrativeAreaCode") or values.get("N03_007")
-                    if code != target:
-                        elem.clear()
-                        continue
+                root = ET.parse(reader).getroot()
+            target_feature = None
+            for elem in root.iter():
+                if local(elem.tag) != "AdministrativeBoundary":
+                    continue
+                values = {}
+                for node in elem.iter():
+                    name = local(node.tag)
+                    if name in {"administrativeAreaCode", "N03_007", "municipalityName", "N03_004", "wardName", "prefectureName", "N03_001"}:
+                        values.setdefault(name, (node.text or "").strip())
+                if (values.get("administrativeAreaCode") or values.get("N03_007")) == target:
+                    target_feature = elem
                     print("MEMBER", member)
                     print("ATTRIBUTES", values)
-                    for node in elem.iter():
-                        name = local(node.tag)
-                        attrs = {local(k): v for k, v in node.attrib.items()}
-                        if name in {"bounds", "Surface", "Polygon", "PolygonPatch", "MultiSurface", "CompositeSurface", "surfaceMember", "patches", "exterior", "interior", "LinearRing", "posList", "pos"} or any("href" in local(k).lower() or local(k).endswith("id") for k in node.attrib):
-                            sample = " ".join((node.text or "").split())[:180]
-                            print("NODE", name, attrs, "TEXT", sample)
-                    print("XML_START", ET.tostring(elem, encoding="unicode")[:12000])
-                    return
+                    break
+            if target_feature is None:
+                continue
+            hrefs = []
+            for node in target_feature.iter():
+                for key, value in node.attrib.items():
+                    if local(key) == "href" and value.startswith("#"):
+                        hrefs.append(value[1:])
+            print("REFERENCES", hrefs)
+            by_id = {}
+            for node in root.iter():
+                for key, value in node.attrib.items():
+                    if local(key) == "id":
+                        by_id[value] = node
+            for ref in hrefs:
+                node = by_id.get(ref)
+                print("REF_TARGET", ref, "FOUND", node is not None,
+                      "TAG", local(node.tag) if node is not None else None)
+                if node is not None:
+                    print("REF_XML", ET.tostring(node, encoding="unicode")[:30000])
+                    for sub in node.iter():
+                        name = local(sub.tag)
+                        attrs = {local(k): v for k, v in sub.attrib.items()}
+                        if name in {"Surface", "Polygon", "PolygonPatch", "MultiSurface", "CompositeSurface", "surfaceMember", "patches", "exterior", "interior", "LinearRing", "posList", "pos", "Ring", "curveMember", "LineStringSegment"} or attrs:
+                            sample = " ".join((sub.text or "").split())[:180]
+                            print("GEOM_NODE", name, attrs, "TEXT", sample)
+            return
     raise SystemExit(f"target municipality {target} not found")
 
 

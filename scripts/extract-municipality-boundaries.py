@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Stream N03 municipality boundary polygons into GeoJSON.
-
-N03 uses JGD2011/(B,L), i.e. latitude then longitude. GeoJSON coordinates
-are longitude then latitude. Each source administrative feature is preserved
-as a GeoJSON feature; a municipality may therefore have multiple features
-with the same five-digit code (for separate polygon parts).
-"""
+"""Extract N03 municipality boundaries, resolving paired GML surface/curve references."""
 import codecs
 import json
 import re
@@ -17,6 +11,21 @@ from pathlib import Path
 
 def local_name(tag):
     return tag.rsplit("}", 1)[-1]
+
+
+def encoding_for(prefix):
+    declaration = re.search(
+        br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""",
+        prefix,
+        re.IGNORECASE,
+    )
+    return declaration.group(1).decode("ascii") if declaration else "utf-8"
+
+
+def decoded_reader(stream):
+    prefix = stream.read(512)
+    stream.seek(0)
+    return codecs.getreader(encoding_for(prefix))(stream)
 
 
 def values_for(feature):
@@ -35,23 +44,70 @@ def values_for(feature):
     return code, name, prefecture
 
 
-def parse_ring(ring):
+def build_id_map(root):
+    result = {}
+    for node in root.iter():
+        for key, value in node.attrib.items():
+            if local_name(key) == "id":
+                result[value] = node
+    return result
+
+
+def resolve_reference(ref, id_map):
+    node = id_map.get(ref)
+    if node is None and ref.startswith("_"):
+        node = id_map.get(ref[1:])
+    return node
+
+
+def parse_coordinate_text(text, label):
+    raw = (text or "").split()
+    if not raw:
+        return []
+    if len(raw) % 2:
+        raise ValueError(f"{label} has an odd coordinate count")
     coords = []
-    for node in ring.iter():
+    for i in range(0, len(raw), 2):
+        lat, lon = float(raw[i]), float(raw[i + 1])
+        coords.append([lon, lat])
+    return coords
+
+
+def coordinates_in_curve(curve):
+    coords = []
+    for node in curve.iter():
         tag = local_name(node.tag)
         if tag == "posList":
-            raw = (node.text or "").split()
-            if len(raw) % 2:
-                raise ValueError("gml:posList has an odd coordinate count")
-            for i in range(0, len(raw), 2):
-                lat, lon = float(raw[i]), float(raw[i + 1])
-                coords.append([lon, lat])
+            dimension = int(node.attrib.get("srsDimension", node.attrib.get("dimension", "2")))
+            if dimension != 2:
+                raise ValueError(f"unsupported GML coordinate dimension: {dimension}")
+            coords.extend(parse_coordinate_text(node.text, "gml:posList"))
         elif tag == "pos":
-            raw = (node.text or "").split()
-            if len(raw) != 2:
-                raise ValueError("gml:pos must contain exactly two ordinates")
-            lat, lon = float(raw[0]), float(raw[1])
-            coords.append([lon, lat])
+            coords.extend(parse_coordinate_text(node.text, "gml:pos"))
+    return coords
+
+
+def parse_ring(ring, id_map):
+    curve_members = [
+        node for node in ring.iter()
+        if local_name(node.tag) == "curveMember"
+    ]
+    coords = []
+    if curve_members:
+        for member in curve_members:
+            href = next((value for key, value in member.attrib.items() if local_name(key) == "href"), "")
+            if not href.startswith("#"):
+                raise ValueError("GML curveMember must use a local fragment reference")
+            curve = resolve_reference(href[1:], id_map)
+            if curve is None:
+                raise ValueError(f"unresolved GML curve reference: {href}")
+            part = coordinates_in_curve(curve)
+            if coords and part and coords[-1] == part[0]:
+                part = part[1:]
+            coords.extend(part)
+    else:
+        coords = coordinates_in_curve(ring)
+
     if len(coords) < 4:
         raise ValueError("polygon ring has fewer than four coordinates")
     if coords[0] != coords[-1]:
@@ -62,7 +118,7 @@ def parse_ring(ring):
     return coords
 
 
-def polygon_rings(polygon):
+def polygon_rings(polygon, id_map):
     rings = []
     for child in list(polygon):
         role = local_name(child.tag)
@@ -70,8 +126,8 @@ def polygon_rings(polygon):
             continue
         ring_nodes = [n for n in child.iter() if local_name(n.tag) in {"LinearRing", "Ring"}]
         if not ring_nodes:
-            raise ValueError("polygon boundary has no LinearRing")
-        coords = parse_ring(ring_nodes[0])
+            raise ValueError("polygon boundary has no LinearRing or Ring")
+        coords = parse_ring(ring_nodes[0], id_map)
         if role == "exterior":
             rings.insert(0, coords)
         else:
@@ -81,19 +137,34 @@ def polygon_rings(polygon):
     return rings
 
 
+def polygons_from_node(node, id_map, visited=None):
+    if visited is None:
+        visited = set()
+    identity = id(node)
+    if identity in visited:
+        return []
+    visited.add(identity)
+    tag = local_name(node.tag)
+    if tag in {"Polygon", "PolygonPatch"}:
+        return [polygon_rings(node, id_map)]
+
+    polygons = []
+    for child in list(node):
+        href = next((value for key, value in child.attrib.items() if local_name(key) == "href"), "")
+        if href:
+            if not href.startswith("#"):
+                raise ValueError(f"external GML reference is not supported: {href}")
+            target = resolve_reference(href[1:], id_map)
+            if target is None:
+                raise ValueError(f"unresolved GML geometry reference: {href}")
+            polygons.extend(polygons_from_node(target, id_map, visited))
+        else:
+            polygons.extend(polygons_from_node(child, id_map, visited))
+    return polygons
+
+
 def extract_features(stream):
-    # ElementTree's Expat byte parser does not support every multibyte XML
-    # encoding found in the nationwide N03 archive. Detect the declaration
-    # and incrementally decode to text, matching the catalog extractor.
-    prefix = stream.read(512)
-    stream.seek(0)
-    declaration = re.search(
-        br"""<\?xml[^>]*encoding\s*=\s*['"]([^'"]+)['"]""",
-        prefix,
-        re.IGNORECASE,
-    )
-    encoding = declaration.group(1).decode("ascii") if declaration else "utf-8"
-    decoded_stream = codecs.getreader(encoding)(stream)
+    decoded_stream = decoded_reader(stream)
     stack = []
     for event, element in ET.iterparse(decoded_stream, events=("start", "end")):
         if event == "start":
@@ -105,6 +176,14 @@ def extract_features(stream):
                 stack[-2].remove(element)
             element.clear()
         stack.pop()
+
+
+def load_geometry_index(archive, companion_name):
+    if companion_name not in archive.namelist():
+        return None, {}
+    with archive.open(companion_name) as stream:
+        root = ET.parse(decoded_reader(stream)).getroot()
+    return root, build_id_map(root)
 
 
 def main():
@@ -135,17 +214,27 @@ def main():
                 members = [n for n in archive.namelist() if n.lower().endswith((".gml", ".xml")) and not n.endswith("/")]
                 if not members:
                     raise SystemExit("ZIP内にGML/XMLファイルがありません")
-                for member in members:
+                member_set = set(members)
+                main_members = [
+                    n for n in members
+                    if n.startswith("N03-") and not n.endswith("_subprefectures.xml")
+                ]
+                if not main_members:
+                    main_members = members
+
+                for member in main_members:
+                    companion = member[:-4] + "_subprefectures.xml" if member.lower().endswith(".xml") else ""
+                    geometry_root, id_map = load_geometry_index(archive, companion) if companion in member_set else (None, {})
                     with archive.open(member) as stream:
                         for feature in extract_features(stream):
                             attrs = values_for(feature)
                             if not attrs:
                                 continue
                             code, name, prefecture = attrs
-                            polygons = []
-                            for node in feature.iter():
-                                if local_name(node.tag) in {"Polygon", "PolygonPatch"}:
-                                    polygons.append(polygon_rings(node))
+                            local_ids = build_id_map(feature)
+                            merged_ids = dict(id_map)
+                            merged_ids.update(local_ids)
+                            polygons = polygons_from_node(feature, merged_ids)
                             if not polygons:
                                 raise SystemExit(f"行政区域 {code} ({name}) にポリゴン形状がありません")
                             previous = seen.get(code)
@@ -162,6 +251,9 @@ def main():
                             output.write(json.dumps(item, ensure_ascii=False, separators=(",", ":")))
                             first = False
                             feature_count += 1
+                    # Drop the prefecture geometry tree before loading the next one.
+                    del geometry_root, id_map
+
             if not seen:
                 raise SystemExit("市区町村境界を抽出できませんでした")
             output.write('],"municipalityCount":')

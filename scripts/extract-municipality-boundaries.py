@@ -186,6 +186,19 @@ def load_geometry_index(archive, companion_name):
     return root, build_id_map(root)
 
 
+def find_companion(member, member_set):
+    # N03 archives may use .gml or .xml and inconsistent filename casing.
+    from pathlib import PurePosixPath
+    path = PurePosixPath(member)
+    candidates = [str(path.with_name(path.stem + "_subprefectures" + suffix)) for suffix in (path.suffix, ".xml", ".gml", ".XML", ".GML")]
+    by_casefold = {name.casefold(): name for name in member_set}
+    for candidate in candidates:
+        actual = by_casefold.get(candidate.casefold())
+        if actual:
+            return actual
+    return None
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit("Usage: extract-municipality-boundaries.py <N03_GML.zip> <output.geojson>")
@@ -217,14 +230,15 @@ def main():
                 member_set = set(members)
                 main_members = [
                     n for n in members
-                    if n.startswith("N03-") and not n.endswith("_subprefectures.xml")
+                    if n.startswith("N03-")
+                    and not re.search(r"_subprefectures\.(?:xml|gml)$", n, re.IGNORECASE)
                 ]
                 if not main_members:
                     main_members = members
 
                 for member in main_members:
-                    companion = member[:-4] + "_subprefectures.xml" if member.lower().endswith(".xml") else ""
-                    geometry_root, id_map = load_geometry_index(archive, companion) if companion in member_set else (None, {})
+                    companion = find_companion(member, member_set)
+                    geometry_root, id_map = load_geometry_index(archive, companion) if companion else (None, {})
                     with archive.open(member) as stream:
                         for feature in extract_features(stream):
                             attrs = values_for(feature)
@@ -234,9 +248,15 @@ def main():
                             local_ids = build_id_map(feature)
                             merged_ids = dict(id_map)
                             merged_ids.update(local_ids)
-                            polygons = polygons_from_node(feature, merged_ids)
+                            try:
+                                polygons = polygons_from_node(feature, merged_ids)
+                            except ValueError as error:
+                                raise ValueError(
+                                    f"{member}: {code} ({name}), companion={companion!r}, "
+                                    f"geometry_ids={len(id_map)}: {error}"
+                                ) from error
                             if not polygons:
-                                raise SystemExit(f"行政区域 {code} ({name}) にポリゴン形状がありません")
+                                raise SystemExit(f"{member}: 行政区域 {code} ({name}) にポリゴン形状がありません")
                             previous = seen.get(code)
                             if previous and previous != (name, prefecture):
                                 raise SystemExit(f"行政コード {code} の名称が一致しません")

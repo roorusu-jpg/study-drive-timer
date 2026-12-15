@@ -52,6 +52,11 @@ jobs:
             python -m zipfile -t "$archive"
             python scripts/extract-municipalities-from-n03.py \
               "$archive" "data/generated/catalog-parts/${pref}.json"
+            if [ "$pref" = "01" ]; then
+              echo "::group::Diagnose Hokkaido geometry references"
+              python scripts/inspect-n03-gml.py "$archive" 01700 || true
+              echo "::endgroup::"
+            fi
             python scripts/extract-municipality-boundaries.py "$archive" "$output"
             sha256sum "$archive" >> data/source/prefectures/SHA256SUMS
             rm -f "$archive"

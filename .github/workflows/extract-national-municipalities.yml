@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: national-municipality-extraction-prefecture-batches-v3
+  group: national-municipality-extraction-prefecture-batches-v4
   cancel-in-progress: false
   # Keep this batch workflow independent from older nationwide extraction runs.
 
@@ -30,25 +30,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Download official MLIT N03 2026 nationwide dataset
-        shell: bash
+      - name: Prepare extraction directories
         run: |
-          set -Eeuo pipefail
-          mkdir -p data/source data/generated
-          url="https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_GML.zip"
-          archive="data/source/N03-20260101_GML.zip"
-          echo "Downloading official 2026-01-01 nationwide N03 dataset..."
-          curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 5 \
-            --continue-at - --output "$archive" "$url"
-          test -s "$archive"
-          python -m zipfile -t "$archive"
-          sha256sum "$archive" | tee data/source/N03-20260101_GML.zip.sha256
-
-      - name: Extract municipality catalog
-        run: |
-          python scripts/extract-municipalities-from-n03.py \
-            data/source/N03-20260101_GML.zip \
-            data/generated/municipalities.json
+          mkdir -p data/source/prefectures data/generated/prefectures data/generated/catalog-parts
 
       - name: Install geometry library
         run: python -m pip install shapely==2.1.2
@@ -66,10 +50,45 @@ jobs:
             curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 5 \
               --continue-at - --output "$archive" "$url"
             python -m zipfile -t "$archive"
+            python scripts/extract-municipalities-from-n03.py \
+              "$archive" "data/generated/catalog-parts/${pref}.json"
             python scripts/extract-municipality-boundaries.py "$archive" "$output"
+            sha256sum "$archive" >> data/source/prefectures/SHA256SUMS
             rm -f "$archive"
             echo "::endgroup::"
           done
+
+      - name: Merge prefecture municipality catalogs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = sorted(Path("data/generated/catalog-parts").glob("*.json"))
+          if len(files) != 47:
+              raise SystemExit(f"Expected 47 catalog parts, found {len(files)}")
+          records = {}
+          for path in files:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              for item in data["municipalities"]:
+                  code = item["id"]
+                  previous = records.get(code)
+                  if previous and previous != item:
+                      raise SystemExit(f"Conflicting municipality record: {code}")
+                  records[code] = item
+          municipalities = sorted(records.values(), key=lambda item: (item["prefectureCode"], item["id"]))
+          result = {
+              "sourceVersion": "MLIT-N03-2026-01-01",
+              "sourceFile": "47 prefecture-specific official N03 archives",
+              "sourceAttribution": "出典：国土交通省 国土数値情報（行政区域データ、2026年1月1日時点）",
+              "license": "CC BY 4.0",
+              "municipalityCount": len(municipalities),
+              "municipalities": municipalities,
+          }
+          Path("data/generated/municipalities.json").write_text(
+              json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+          )
+          print(f"Merged {len(files)} prefecture catalogs and {len(municipalities)} unique municipalities")
+          PY
 
       - name: Merge prefecture boundary files
         run: |
@@ -159,7 +178,7 @@ jobs:
             data/generated/municipalities.json
             data/generated/municipality-boundaries.geojson
             data/generated/municipality-visit-candidates.json
-            data/source/N03-20260101_GML.zip.sha256
+            data/source/prefectures/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
           compression-level: 6

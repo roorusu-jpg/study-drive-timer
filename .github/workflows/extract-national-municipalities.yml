@@ -12,6 +12,7 @@ permissions:
 concurrency:
   group: national-municipality-extraction-prefecture-batches-v3
   cancel-in-progress: false
+  # Keep this batch workflow independent from older nationwide extraction runs.
 
 jobs:
   extract:

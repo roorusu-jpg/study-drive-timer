@@ -52,8 +52,58 @@ jobs:
       - name: Install geometry library
         run: python -m pip install shapely==2.1.2
 
-      - name: Extract municipality boundary polygons
-        run: python scripts/extract-municipality-boundaries.py data/source/N03-20260101_GML.zip data/generated/municipality-boundaries.geojson
+      - name: Download and extract municipality boundaries by prefecture
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p data/source/prefectures data/generated/prefectures
+          for pref in $(seq -w 1 47); do
+            archive="data/source/prefectures/N03-20260101_${pref}_GML.zip"
+            output="data/generated/prefectures/${pref}.geojson"
+            url="https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_${pref}_GML.zip"
+            echo "::group::Prefecture ${pref}"
+            curl --fail --location --show-error --retry 5 --retry-all-errors --retry-delay 5 \
+              --continue-at - --output "$archive" "$url"
+            python -m zipfile -t "$archive"
+            python scripts/extract-municipality-boundaries.py "$archive" "$output"
+            rm -f "$archive"
+            echo "::endgroup::"
+          done
+
+      - name: Merge prefecture boundary files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = sorted(Path("data/generated/prefectures").glob("*.geojson"))
+          if len(files) != 47:
+              raise SystemExit(f"Expected 47 prefecture files, found {len(files)}")
+          features = []
+          seen = set()
+          for path in files:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              for feature in data["features"]:
+                  code = feature["properties"]["id"]
+                  if code in seen:
+                      raise SystemExit(f"Duplicate municipality code: {code}")
+                  seen.add(code)
+                  features.append(feature)
+          result = {
+              "type": "FeatureCollection",
+              "name": "MLIT N03 municipality boundaries",
+              "sourceVersion": "MLIT-N03-2026-01-01",
+              "sourceAttribution": "出典：国土交通省 国土数値情報（行政区域データ、2026年1月1日時点）",
+              "license": "CC BY 4.0",
+              "coordinateReferenceSystem": "OGC:CRS84 (GeoJSON longitude, latitude); source JGD2011/(B,L)",
+              "features": features,
+              "municipalityCount": len(seen),
+              "featureCount": len(features),
+          }
+          Path("data/generated/municipality-boundaries.geojson").write_text(
+              json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+          )
+          print(f"Merged {len(files)} prefectures and {len(features)} unique municipalities")
+          PY
 
       - name: Validate extracted catalog
         run: python scripts/validate-municipality-catalog.py data/generated/municipalities.json

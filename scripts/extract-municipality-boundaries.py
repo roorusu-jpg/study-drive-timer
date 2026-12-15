@@ -228,6 +228,7 @@ def main():
                 if not members:
                     raise SystemExit("ZIP内にGML/XMLファイルがありません")
                 member_set = set(members)
+                print("N03_XML_MEMBERS", json.dumps(members, ensure_ascii=False))
                 main_members = [
                     n for n in members
                     if n.startswith("N03-")

@@ -154,3 +154,9 @@ Added `scripts/validate-municipality-catalog.py` as a reusable gate before route
 The fixture test `scripts/test_municipality_catalog_validator.py` checks a complete synthetic 47-prefecture/23-ward catalog and confirms missing Tokyo wards and duplicate codes are rejected. The normal rebuild CI runs this fixture test too.
 
 Important: these checks are structural acceptance gates, not a substitute for the later e-Stat point-in-time cross-check. The N03 extraction workflow must still be run against the official ZIP, and the resulting real catalog must be reviewed before generating visit points.
+
+
+## Source URL audit (2026-12-17)
+- Rechecked the official MLIT N03 2026 download catalog. The prefecture-specific GML archives use the `N03-20260101_<two-digit-prefecture-code>_GML.zip` naming pattern, matching the extraction workflow's per-prefecture URL construction.
+- The official catalog also lists a nationwide GML archive (765.94 MB). The current workflow intentionally uses prefecture archives so it can process and validate smaller units independently.
+- This URL-pattern audit does not prove that the extraction workflow completed. The generated catalog, boundary GeoJSON, and visit candidates still require a successful Actions run and artifact inspection before routing work proceeds.

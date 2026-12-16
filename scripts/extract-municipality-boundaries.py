@@ -188,12 +188,11 @@ def load_geometry_index(archive, member_names):
         with archive.open(member_name) as stream:
             root = ET.parse(decoded_reader(stream)).getroot()
         current = build_id_map(root)
-        collisions = set(id_map).intersection(current)
-        if collisions:
-            raise ValueError(
-                f"duplicate GML geometry IDs across N03 XML members: {sorted(collisions)[:5]}"
-            )
-        id_map.update(current)
+        # The primary N03 XML may contain geometry definitions itself; the
+        # companion file can repeat IDs. Keep the primary definition and use
+        # companion definitions only as fallbacks for unresolved references.
+        for geometry_id, element in current.items():
+            id_map.setdefault(geometry_id, element)
         roots.append(root)
     return roots, id_map
 

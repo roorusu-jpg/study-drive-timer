@@ -178,12 +178,24 @@ def extract_features(stream):
         stack.pop()
 
 
-def load_geometry_index(archive, companion_name):
-    if companion_name not in archive.namelist():
-        return None, {}
-    with archive.open(companion_name) as stream:
-        root = ET.parse(decoded_reader(stream)).getroot()
-    return root, build_id_map(root)
+def load_geometry_index(archive, member_names):
+    """Index referenced geometry from both the main N03 XML and its companion."""
+    roots = []
+    id_map = {}
+    for member_name in dict.fromkeys(name for name in member_names if name):
+        if member_name not in archive.namelist():
+            continue
+        with archive.open(member_name) as stream:
+            root = ET.parse(decoded_reader(stream)).getroot()
+        current = build_id_map(root)
+        collisions = set(id_map).intersection(current)
+        if collisions:
+            raise ValueError(
+                f"duplicate GML geometry IDs across N03 XML members: {sorted(collisions)[:5]}"
+            )
+        id_map.update(current)
+        roots.append(root)
+    return roots, id_map
 
 
 def find_companion(member, member_set):
@@ -239,7 +251,7 @@ def main():
 
                 for member in main_members:
                     companion = find_companion(member, member_set)
-                    geometry_root, id_map = load_geometry_index(archive, companion) if companion else (None, {})
+                    geometry_roots, id_map = load_geometry_index(archive, [member, companion])
                     with archive.open(member) as stream:
                         for feature in extract_features(stream):
                             attrs = values_for(feature)
@@ -273,7 +285,7 @@ def main():
                             first = False
                             feature_count += 1
                     # Drop the prefecture geometry tree before loading the next one.
-                    del geometry_root, id_map
+                    del geometry_roots, id_map
 
             if not seen:
                 raise SystemExit("市区町村境界を抽出できませんでした")

@@ -109,7 +109,16 @@ def parse_ring(ring, id_map):
         coords = coordinates_in_curve(ring)
 
     if len(coords) < 4:
-        raise ValueError("polygon ring has fewer than four coordinates")
+        refs = []
+        for member in curve_members:
+            href = next((value for key, value in member.attrib.items() if local_name(key) == "href"), "")
+            curve = resolve_reference(href[1:], id_map) if href.startswith("#") else None
+            part = coordinates_in_curve(curve) if curve is not None else []
+            refs.append({"href": href, "coordinateCount": len(part), "curveTag": local_name(curve.tag) if curve is not None else None})
+        raise ValueError(
+            f"polygon ring has fewer than four coordinates: total={len(coords)}, "
+            f"curveMembers={refs}, ringXml={ET.tostring(ring, encoding='unicode')[:3000]}"
+        )
     if coords[0] != coords[-1]:
         coords.append(coords[0])
     for lon, lat in coords:

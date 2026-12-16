@@ -13,6 +13,7 @@ concurrency:
   group: national-municipality-extraction-prefecture-batches-v4
   cancel-in-progress: false
   # Keep this batch workflow independent from older nationwide extraction runs.
+  # Re-run with expanded all-record geometry diagnostics.
 
 jobs:
   extract:

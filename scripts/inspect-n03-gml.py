@@ -34,6 +34,7 @@ def main():
                 for key, value in node.attrib.items():
                     if local(key) == "id":
                         by_id[value] = (member, node)
+        matched_features = 0
         for member, root in roots.items():
             for feature in root.iter():
                 if local(feature.tag) != "AdministrativeBoundary":
@@ -45,7 +46,8 @@ def main():
                         values.setdefault(name, (node.text or "").strip())
                 if values.get("administrativeAreaCode") != target:
                     continue
-                print("FEATURE_MEMBER", member, "ATTRIBUTES", values)
+                matched_features += 1
+                print("FEATURE_MEMBER", member, "MATCH_INDEX", matched_features, "ATTRIBUTES", values)
                 queue = []
                 for node in feature.iter():
                     for key, value in node.attrib.items():
@@ -78,7 +80,9 @@ def main():
                         for key, value in sub.attrib.items():
                             if local(key) == "href" and value.startswith("#") and value[1:] not in visited:
                                 queue.append(value[1:])
-                return
+        if matched_features:
+            print("MATCHED_FEATURE_COUNT", matched_features)
+            return
     raise SystemExit(f"target municipality {target} not found")
 
 

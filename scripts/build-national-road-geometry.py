@@ -345,7 +345,7 @@ def route_road_sequence(points, key, budget, context, checkpoint=None, checkpoin
             "waypointIds": [p["id"] for p in points],
             **result
         }
-        return [chunk], [], legs
+        return persist([chunk], [], legs)
     except RuntimeError as exc:
         elapsed = time.monotonic() - started_at
         print(f"REQUEST ERROR {budget[0]}/{MAX_DIRECTIONS_REQUESTS}: {context} ({elapsed:.1f}s): {str(exc)[:240]}", flush=True)

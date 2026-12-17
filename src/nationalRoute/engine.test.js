@@ -141,3 +141,48 @@ test('loads only the requested route chunk and caches it', async () => {
   assert.equal(loader.getCachedChunkCount(), 1);
   assert.equal(calls.filter(url => url.endsWith('/chunk-0000.json')).length, 1);
 });
+
+test('ship legs follow explicit sea geometry and earn the same distance points', () => {
+  const shipGeometry = [
+    { lat: 34.7000, lon: 135.3000 },
+    { lat: 34.6500, lon: 135.4000 },
+    { lat: 34.6000, lon: 135.5000 }
+  ];
+  const shipMeters = measurePolyline(shipGeometry);
+  const manifest = {
+    schemaVersion: 1,
+    routeVersion: 'ship-distance-test-v1',
+    startLocation: { id: 'PORT_A' },
+    municipalities: [{ id: 'ISLAND_B' }],
+    legs: [
+      {
+        fromMunicipalityId: 'PORT_A',
+        toMunicipalityId: 'ISLAND_B',
+        transport: 'ship',
+        shipRouteId: 'reviewed-route-a-b',
+        geometry: shipGeometry,
+        distanceMeters: shipMeters,
+        evidence: 'Test fixture only; not a real service route',
+        sourceUrl: 'https://example.invalid/test-route'
+      },
+      {
+        fromMunicipalityId: 'ISLAND_B',
+        toMunicipalityId: 'PORT_A',
+        transport: 'road',
+        geometry: road,
+        distanceMeters: measurePolyline(road)
+      }
+    ]
+  };
+  const summary = validateRouteManifest(manifest);
+  assert.equal(summary.totalShipMeters, shipMeters);
+  const middle = pointAtDistance(shipGeometry, shipMeters / 2);
+  assert.ok(middle.lon > 135.3 && middle.lon < 135.5);
+  const earned = advanceDistance({
+    legDistanceMeters: shipMeters,
+    travelledMeters: shipMeters,
+    fractionalMeters: 0
+  });
+  assert.equal(earned.pointsEarned, Math.floor(shipMeters / 1000));
+  assert.equal(earned.legCompleted, true);
+});

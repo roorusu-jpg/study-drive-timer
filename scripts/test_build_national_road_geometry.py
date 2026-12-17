@@ -101,6 +101,56 @@ class NationalRouteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.load_checkpoint(path,"different-fingerprint")
 
+
+    def test_recursive_subtasks_are_checkpointed_before_parent_finishes(self):
+        import tempfile
+        points=[
+            {"id":"A","lat":35.6812,"lon":139.7671},
+            {"id":"B","lat":35.6820,"lon":139.7700},
+            {"id":"C","lat":35.6835,"lon":139.7725},
+            {"id":"D","lat":35.6840,"lon":139.7730}
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"checkpoint.json"
+            checkpoint={"schemaVersion":1,"fingerprint":"test","tasks":{}}
+            def interrupted(waypoints,key,avoid_ferries=True):
+                ids=[p["id"] for p in waypoints]
+                if ids == ["A","B","C","D"]:
+                    raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
+                if ids == ["C","D"]:
+                    raise RuntimeError("temporary provider failure")
+                return {
+                    "geometry":m.encode_polyline6([{"lat":p["lat"],"lon":p["lon"]} for p in waypoints]),
+                    "wayPoints":list(range(len(waypoints))),
+                    "distanceMeters":100,
+                    "durationSeconds":10,
+                    "waypointCount":len(waypoints)
+                }
+            with patch.object(m,"call_directions",side_effect=interrupted), patch.object(m.time,"sleep",return_value=None):
+                with self.assertRaisesRegex(RuntimeError,"temporary provider failure"):
+                    m.route_road_sequence(points,"test-key",[0],"resume-test",checkpoint,path,"root")
+            self.assertIn("root:left",checkpoint["tasks"])
+            self.assertNotIn("root",checkpoint["tasks"])
+            m.save_checkpoint(path,checkpoint)
+            calls=[]
+            def resumed(waypoints,key,avoid_ferries=True):
+                ids=[p["id"] for p in waypoints]
+                calls.append(ids)
+                if ids == ["A","B","C","D"]:
+                    raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
+                return {
+                    "geometry":m.encode_polyline6([{"lat":p["lat"],"lon":p["lon"]} for p in waypoints]),
+                    "wayPoints":list(range(len(waypoints))),
+                    "distanceMeters":100,
+                    "durationSeconds":10,
+                    "waypointCount":len(waypoints)
+                }
+            with patch.object(m,"call_directions",side_effect=resumed), patch.object(m.time,"sleep",return_value=None):
+                chunks,gaps,legs=m.route_road_sequence(points,"test-key",[0],"resume-test",checkpoint,path,"root")
+            self.assertNotIn(["A","B"],calls)
+            self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("C","D")])
+            self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in gaps],[("B","C")])
+
     def test_checkpoint_writes_atomically_and_creates_parent(self):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:

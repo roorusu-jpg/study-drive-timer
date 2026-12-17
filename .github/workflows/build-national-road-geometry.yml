@@ -1,12 +1,6 @@
 name: Build national road geometry with ORS
 
 on:
-  # One-time, path-filtered push trigger used to start the first verified build.
-  push:
-    branches:
-      - rebuild/national-road-route-resumable
-    paths:
-      - ".route-build-once"
   workflow_dispatch:
     inputs:
       resume_from_run_id:

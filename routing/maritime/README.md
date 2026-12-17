@@ -45,6 +45,22 @@ A public Japan ferry-map repository was reviewed as a possible geometry index:
 
 The MLIT standard ferry/passenger format explicitly defines `shapes.txt` as the coordinates used to draw the actual navigated sea route and documents GeoJSON export. This is the preferred source when an operator can provide its shape data. A mapped OSM line is a secondary candidate, not equivalent to operator-provided shape data.
 
+### Candidate extraction tool
+
+`scripts/extract-osm-ferry-candidates.mjs` reads an externally downloaded `data/routes.js` from the ferry-map repository and extracts only candidate lines. It:
+- accepts only `gsrc: "osm"`, domestic sea routes, active `longferry` / `ferry` / `passenger` services, non-loop routes, Japan-bounded ports, and routes with an HTTPS operator/source URL;
+- rejects approximate, partial, straight, missing, suspended, sightseeing, waterbus, and international records;
+- converts the source's precision-5 polylines to precision-6 for later review;
+- labels every result `candidate_only_not_verified` and records ODbL attribution/licensing.
+
+Run it with an external copy of the source file:
+```sh
+node scripts/extract-osm-ferry-candidates.mjs /path/to/routes.js /tmp/motion-ship-candidates-odbl.json
+```
+The generated JSON is ODbL-derived research material. Keep it outside the application repository and normal app data bundle until attribution and share-alike obligations have been reviewed. The extracted geometry is not an approved ship leg and must not be used directly in the game.
+
+For the source snapshot updated 2026-09-13, the filters selected 301 of 585 route records (20 long-distance ferry, 149 ferry, 132 passenger). This is a candidate count, not a count of verified or usable crossings. The data must be refreshed and each candidate checked against its operator before use.
+
 ### Route networks confirmed for research
 
 The following official pages confirm service networks or stops. They are evidence that a service exists, **not** proof that an exact ship track geometry has been obtained:

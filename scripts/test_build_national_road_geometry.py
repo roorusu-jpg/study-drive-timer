@@ -117,6 +117,8 @@ class NationalRouteTests(unittest.TestCase):
                 ids=[p["id"] for p in waypoints]
                 if ids == ["A","B","C","D"]:
                     raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
+                if ids in (["A","B","C"], ["B","C"]):
+                    raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
                 if ids == ["C","D"]:
                     raise RuntimeError("temporary provider failure")
                 return {
@@ -148,6 +150,7 @@ class NationalRouteTests(unittest.TestCase):
             with patch.object(m,"call_directions",side_effect=resumed), patch.object(m.time,"sleep",return_value=None):
                 chunks,gaps,legs=m.route_road_sequence(points,"test-key",[0],"resume-test",checkpoint,path,"root")
             self.assertNotIn(["A","B"],calls)
+            self.assertNotIn(["B","C"],calls)
             self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("C","D")])
             self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in gaps],[("B","C")])
 

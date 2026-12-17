@@ -4,6 +4,7 @@ import { encodePolyline6, decodePolyline6 } from './polyline6.js';
 import { createNationalRouteLoader } from './loader.js';
 import {
   advanceDistance,
+  getLegScheduledDurationSeconds,
   measurePolyline,
   pointAtDistance,
   validateRouteManifest
@@ -185,4 +186,56 @@ test('ship legs follow explicit sea geometry and earn the same distance points',
   });
   assert.equal(earned.pointsEarned, Math.floor(shipMeters / 1000));
   assert.equal(earned.legCompleted, true);
+});
+
+
+test('accepts schematic ferry port chords only with official duration', () => {
+  const chord = [
+    { lat: 34.7000, lon: 135.3000 },
+    { lat: 34.6000, lon: 135.5000 }
+  ];
+  const meters = measurePolyline(chord);
+  const manifest = {
+    schemaVersion: 1,
+    routeVersion: 'schematic-ferry-test-v1',
+    startLocation: { id: 'PORT_A' },
+    municipalities: [{ id: 'ISLAND_B' }],
+    legs: [
+      {
+        fromMunicipalityId: 'PORT_A',
+        toMunicipalityId: 'ISLAND_B',
+        transport: 'ship',
+        shipRouteId: 'verified-test-service',
+        geometry: chord,
+        geometryType: 'schematic_port_chord',
+        distanceMeters: meters,
+        scheduledDurationSeconds: 1200,
+        evidence: 'Test fixture only; official timetable duration represented',
+        sourceUrl: 'https://example.invalid/test-timetable'
+      },
+      {
+        fromMunicipalityId: 'ISLAND_B',
+        toMunicipalityId: 'PORT_A',
+        transport: 'road',
+        geometry: road,
+        distanceMeters: measurePolyline(road)
+      }
+    ]
+  };
+  const summary = validateRouteManifest(manifest);
+  assert.equal(summary.totalScheduledShipSeconds, 1200);
+  assert.equal(getLegScheduledDurationSeconds(manifest.legs[0]), 1200);
+  assert.equal(getLegScheduledDurationSeconds(manifest.legs[1]), null);
+  assert.throws(() => validateRouteManifest({
+    ...manifest,
+    legs: manifest.legs.map((leg, index) => index === 0
+      ? { ...leg, scheduledDurationSeconds: undefined }
+      : leg)
+  }));
+  assert.throws(() => validateRouteManifest({
+    ...manifest,
+    legs: manifest.legs.map((leg, index) => index === 0
+      ? { ...leg, geometry: [chord[0], chord[1], chord[0]] }
+      : leg)
+  }));
 });

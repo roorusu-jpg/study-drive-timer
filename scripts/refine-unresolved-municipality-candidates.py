@@ -50,13 +50,26 @@ def refine(candidates_data, snapped_data, boundaries_data, max_extra=MAX_EXTRA_P
         for polygon in polygon_parts(geom):
             if polygon.is_empty or not polygon.is_valid:
                 continue
-            for triangle in triangulate(polygon):
-                if polygon.covers(triangle):
+            # Simplify complex administrative coastlines before triangulation
+            # to avoid pathological runtime on very detailed island boundaries.
+            # Every generated point is still checked against the original geometry.
+            simplified = polygon.simplify(0.002, preserve_topology=True)
+            work_polygon = simplified if simplified.is_valid and not simplified.is_empty else polygon
+            for triangle in triangulate(work_polygon):
+                if work_polygon.covers(triangle):
                     point = triangle.representative_point()
+                    if not polygon.covers(point):
+                        continue
                     key = (round(point.y, 7), round(point.x, 7))
                     if key not in seen:
                         seen.add(key)
                         proposals.append((triangle.area, point.y, point.x))
+            # Guarantee at least one interior candidate for each polygon part.
+            point = polygon.representative_point()
+            key = (round(point.y, 7), round(point.x, 7))
+            if key not in seen:
+                seen.add(key)
+                proposals.append((polygon.area, point.y, point.x))
         proposals.sort(key=lambda x: x[0], reverse=True)
         additions = []
         for _, lat, lon in proposals[:max_extra]:

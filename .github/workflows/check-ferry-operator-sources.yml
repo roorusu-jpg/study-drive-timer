@@ -25,6 +25,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test official source triage
+        run: python -m unittest scripts/test-check-ferry-operator-sources.py
+
       - name: Download port-to-municipality research artifact
         uses: actions/download-artifact@v4
         with:

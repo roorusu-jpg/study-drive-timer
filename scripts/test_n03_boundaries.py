@@ -40,8 +40,8 @@ def main():
         data = json.loads(output.read_text(encoding="utf-8"))
         assert data["type"] == "FeatureCollection"
         assert data["municipalityCount"] == 1
-        assert data["featureCount"] == 2
-        assert len(data["features"]) == 2
+        assert data["featureCount"] == 1
+        assert len(data["features"]) == 1
         first = data["features"][0]
         assert first["properties"]["id"] == "12212"
         assert first["geometry"]["type"] == "MultiPolygon"

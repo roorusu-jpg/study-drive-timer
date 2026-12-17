@@ -60,14 +60,18 @@ jobs:
           mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
           order,_=mod.build_order(src,Path("data/matrices"))
           count=0
+          segment_count=0
           for b in order["prefectureBlocks"]:
             for s in b["segments"]:
+              segment_count += 1
               n=len(s["municipalityIds"])
               if n>1:
                 point_count=n+(1 if b["prefectureCode"]=="13" and s["municipalityIds"][0]=="13101" else 0)
                 count += math.ceil((point_count-1)/49)
-          print("Planned ORS Directions requests:",count)
-          if count != 57: raise SystemExit(f"Expected 57 requests, got {count}")
+          # One road-only connector per segment transition, plus the final return to Tokyo Station.
+          count += segment_count
+          print("Planned ORS Directions requests (internal + closed-loop connectors):",count)
+          if count != 124: raise SystemExit(f"Expected 124 requests, got {count}")
           PY
 
       - name: Request road geometries

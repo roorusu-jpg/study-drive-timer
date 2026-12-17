@@ -93,6 +93,12 @@ def main():
                             if value:
                                 values.setdefault(key, value)
 
+                    # N03_005 identifies an administrative ward inside a designated city.
+                    # Those wards are not separate municipalities; Tokyo special wards
+                    # are represented in N03_004 and remain included.
+                    if values.get("N03_005", ""):
+                        continue
+
                     code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")
                     name = values.get("municipalityName", "") or values.get("N03_004", "")
                     prefecture = values.get("prefectureName", "") or values.get("N03_001", "")

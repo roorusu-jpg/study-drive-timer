@@ -73,7 +73,40 @@ def parse_coordinate_text(text, label):
     return coords
 
 
-def coordinates_in_curve(curve):
+def coordinates_in_curve(curve, id_map, visited=None):
+    """Read Curve coordinates, including GML OrientableCurve wrappers."""
+    if visited is None:
+        visited = set()
+    identity = id(curve)
+    if identity in visited:
+        return []
+    visited.add(identity)
+
+    if local_name(curve.tag) == "OrientableCurve":
+        base_nodes = [node for node in list(curve) if local_name(node.tag) == "baseCurve"]
+        if len(base_nodes) != 1:
+            raise ValueError("gml:OrientableCurve must contain exactly one gml:baseCurve")
+        base = base_nodes[0]
+        href = next((value for key, value in base.attrib.items() if local_name(key) == "href"), "")
+        if href:
+            if not href.startswith("#"):
+                raise ValueError(f"external GML baseCurve reference is not supported: {href}")
+            target = resolve_reference(href[1:], id_map)
+            if target is None:
+                raise ValueError(f"unresolved GML baseCurve reference: {href}")
+        else:
+            children = list(base)
+            if len(children) != 1:
+                raise ValueError("inline gml:baseCurve must contain exactly one curve")
+            target = children[0]
+        coords = coordinates_in_curve(target, id_map, visited)
+        orientation = next((value for key, value in curve.attrib.items() if local_name(key) == "orientation"), "+")
+        if orientation == "-":
+            coords.reverse()
+        elif orientation != "+":
+            raise ValueError(f"unsupported gml:OrientableCurve orientation: {orientation}")
+        return coords
+
     coords = []
     for node in curve.iter():
         tag = local_name(node.tag)
@@ -101,7 +134,7 @@ def parse_ring(ring, id_map):
             curve = resolve_reference(href[1:], id_map)
             if curve is None:
                 raise ValueError(f"unresolved GML curve reference: {href}")
-            part = coordinates_in_curve(curve)
+            part = coordinates_in_curve(curve, id_map)
             if coords and part and coords[-1] == part[0]:
                 part = part[1:]
             coords.extend(part)
@@ -113,7 +146,7 @@ def parse_ring(ring, id_map):
         for member in curve_members:
             href = next((value for key, value in member.attrib.items() if local_name(key) == "href"), "")
             curve = resolve_reference(href[1:], id_map) if href.startswith("#") else None
-            part = coordinates_in_curve(curve) if curve is not None else []
+            part = coordinates_in_curve(curve, id_map) if curve is not None else []
             refs.append({"href": href, "coordinateCount": len(part), "curveTag": local_name(curve.tag) if curve is not None else None})
         raise ValueError(
             f"polygon ring has fewer than four coordinates: total={len(coords)}, "

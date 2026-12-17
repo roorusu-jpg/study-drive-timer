@@ -2,8 +2,8 @@
  * MOTION nationwide road-route engine (isolated rebuild module).
  *
  * This module is intentionally not wired into the production UI yet.
- * It accepts only validated road polylines or explicitly classified ferry legs.
- * A road leg without a real polyline is rejected; straight-line fallback is forbidden.
+ * It accepts validated road polylines and independently modeled ship-route polylines.
+ * Neither transport mode may fall back to straight-line geometry.
  */
 import { decodePolyline6 } from './polyline6.js';
 
@@ -98,10 +98,18 @@ export function validateRouteManifest(manifest) {
           Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
         throw new Error('道路区間の距離と形状が一致しません');
       }
-    } else if (leg.transport === 'ferry') {
-      if (!leg.ferryRouteId || !Number.isFinite(leg.distanceMeters) ||
-          leg.distanceMeters <= 0) {
-        throw new Error('航路には明示的な航路IDと距離が必要です');
+    } else if (leg.transport === 'ship' || leg.transport === 'ferry') {
+      const routeId = leg.shipRouteId ?? leg.ferryRouteId;
+      const encoded = leg.geometryPolyline6;
+      const geometry = Array.isArray(leg.geometry) ? leg.geometry : encoded;
+      if (typeof routeId !== 'string' || !routeId.trim() ||
+          typeof leg.evidence !== 'string' || !leg.evidence.trim() ||
+          !Number.isFinite(leg.distanceMeters) || leg.distanceMeters <= 0) {
+        throw new Error('船舶区間には航路ID・根拠・距離が必要です');
+      }
+      const measured = measurePolyline(geometry);
+      if (Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
+        throw new Error('船舶区間の距離と航路形状が一致しません');
       }
     } else {
       throw new Error('道路または明示的な航路以外の区間は使用できません');
@@ -114,8 +122,12 @@ export function validateRouteManifest(manifest) {
     totalRoadMeters: manifest.legs
       .filter(leg => leg.transport === 'road')
       .reduce((sum, leg) => sum + leg.distanceMeters, 0),
+    totalShipMeters: manifest.legs
+      .filter(leg => leg.transport === 'ship' || leg.transport === 'ferry')
+      .reduce((sum, leg) => sum + leg.distanceMeters, 0),
+    // Backward-compatible summary field for older reports.
     totalFerryMeters: manifest.legs
-      .filter(leg => leg.transport === 'ferry')
+      .filter(leg => leg.transport === 'ship' || leg.transport === 'ferry')
       .reduce((sum, leg) => sum + leg.distanceMeters, 0)
   };
 }
@@ -144,7 +156,9 @@ export function pointAtDistance(input, distanceMeters) {
 }
 
 export function pointAtLegDistance(leg, distanceMeters) {
-  if (leg?.transport !== 'road') throw new Error('道路区間ではありません');
+  if (!['road', 'ship', 'ferry'].includes(leg?.transport)) {
+    throw new Error('道路・船舶区間ではありません');
+  }
   return pointAtDistance(leg.geometryPolyline6 ?? leg.geometry, distanceMeters);
 }
 

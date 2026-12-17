@@ -1,0 +1,55 @@
+# Maritime route pipeline
+
+MOTION models the ship as a separate transport leg. The vehicle is not loaded onto a ship: the player changes to ship travel at the departure port, follows the published sea-route geometry, then resumes driving from the arrival port.
+
+## Data rules
+
+A routable ship leg must contain all of the following:
+
+- `transport: "ship"`
+- `shipRouteId`: stable ID for the operator/service/port-pair route
+- `geometryPolyline6`: at least two real route coordinates, encoded at precision 6
+- `distanceMeters`: distance measured from that geometry
+- `evidence`: a short description of the evidence reviewed
+- `sourceUrl`: HTTPS link to the official operator or authoritative route source
+
+The route engine validates the ship polyline and distance in the same way as a road leg. The active position can be interpolated along the ship polyline, so the map marker moves on the sea route while the ship leg is active. The route earns distance points continuously; there is no straight-line fallback.
+
+For a route input, use `explicitShipLegs` keyed by the exact ordered pair `FROM_ID->TO_ID`. Each entry must contain `shipRouteId`, `geometry` (an array of {lat,lon} points), `evidence`, and `sourceUrl`. The builder encodes the reviewed geometry and measures its length. A reported operator distance, if provided, is a cross-check only; it does not replace route geometry.
+
+## Source review
+
+### Useful official sources
+
+- MLIT Project LINKS, *General Passenger Scheduled Route Business Data (FY2024)*: https://www.mlit.go.jp/links/open-data.html
+  - The dataset page describes a sampled/partially anonymized administrative dataset. It is useful for sector context, but its route endpoints are partly concealed and it does **not** provide a complete national set of vessel track polylines. Do not use it as route geometry.
+  - Dataset: https://www.geospatial.jp/ckan/dataset/links-ippanryokyakuteikikourojigyou-2024
+  - Public Data License 1.0 applies; review the license and data quality notes before reuse.
+- MLIT standard ferry/passenger route information format, Ver. 5.1.2 (published 2025-04-22, updated 2025-08-20): https://www.mlit.go.jp/maritime/maritime_tk3_000100.html
+  - This is a data interchange standard for route operators, not itself a nationwide route geometry dataset.
+- MLIT National Land Numerical Information, regular passenger routes (N09): https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N09.html
+  - The available dataset is from 2012 and is marked non-commercial. It is not selected for the current app route.
+- MLIT National Land Numerical Information, port-to-port maritime routes (S10a): https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S10a-v1_2.html
+  - This dataset is old (latest listed source year 2016) and its port-to-port line may represent a simplified connection, not the vessel's actual navigated track. It must not be used as an exact ship path without independent verification.
+
+### Route networks confirmed for research
+
+The following official pages confirm service networks or stops. They are evidence that a service exists, **not** proof that an exact ship track geometry has been obtained:
+
+- Kagoshima prefecture ship routes (Mishima, Toshima, Tanegashima, Yakushima, Amami/Okinawa, Setouchi, Koshikijima, Nagashima): https://www.pref.kagoshima.jp/ac08/pr/gaiyou/kotu/ship.html
+- Oki Kisen official timetable (Sakai-minato/Shichirui, Chibu, Nishinoshima, Ama, Okinoshima; includes inter-island connections): https://www.oki-kisen.co.jp/timetable/
+- Tokyo island access guide (Izu Islands, Ogasawara): https://www.islandaccess.metro.tokyo.lg.jp/faq/101/
+- MLIT maritime passenger/ferry operator information: https://www.mlit.go.jp/maritime/bosai_shipslink.html
+
+## Current status
+
+`route-catalog.json` is a research ledger only. Its confirmed service networks are not yet routable because exact, licensed, sufficiently detailed route geometries have not been imported and checked. Do not create a line between port coordinates and call it a ship route. Do not use a straight line, a port-to-port chord, an air route, or an inferred path as a substitute for an actual ship route.
+
+For each candidate crossing, review:
+1. The service is currently operating and serves the required ports in the needed direction.
+2. The route geometry comes from the operator or an authoritative, reusable geospatial source.
+3. The geometry follows the published service path and uses Japan-bounded coordinates.
+4. Its measured length is plausible against the operator's published distance or timetable.
+5. The exact source URL, access date, license, and any route restrictions are recorded.
+
+If a crossing cannot pass these checks, leave that municipality/route segment unresolved rather than fabricating a path.

@@ -139,7 +139,7 @@ def parse_ring(ring, id_map):
                 part = part[1:]
             coords.extend(part)
     else:
-        coords = coordinates_in_curve(ring)
+        coords = coordinates_in_curve(ring, id_map)
 
     if len(coords) < 4:
         refs = []

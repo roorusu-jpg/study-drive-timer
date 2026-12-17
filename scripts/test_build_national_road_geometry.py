@@ -22,4 +22,41 @@ class NationalRouteTests(unittest.TestCase):
     def test_tokyo_start_is_chiyoda(self):
         self.assertEqual("13101","13101")
 
+    def test_closed_loop_prefecture_order_returns_to_start(self):
+        matrix=[[0, 10, 30], [10, 0, 12], [30, 12, 0]]
+        route, leftovers, cost=m.nearest_neighbor_two_opt(matrix, 0, return_to_start=True)
+        self.assertEqual(route[0], 0)
+        self.assertEqual(leftovers, [])
+        self.assertEqual(cost, m.path_cost(route, matrix, return_to_start=True))
+
+    def test_polyline6_round_trip(self):
+        points=[
+            {"lat":35.681200,"lon":139.767100},
+            {"lat":35.682000,"lon":139.770000},
+            {"lat":35.683500,"lon":139.772500}
+        ]
+        decoded=m.decode_polyline6(m.encode_polyline6(points))
+        self.assertEqual(len(decoded), len(points))
+        for actual, expected in zip(decoded, points):
+            self.assertAlmostEqual(actual["lat"], expected["lat"], places=6)
+            self.assertAlmostEqual(actual["lon"], expected["lon"], places=6)
+
+    def test_split_waypoint_geometry_into_individual_road_legs(self):
+        points=[
+            {"id":"A","lat":35.6812,"lon":139.7671},
+            {"id":"B","lat":35.6820,"lon":139.7700},
+            {"id":"C","lat":35.6835,"lon":139.7725}
+        ]
+        shape=[
+            {"lat":35.6812,"lon":139.7671},
+            {"lat":35.6815,"lon":139.7680},
+            {"lat":35.6820,"lon":139.7700},
+            {"lat":35.6827,"lon":139.7710},
+            {"lat":35.6835,"lon":139.7725}
+        ]
+        result={"geometry":m.encode_polyline6(shape),"wayPoints":[0,2,4]}
+        legs=m.split_waypoint_legs(points,result)
+        self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("B","C")])
+        self.assertTrue(all(x["transport"]=="road" and x["distanceMeters"]>0 for x in legs))
+
 if __name__=="__main__": unittest.main()

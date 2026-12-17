@@ -2,8 +2,8 @@
  * MOTION nationwide road-route engine (isolated rebuild module).
  *
  * This module is intentionally not wired into the production UI yet.
- * It accepts validated road polylines and independently modeled ship-route polylines.
- * Neither transport mode may fall back to straight-line geometry.
+ * It accepts validated road polylines, detailed ship-route polylines, and
+ * explicitly labeled schematic ferry port chords with official durations.
  */
 import { decodePolyline6 } from './polyline6.js';
 
@@ -112,6 +112,15 @@ export function validateRouteManifest(manifest) {
       if (Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
         throw new Error('船舶区間の距離と航路形状が一致しません');
       }
+      if (leg.geometryType === 'schematic_port_chord') {
+        if (!Array.isArray(geometry) || geometry.length !== 2 ||
+            !Number.isFinite(leg.scheduledDurationSeconds) ||
+            leg.scheduledDurationSeconds <= 0) {
+          throw new Error('模式フェリー区間には港間2点の直線形状と公式所要時間が必要です');
+        }
+      } else if (leg.geometryType != null || leg.scheduledDurationSeconds != null) {
+        throw new Error('詳細航路に模式区間の属性は設定できません');
+      }
     } else {
       throw new Error('道路または明示的な航路以外の区間は使用できません');
     }
@@ -126,11 +135,26 @@ export function validateRouteManifest(manifest) {
     totalShipMeters: manifest.legs
       .filter(leg => leg.transport === 'ship' || leg.transport === 'ferry')
       .reduce((sum, leg) => sum + leg.distanceMeters, 0),
+    totalScheduledShipSeconds: manifest.legs
+      .filter(leg => leg.geometryType === 'schematic_port_chord')
+      .reduce((sum, leg) => sum + leg.scheduledDurationSeconds, 0),
     // Backward-compatible summary field for older reports.
     totalFerryMeters: manifest.legs
       .filter(leg => leg.transport === 'ship' || leg.transport === 'ferry')
       .reduce((sum, leg) => sum + leg.distanceMeters, 0)
   };
+}
+
+/**
+ * Returns the official scheduled duration for a schematic ferry leg.
+ * Detailed ship geometry and road legs keep their existing movement timing.
+ */
+export function getLegScheduledDurationSeconds(leg) {
+  if (leg?.geometryType !== 'schematic_port_chord') return null;
+  if (!Number.isFinite(leg.scheduledDurationSeconds) || leg.scheduledDurationSeconds <= 0) {
+    throw new Error('模式フェリー区間の公式所要時間が不正です');
+  }
+  return leg.scheduledDurationSeconds;
 }
 
 /** Returns a point on the road geometry at a distance from its first vertex. */

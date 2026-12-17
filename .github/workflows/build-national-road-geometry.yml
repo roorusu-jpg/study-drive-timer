@@ -1,0 +1,89 @@
+name: Build national road geometry with ORS
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/build-national-road-geometry.py"
+      - "scripts/test_build_national_road_geometry.py"
+      - ".github/workflows/build-national-road-geometry.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  road-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download merged road-snapped municipalities
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities-merged
+          repository: ${{ github.repository }}
+          run-id: "50042562395"
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Download ORS municipality distance matrices
+        uses: actions/download-artifact@v4
+        with:
+          name: ors-municipality-distance-matrices
+          repository: ${{ github.repository }}
+          run-id: "50043038091"
+          github-token: ${{ github.token }}
+          path: data/matrices
+
+      - name: Run route builder tests
+        run: python scripts/test_build_national_road_geometry.py
+
+      - name: Verify exact Directions request budget
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          src=json.loads(Path("data/source/road-snapped-municipalities-merged.json").read_text())
+          groups={}
+          for m in src["municipalities"]: groups.setdefault(m["prefectureCode"],[]).append(m)
+          hub=json.loads(Path("data/matrices/prefecture-hub-matrix.json").read_text())
+          # Rebuild segment lengths using the same connected-component/order algorithm,
+          # and count requests after excluding singleton components.
+          import importlib.util
+          spec=importlib.util.spec_from_file_location("r", "scripts/build-national-road-geometry.py")
+          mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+          order,_=mod.build_order(src,Path("data/matrices"))
+          count=0
+          for b in order["prefectureBlocks"]:
+            for s in b["segments"]:
+              n=len(s["municipalityIds"])
+              if n>1:
+                point_count=n+(1 if b["prefectureCode"]=="13" and s["municipalityIds"][0]=="13101" else 0)
+                count += math.ceil((point_count-1)/49)
+          print("Planned ORS Directions requests:",count)
+          if count != 57: raise SystemExit(f"Expected 57 requests, got {count}")
+          PY
+
+      - name: Request road geometries
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          python scripts/build-national-road-geometry.py \
+            data/source/road-snapped-municipalities-merged.json \
+            data/matrices \
+            data/road-geometry
+
+      - name: Upload national road geometry draft
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-road-geometry-draft
+          path: data/road-geometry/
+          if-no-files-found: warn
+          retention-days: 14

@@ -5,6 +5,7 @@ import { createNationalRouteLoader } from './loader.js';
 import {
   advanceDistance,
   getLegScheduledDurationSeconds,
+  getSchematicFerryProgress,
   measurePolyline,
   pointAtDistance,
   validateRouteManifest
@@ -226,6 +227,19 @@ test('accepts schematic ferry port chords only with official duration', () => {
   assert.equal(summary.totalScheduledShipSeconds, 1200);
   assert.equal(getLegScheduledDurationSeconds(manifest.legs[0]), 1200);
   assert.equal(getLegScheduledDurationSeconds(manifest.legs[1]), null);
+  assert.deepEqual(getSchematicFerryProgress(manifest.legs[0], 0), {
+    fraction: 0,
+    distanceAlongLegMeters: 0,
+    completed: false,
+    scheduledDurationSeconds: 1200
+  });
+  const halfway = getSchematicFerryProgress(manifest.legs[0], 600);
+  assert.equal(halfway.fraction, 0.5);
+  assert.ok(Math.abs(halfway.distanceAlongLegMeters - meters / 2) < 0.001);
+  assert.equal(getSchematicFerryProgress(manifest.legs[0], 1200).completed, true);
+  assert.equal(getSchematicFerryProgress(manifest.legs[0], 1600).fraction, 1);
+  assert.throws(() => getSchematicFerryProgress(manifest.legs[0], -1));
+  assert.throws(() => getSchematicFerryProgress(manifest.legs[1], 30));
   assert.throws(() => validateRouteManifest({
     ...manifest,
     legs: manifest.legs.map((leg, index) => index === 0

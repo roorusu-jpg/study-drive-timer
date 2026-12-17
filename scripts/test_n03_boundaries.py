@@ -66,9 +66,12 @@ def main():
         geometry_gml = """<?xml version="1.0" encoding="UTF-8"?>
         <gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2"
          xmlns:xlink="http://www.w3.org/1999/xlink">
-         <gml:Curve gml:id="cv0_0"><gml:segments><gml:LineStringSegment>
+         <gml:Curve gml:id="cvbase0"><gml:segments><gml:LineStringSegment>
           <gml:posList>43.0 141.0 43.0 141.1 43.1 141.1 43.0 141.0</gml:posList>
          </gml:LineStringSegment></gml:segments></gml:Curve>
+         <gml:OrientableCurve gml:id="_cv0_0" orientation="+">
+          <gml:baseCurve xlink:href="#cvbase0"/>
+         </gml:OrientableCurve>
          <gml:Surface gml:id="sf0"><gml:patches><gml:PolygonPatch>
           <gml:exterior><gml:Ring><gml:curveMember xlink:href="#_cv0_0"/></gml:Ring></gml:exterior>
          </gml:PolygonPatch></gml:patches></gml:Surface>

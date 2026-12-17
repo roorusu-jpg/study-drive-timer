@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/match-ferry-ports-to-municipalities.py"
       - "scripts/extract-osm-ferry-candidates.mjs"
+      - "scripts/check-ferry-operator-sources.py"
+      - "scripts/test-check-ferry-operator-sources.py"
       - ".github/workflows/match-ferry-ports-to-municipalities.yml"
 
 permissions:

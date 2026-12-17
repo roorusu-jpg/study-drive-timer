@@ -34,7 +34,7 @@ for (const place of municipalities) {
 }
 
 const nodes = [start, ...municipalities, start];
-const explicitFerries = input.explicitFerryLegs ?? {};
+const explicitShipLegs = input.explicitShipLegs ?? input.explicitFerryLegs ?? {};
 const valhallaUrl = (process.env.VALHALLA_URL ?? 'http://127.0.0.1:8002').replace(/\/$/, '');
 const maxSnapMeters = Number(process.env.MAX_SNAP_METERS ?? 1500);
 const pauseMs = Number(process.env.ROUTE_PAUSE_MS ?? 100);
@@ -48,21 +48,29 @@ for (let i = 0; i < nodes.length - 1; i += 1) {
   const from = nodes[i];
   const to = nodes[i + 1];
   const key = `${from.id}->${to.id}`;
-  const ferry = explicitFerries[key];
+  const ship = explicitShipLegs[key];
 
-  if (ferry) {
-    if (typeof ferry.ferryRouteId !== 'string' || !ferry.ferryRouteId.trim() ||
-        !Number.isFinite(ferry.distanceMeters) || ferry.distanceMeters <= 0 ||
-        typeof ferry.evidence !== 'string' || !ferry.evidence.trim()) {
-      throw new Error(`明示航路データが不完全です: ${key} (ferryRouteId, distanceMeters, evidence が必要)`);
+  if (ship) {
+    if (typeof ship.shipRouteId !== 'string' || !ship.shipRouteId.trim() ||
+        !Array.isArray(ship.geometry) || ship.geometry.length < 2 ||
+        typeof ship.evidence !== 'string' || !ship.evidence.trim() ||
+        typeof ship.sourceUrl !== 'string' || !ship.sourceUrl.startsWith('https://')) {
+      throw new Error(`明示船舶ルートが不完全です: ${key} (shipRouteId, geometry, evidence, sourceUrl が必要)`);
+    }
+    const shipDistanceMeters = measurePolyline(ship.geometry);
+    if (Number.isFinite(ship.distanceMeters) &&
+        Math.abs(ship.distanceMeters - shipDistanceMeters) > Math.max(500, shipDistanceMeters * 0.08)) {
+      throw new Error(`船舶ルートの公表距離と形状距離が一致しません: ${key}`);
     }
     legs.push({
       fromMunicipalityId: from.id,
       toMunicipalityId: to.id,
-      transport: 'ferry',
-      ferryRouteId: ferry.ferryRouteId,
-      distanceMeters: ferry.distanceMeters,
-      evidence: ferry.evidence
+      transport: 'ship',
+      shipRouteId: ship.shipRouteId,
+      distanceMeters: Math.round(shipDistanceMeters * 100) / 100,
+      geometryPolyline6: encodePolyline6(ship.geometry),
+      evidence: ship.evidence,
+      sourceUrl: ship.sourceUrl
     });
     continue;
   }

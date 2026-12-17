@@ -52,13 +52,31 @@ for (let i = 0; i < nodes.length - 1; i += 1) {
 
   if (ship) {
     if (typeof ship.shipRouteId !== 'string' || !ship.shipRouteId.trim() ||
-        !Array.isArray(ship.geometry) || ship.geometry.length < 2 ||
         typeof ship.evidence !== 'string' || !ship.evidence.trim() ||
         typeof ship.sourceUrl !== 'string' || !ship.sourceUrl.startsWith('https://')) {
-      throw new Error(`明示船舶ルートが不完全です: ${key} (shipRouteId, geometry, evidence, sourceUrl が必要)`);
+      throw new Error(`明示船舶ルートが不完全です: ${key} (shipRouteId, evidence, sourceUrl が必要)`);
     }
-    const shipDistanceMeters = measurePolyline(ship.geometry);
-    if (Number.isFinite(ship.distanceMeters) &&
+
+    let shipGeometry = ship.geometry;
+    if (ship.geometryType === 'schematic_port_chord') {
+      if (!validPoint(ship.departurePort) || !validPoint(ship.arrivalPort) ||
+          !Number.isFinite(ship.scheduledDurationSeconds) ||
+          ship.scheduledDurationSeconds <= 0 ||
+          typeof ship.departurePort.id !== 'string' || !ship.departurePort.id.trim() ||
+          typeof ship.arrivalPort.id !== 'string' || !ship.arrivalPort.id.trim()) {
+        throw new Error(`模式フェリー区間には確認済みの出発港・到着港座標と公式所要時間が必要です: ${key}`);
+      }
+      shipGeometry = [
+        { lat: ship.departurePort.lat, lon: ship.departurePort.lon },
+        { lat: ship.arrivalPort.lat, lon: ship.arrivalPort.lon }
+      ];
+    } else if (!Array.isArray(shipGeometry) || shipGeometry.length < 2) {
+      throw new Error(`明示船舶ルートの航路形状がありません: ${key}`);
+    }
+
+    const shipDistanceMeters = measurePolyline(shipGeometry);
+    if (ship.geometryType !== 'schematic_port_chord' &&
+        Number.isFinite(ship.distanceMeters) &&
         Math.abs(ship.distanceMeters - shipDistanceMeters) > Math.max(500, shipDistanceMeters * 0.08)) {
       throw new Error(`船舶ルートの公表距離と形状距離が一致しません: ${key}`);
     }
@@ -68,7 +86,11 @@ for (let i = 0; i < nodes.length - 1; i += 1) {
       transport: 'ship',
       shipRouteId: ship.shipRouteId,
       distanceMeters: Math.round(shipDistanceMeters * 100) / 100,
-      geometryPolyline6: encodePolyline6(ship.geometry),
+      geometryPolyline6: encodePolyline6(shipGeometry),
+      ...(ship.geometryType === 'schematic_port_chord' ? {
+        geometryType: 'schematic_port_chord',
+        scheduledDurationSeconds: ship.scheduledDurationSeconds
+      } : {}),
       evidence: ship.evidence,
       sourceUrl: ship.sourceUrl
     });

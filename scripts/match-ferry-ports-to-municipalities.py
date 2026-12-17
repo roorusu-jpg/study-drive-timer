@@ -13,7 +13,6 @@ import math
 from pathlib import Path
 
 from shapely.geometry import Point, shape
-from shapely.ops import nearest_points, transform
 from shapely.strtree import STRtree
 
 NEARBY_LIMIT_METERS = 5000.0
@@ -55,18 +54,12 @@ def build_matcher(boundary_path: str):
 
 
 def local_distance_to_polygon_meters(lon: float, lat: float, polygon):
-    """Approximate local metric distance, suitable only for candidate screening."""
-    cos_lat = max(0.01, math.cos(math.radians(lat)))
-
-    def project(x, y, z=None):
-        px = (x - lon) * METERS_PER_DEGREE_LON_EQUATOR * cos_lat
-        py = (y - lat) * METERS_PER_DEGREE_LAT
-        return (px, py) if z is None else (px, py, z)
-
-    projected = transform(project, polygon)
-    origin = Point(0.0, 0.0)
-    nearest = nearest_points(origin, projected)[1]
-    return float(origin.distance(nearest))
+    """Fast local equirectangular approximation for candidate screening only."""
+    point = Point(lon, lat)
+    delta_degrees = polygon.distance(point)
+    meters_per_degree_lon = METERS_PER_DEGREE_LON_EQUATOR * max(0.01, math.cos(math.radians(lat)))
+    # Convert degree-space distance using the smaller local axis scale.
+    return float(delta_degrees * min(METERS_PER_DEGREE_LAT, meters_per_degree_lon))
 
 
 def match_point(tree, geometries, metadata, lon: float, lat: float):

@@ -152,3 +152,14 @@ These leads are important because their published terminals are in different mun
 - For any ODPT feed under the Public Transportation Open Data Basic License or Challenge Limited License, distinguish permission to use data in an application from permission to publish reusable copies or derivatives. A public application does not automatically grant permission to publish its source geometry in a public repository.
 - Before integrating a route, record the exact catalog license, provider-specific terms, required attribution/update disclosures, access authorization, and whether the intended app delivery exposes reusable geometry. If the license position is unclear, keep the data research-only and seek written clarification from the Center.
 - The developer guideline requires clear attribution that the data comes from the Center, a no-guarantee notice, and developer contact information; static data should be refreshed periodically and within one week after an update notice unless specific terms differ.
+
+## Schematic ferry fallback policy (user decision, 2026-12-17)
+
+For a confirmed active ferry crossing whose detailed geometry is unavailable because an API key is required or publication terms restrict reusable geometry, the project may use a straight segment between verified port coordinates as a schematic map representation. This is an explicit exception for verified ferry crossings only; it is not a fallback for road routing or speculative sea connections.
+
+- Label the geometry as `schematic_port_chord`; never present it as the vessel's actual track.
+- Keep `scheduledDurationSeconds` separate from geometric distance and derive it from the applicable official operator timetable.
+- The game clock/arrival time uses the published duration, not a speed calculated from the straight-line length.
+- Keep `distanceMeters` as the measured schematic segment length and identify it as approximate; it is not the actual nautical distance.
+- Record the timetable URL, access date, service direction, and effective dates. If no authoritative duration is available, do not invent one or activate the crossing.
+- This policy does not waive source-license restrictions for any copied feed content. Port coordinates and timetable facts must themselves be sourced and reusable under applicable terms.

@@ -34,10 +34,12 @@ This ferry connects Kagoshima Port and Sakurajima Port within Kagoshima City. It
 
 ## Wider discovery lead
 
-The ODPT public catalog search currently lists 23 datasets tagged ferry and formatted as GTFS/GTFS-JP:
+The ODPT public catalog lists multiple ferry-tagged GTFS/GTFS-JP datasets:
 https://ckan.odpt.org/ja/dataset/?res_format=GTFS%2FGTFS-JP&tags=%E3%83%95%E3%82%A7%E3%83%AA%E3%83%BC-ferry
 
-This is a catalog count only. Each feed needs individual review for download access, current service dates, Shapes availability, route geometry quality, license, and endpoint municipalities. Do not assume all 23 feeds contain usable shapes.
+The catalog count was inconsistent across observations (the search index reported 23; a live page showed 22 results on page 1 and 24 on page 2). Treat this as a discovery index, not a stable national feed count. The catalog includes leads such as Meimon Taiyo Ferry, Orange Ferry, Tokai Kisen, Uwajima Unyu, Hankyu Ferry, Sanwa Shosen, Okushiri Island Ferry, Bingo Shosen, Taneyaku Kousokusen, Kyusho Ferry, Himeshima Village, A-Line Ferry, Sakata Ferry Office, Haboro Enkai Ferry, and others.
+
+Each feed needs individual review for download access, current service dates, Shapes availability, route geometry quality, license, and endpoint municipalities. Do not assume any listed feed contains usable route geometry until the ZIP itself is inspected.
 
 ## References
 

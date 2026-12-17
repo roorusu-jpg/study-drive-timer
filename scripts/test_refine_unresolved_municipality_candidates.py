@@ -17,7 +17,7 @@ class RefineCandidateTests(unittest.TestCase):
             "startLocation": {"id": "TOKYO_STATION", "lat": 35.6812, "lon": 139.7671},
             "municipalities": [
                 {"id": "A", "name": "A市", "prefecture": "北海道", "prefectureCode": "01",
-                 "candidates": [{"rank": 1, "lat": 43.05, "lon": 141.35}]},
+                 "candidates": [{"rank": 1, "lat": 43.05, "lon": 141.05}]},
                 {"id": "B", "name": "B市", "prefecture": "青森県", "prefectureCode": "02",
                  "candidates": [{"rank": 1, "lat": 40.0, "lon": 140.0}]},
             ],

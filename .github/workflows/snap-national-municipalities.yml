@@ -1,0 +1,63 @@
+name: Snap national municipalities to car roads
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful municipality extraction run ID"
+        required: false
+        default: "50031473557"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  snap-municipalities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download validated nationwide source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: national-municipalities-mlit-n03-20260101-batched
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: data/generated
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install geometry dependency
+        run: python -m pip install shapely==2.1.2
+
+      - name: Snap candidates to driving-car roads
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "${ORS_API_KEY:-}" ]]; then
+            echo "GitHub Actions secret ORS_API_KEY is not configured." >&2
+            exit 1
+          fi
+          python scripts/snap-municipality-candidates.py \
+            data/generated/visit-point-candidates.json \
+            data/generated/municipality-boundaries.geojson \
+            data/generated/road-snapped-municipalities.json
+
+      - name: Upload road-snapped municipality artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: road-snapped-municipalities
+          path: data/generated/road-snapped-municipalities.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6

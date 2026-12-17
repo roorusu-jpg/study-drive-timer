@@ -1,0 +1,69 @@
+name: Refine unresolved municipality candidates
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/refine-unresolved-municipality-candidates.py"
+      - "scripts/test_refine_unresolved_municipality_candidates.py"
+      - ".github/workflows/refine-unresolved-municipality-candidates.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  refine-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download original nationwide source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: national-municipalities-mlit-n03-20260101-batched
+          repository: ${{ github.repository }}
+          run-id: "50031473557"
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Download partial road snapping result
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities
+          repository: ${{ github.repository }}
+          run-id: "50037433372"
+          github-token: ${{ github.token }}
+          path: data/snapped
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install geometry dependency
+        run: python -m pip install shapely==2.1.2
+
+      - name: Test candidate refinement
+        run: python scripts/test_refine_unresolved_municipality_candidates.py
+
+      - name: Generate additional candidates for unresolved municipalities
+        run: |
+          python scripts/refine-unresolved-municipality-candidates.py \
+            data/source/visit-point-candidates.json \
+            data/snapped/road-snapped-municipalities.json \
+            data/source/municipality-boundaries.geojson \
+            data/generated/refined-unresolved-candidates.json
+
+      - name: Upload refined candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: refined-unresolved-municipality-candidates
+          path: data/generated/refined-unresolved-candidates.json
+          if-no-files-found: error
+          retention-days: 14

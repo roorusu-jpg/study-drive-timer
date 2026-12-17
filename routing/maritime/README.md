@@ -61,6 +61,22 @@ The generated JSON is ODbL-derived research material. Keep it outside the applic
 
 For the source snapshot updated 2026-09-13, the filters selected 301 of 585 route records (20 long-distance ferry, 149 ferry, 132 passenger). This is a candidate count, not a count of verified or usable crossings. The data must be refreshed and each candidate checked against its operator before use.
 
+### Operator GTFS shape validation gate
+
+`scripts/validate-maritime-gtfs-shapes.py` validates an operator-supplied standard-format ZIP as research input only. It checks:
+- required `shapes.txt` fields and strictly increasing point sequence per shape;
+- Japan-area coordinate bounds and at least two points per shape;
+- non-empty `trips.txt.shape_id` references against available shapes;
+- the first and last shape coordinates against the first and last scheduled stops in `stop_times.txt`, using `stops.txt` coordinates.
+
+The terminal coordinate check uses a 0.5 km screening tolerance to allow for differences between a port's reference point and the actual berth/terminal coordinate. This is only a screening threshold, not proof that the geometry follows the vessel's true navigated track. Every route still requires manual review of operator evidence, stop order, current service status, data license, and geometry provenance.
+
+Run the validator with:
+```sh
+python scripts/validate-maritime-gtfs-shapes.py /path/to/operator-feed.zip
+```
+The report contains counts and measured geometry length, but does not emit route coordinates. It never writes to the application manifest. Tests run in `.github/workflows/national-route-checks.yml`.
+
 ### Route networks confirmed for research
 
 The following official pages confirm service networks or stops. They are evidence that a service exists, **not** proof that an exact ship track geometry has been obtained:

@@ -1,13 +1,12 @@
 name: Build national road geometry with ORS
 
 on:
-  push:
-    branches:
-      - rebuild/national-road-route
-    paths:
-      - "scripts/build-national-road-geometry.py"
-      - "scripts/test_build_national_road_geometry.py"
-      - ".github/workflows/build-national-road-geometry.yml"
+  workflow_dispatch:
+    inputs:
+      resume_from_run_id:
+        description: "Previous workflow run ID containing national-road-geometry-checkpoint (leave blank for a fresh build)"
+        required: false
+        type: string
 
 permissions:
   actions: read
@@ -40,6 +39,16 @@ jobs:
           run-id: "50043038091"
           github-token: ${{ github.token }}
           path: data/matrices
+
+      - name: Restore previous route checkpoint
+        if: ${{ inputs.resume_from_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: national-road-geometry-checkpoint
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ github.token }}
+          path: data/road-geometry
 
       - name: Run route builder tests
         run: python scripts/test_build_national_road_geometry.py
@@ -82,6 +91,15 @@ jobs:
             data/source/road-snapped-municipalities-merged.json \
             data/matrices \
             data/road-geometry
+
+      - name: Upload resumable route checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-road-geometry-checkpoint
+          path: data/road-geometry/checkpoint.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload national road geometry draft
         if: always()

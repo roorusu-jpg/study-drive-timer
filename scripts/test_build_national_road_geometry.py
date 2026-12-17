@@ -7,8 +7,9 @@ class NationalRouteTests(unittest.TestCase):
     def test_chunks_overlap_at_last_waypoint(self):
         points=[{"id":str(i),"lat":0,"lon":i} for i in range(61)]
         chunks=m.route_chunks(points)
-        self.assertEqual([len(c) for c in chunks],[50,13])
+        self.assertEqual([len(c) for c in chunks],[50,12])
         self.assertEqual(chunks[0][-1]["id"],chunks[1][0]["id"])
+        self.assertEqual(chunks[-1][-1]["id"],"60")
     def test_single_point_needs_no_directions_request(self):
         self.assertEqual(m.route_chunks([{"id":"x","lat":0,"lon":0}]),[])
     def test_waypoint_limit_never_exceeded(self):

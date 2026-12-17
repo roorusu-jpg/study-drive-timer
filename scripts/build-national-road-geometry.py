@@ -15,17 +15,22 @@ DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-
 API_KEY_HEADER = "Authorization"
 
 
-def path_cost(path, matrix):
+def path_cost(path, matrix, return_to_start=False):
     total = 0.0
     for a, b in zip(path, path[1:]):
         distance = matrix[a][b]
         if distance is None:
             return math.inf
         total += distance
+    if return_to_start and len(path) > 1:
+        distance = matrix[path[-1]][path[0]]
+        if distance is None:
+            return math.inf
+        total += distance
     return total
 
 
-def nearest_neighbor_two_opt(matrix, start):
+def nearest_neighbor_two_opt(matrix, start, return_to_start=False):
     remaining = set(range(len(matrix)))
     remaining.remove(start)
     route = [start]
@@ -39,16 +44,16 @@ def nearest_neighbor_two_opt(matrix, start):
         remaining.remove(nxt)
     for _ in range(6):
         improved = False
-        best_cost = path_cost(route, matrix)
+        best_cost = path_cost(route, matrix, return_to_start)
         for i in range(1, len(route) - 1):
             for j in range(i + 1, len(route)):
                 candidate = route[:i] + list(reversed(route[i:j + 1])) + route[j + 1:]
-                candidate_cost = path_cost(candidate, matrix)
+                candidate_cost = path_cost(candidate, matrix, return_to_start)
                 if candidate_cost + 0.01 < best_cost:
                     route, best_cost, improved = candidate, candidate_cost, True
         if not improved:
             break
-    return route, sorted(remaining), path_cost(route, matrix)
+    return route, sorted(remaining), path_cost(route, matrix, return_to_start)
 
 
 def connected_components(matrix):
@@ -87,7 +92,7 @@ def build_order(source, matrix_dir):
     hub_matrix = hub_data["distancesMeters"]
     hub_codes, hub_ids = hub_data["prefectureCodes"], hub_data["municipalityIds"]
     tokyo_index = hub_codes.index("13")
-    prefecture_route, unvisited, hub_path_distance = nearest_neighbor_two_opt(hub_matrix, tokyo_index)
+    prefecture_route, unvisited, hub_path_distance = nearest_neighbor_two_opt(hub_matrix, tokyo_index, return_to_start=True)
     if unvisited:
         raise ValueError(f"Unvisited prefecture hubs: {unvisited}")
 
@@ -146,11 +151,11 @@ def build_order(source, matrix_dir):
         },
         "municipalityCountOrdered": ordered_count,
         "prefectureOrder": [b["prefectureCode"] for b in blocks],
-        "prefectureHubMatrixPathDistanceMeters": round(hub_path_distance, 1),
+        "prefectureHubMatrixCycleDistanceMeters": round(hub_path_distance, 1),
         "prefectureBlocks": blocks,
         "unresolvedMunicipalities": source.get("unresolved", []),
         "limitations": [
-            "Approximate visit order generated from ORS driving-car distance matrices.",
+            "Approximate closed-loop prefecture order generated from ORS driving-car distance matrices.",
             "Road-disconnected components are not connected by invented straight lines.",
             "All inter-component transfers require separately verified ferry or other legal transport evidence.",
             "This is not yet a complete nationwide navigable route."
@@ -170,13 +175,14 @@ def route_chunks(points):
     return result
 
 
-def call_directions(points, key):
+def call_directions(points, key, avoid_ferries=True):
     body = json.dumps({
         "coordinates": [[p["lon"], p["lat"]] for p in points],
         "instructions": False,
         "geometry": True,
         "elevation": False,
-        "units": "m"
+        "units": "m",
+        "options": {"avoid_features": ["ferries"]} if avoid_ferries else {}
     }).encode()
     req = urllib.request.Request(DIRECTIONS_URL, data=body, headers={
         API_KEY_HEADER: key,
@@ -194,8 +200,14 @@ def call_directions(points, key):
             distance = summary.get("distance")
             if not isinstance(distance, (int, float)) or distance <= 0:
                 raise RuntimeError("ORS Directions response has invalid distance")
+            way_points = routes[0].get("way_points")
+            if not isinstance(way_points, list) or len(way_points) != len(points):
+                raise RuntimeError("ORS Directions response did not contain one way_points index per input waypoint")
+            if any(not isinstance(v, int) for v in way_points) or way_points != sorted(way_points):
+                raise RuntimeError("ORS Directions returned invalid waypoint indices")
             return {
                 "geometry": routes[0]["geometry"],
+                "wayPoints": way_points,
                 "distanceMeters": round(distance, 1),
                 "durationSeconds": round(summary.get("duration", 0), 1),
                 "waypointCount": len(points)
@@ -212,20 +224,107 @@ def call_directions(points, key):
             time.sleep(8 * (attempt + 1))
 
 
+def decode_polyline6(encoded):
+    index = 0
+    lat = 0
+    lon = 0
+    points = []
+
+    def read_delta():
+        nonlocal index
+        result = 0
+        shift = 0
+        while True:
+            if index >= len(encoded):
+                raise ValueError("truncated polyline6")
+            value = ord(encoded[index]) - 63
+            index += 1
+            result |= (value & 0x1f) << shift
+            shift += 5
+            if value < 0x20:
+                break
+        return ~(result >> 1) if result & 1 else result >> 1
+
+    while index < len(encoded):
+        lat += read_delta()
+        lon += read_delta()
+        points.append({"lat": lat / 1_000_000, "lon": lon / 1_000_000})
+    if len(points) < 2:
+        raise ValueError("polyline6 has fewer than two points")
+    return points
+
+
+def encode_polyline6(points):
+    result = []
+    previous_lat = 0
+    previous_lon = 0
+
+    def append_delta(delta):
+        value = delta << 1 if delta >= 0 else ~(delta << 1)
+        while value >= 0x20:
+            result.append(chr((0x20 | (value & 0x1f)) + 63))
+            value >>= 5
+        result.append(chr(value + 63))
+
+    for point in points:
+        lat = round(point["lat"] * 1_000_000)
+        lon = round(point["lon"] * 1_000_000)
+        append_delta(lat - previous_lat)
+        append_delta(lon - previous_lon)
+        previous_lat, previous_lon = lat, lon
+    return "".join(result)
+
+
+def measured_polyline_meters(points):
+    return sum(haversine(a, b) for a, b in zip(points, points[1:]))
+
+
+def split_waypoint_legs(points, result):
+    geometry = decode_polyline6(result["geometry"])
+    indices = result["wayPoints"]
+    if len(indices) != len(points) or indices[0] < 0 or indices[-1] >= len(geometry):
+        raise ValueError("waypoint indices do not align with the route geometry")
+    legs = []
+    for i in range(len(points) - 1):
+        start_index, end_index = indices[i], indices[i + 1]
+        if end_index <= start_index:
+            raise ValueError("route waypoint indices are not strictly increasing")
+        shape = geometry[start_index:end_index + 1]
+        distance = measured_polyline_meters(shape)
+        if len(shape) < 2 or distance <= 0:
+            raise ValueError("a waypoint pair has no usable road geometry")
+        legs.append({
+            "fromMunicipalityId": points[i]["id"],
+            "toMunicipalityId": points[i + 1]["id"],
+            "transport": "road",
+            "distanceMeters": round(distance, 1),
+            "geometryPolyline6": encode_polyline6(shape)
+        })
+    return legs
+
+
 def build_geometry(order, by_id, outdir, key):
     geometry_segments = []
+    road_legs = []
     total_calls = 0
     road_segments = 0
+    ordered_segments = []
+
     for block in order["prefectureBlocks"]:
         pref_code = block["prefectureCode"]
         for segment_index, segment in enumerate(block["segments"]):
             ids = segment["municipalityIds"]
+            ordered_segments.append({
+                "prefectureCode": pref_code,
+                "segmentIndex": segment_index,
+                "municipalityIds": ids
+            })
             if len(ids) < 2:
                 geometry_segments.append({
                     "prefectureCode": pref_code,
                     "segmentIndex": segment_index,
                     "municipalityIds": ids,
-                    "status": "single_point_no_road_leg",
+                    "status": "single_point_no_internal_road_leg",
                     "chunks": []
                 })
                 continue
@@ -238,8 +337,9 @@ def build_geometry(order, by_id, outdir, key):
             for chunk_index, chunk in enumerate(chunks):
                 if len(chunk) > DIRECTIONS_MAX_WAYPOINTS:
                     raise ValueError("Directions waypoint limit exceeded")
-                result = call_directions(chunk, key)
+                result = call_directions(chunk, key, avoid_ferries=True)
                 total_calls += 1
+                road_legs.extend(split_waypoint_legs(chunk, result))
                 chunk_results.append({
                     "chunkIndex": chunk_index,
                     "fromId": chunk[0]["id"],
@@ -258,22 +358,62 @@ def build_geometry(order, by_id, outdir, key):
                 "chunks": chunk_results
             })
             road_segments += 1
+
+    ordered_ids = [mid for segment in ordered_segments for mid in segment["municipalityIds"]]
+    if len(ordered_ids) != len(set(ordered_ids)):
+        raise ValueError("The global segment order contains duplicate municipality IDs")
+
+    unresolved_transfers = []
+    connector_count = len(ordered_segments)
+    for i in range(connector_count):
+        current = ordered_segments[i]
+        next_segment = ordered_segments[i + 1] if i + 1 < len(ordered_segments) else None
+        from_id = current["municipalityIds"][-1]
+        to_id = next_segment["municipalityIds"][0] if next_segment else "TOKYO_STATION"
+        from_point = by_id[from_id]
+        to_point = (by_id[to_id] if next_segment else
+                    {"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671})
+        try:
+            result = call_directions([from_point, to_point], key, avoid_ferries=True)
+            total_calls += 1
+            road_legs.extend(split_waypoint_legs([from_point, to_point], result))
+            print(f"Directions {total_calls}: connector {i+1}/{connector_count} {from_id}->{to_id} OK", flush=True)
+        except Exception as exc:
+            total_calls += 1
+            unresolved_transfers.append({
+                "fromMunicipalityId": from_id,
+                "toMunicipalityId": to_id,
+                "status": "unresolved_requires_official_transfer_review",
+                "reason": str(exc)[:500]
+            })
+            print(f"Directions {total_calls}: connector {i+1}/{connector_count} {from_id}->{to_id} unresolved; manual transfer review required", flush=True)
+        time.sleep(1.2)
+
+    road_pair_keys = {(leg["fromMunicipalityId"], leg["toMunicipalityId"]) for leg in road_legs}
+    if len(road_legs) != len(road_pair_keys):
+        raise ValueError("Duplicate road legs were generated")
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "provider": "openrouteservice",
         "profile": "driving-car",
         "attribution": "© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors",
-        "municipalityCountOrdered": order["municipalityCountOrdered"],
+        "municipalityCountOrdered": len(ordered_ids),
+        "orderedMunicipalityIds": ordered_ids,
+        "expectedClosedLoopLegCount": len(ordered_ids) + 1,
+        "roadLegCount": len(road_legs),
         "roadConnectedSegmentCount": road_segments,
         "geometryChunkCount": total_calls,
         "segments": geometry_segments,
+        "roadLegs": road_legs,
+        "unresolvedTransfers": unresolved_transfers,
         "unresolvedMunicipalities": order["unresolvedMunicipalities"],
-        "status": "road_geometry_retrieved_ferry_review_pending",
+        "status": "road_legs_retrieved_transfer_review_pending" if unresolved_transfers else "road_legs_retrieved_unresolved_municipality_review_pending",
         "limitations": [
-            "Road geometries cover only road-connected segments.",
-            "Disconnected components are not linked; no unverified ferry routes are invented.",
-            "The three unresolved municipalities remain outside the 1,724 road-snapped set.",
-            "The resulting geometry still needs ferry verification, continuity checks, and application integration."
+            "All road directions explicitly avoid ferry features; vehicles are never routed aboard ships.",
+            "Every municipality-to-municipality road pair is split using the routing provider's waypoint indices.",
+            "Failed component connectors are unresolved and require independently verified official ferry/other transfer evidence.",
+            "The three municipalities without a valid road snap remain outside the 1,724-municipality ordered set.",
+            "The resulting route is not a complete nationwide manifest until every transfer and unresolved municipality is resolved."
         ]
     }
 
@@ -288,12 +428,25 @@ def main(source_file, matrix_dir, outdir):
     (outdir / "national-visit-order.json").write_text(json.dumps(order, ensure_ascii=False, separators=(",", ":")))
     geometry = build_geometry(order, by_id, outdir, key)
     (outdir / "national-road-geometry.json").write_text(json.dumps(geometry, ensure_ascii=False, separators=(",", ":")))
+    routed_legs = {
+        "schemaVersion": 1,
+        "routeVersion": "national-mlit-n03-2026-01-01-road-draft-v2",
+        "roadDatasetVersion": "OpenStreetMap via openrouteservice / HeiGIT",
+        "startLocation": {"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671},
+        "orderedMunicipalityIds": geometry["orderedMunicipalityIds"],
+        "legs": geometry["roadLegs"],
+        "unresolvedTransfers": geometry["unresolvedTransfers"],
+        "unresolvedMunicipalities": geometry["unresolvedMunicipalities"],
+        "status": geometry["status"]
+    }
+    (outdir / "national-routed-legs-draft.json").write_text(json.dumps(routed_legs, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({
         "orderStatus": order["status"],
         "orderedMunicipalities": order["municipalityCountOrdered"],
         "firstMunicipality": order["start"]["firstMunicipalityName"],
         "directionsRequests": geometry["geometryChunkCount"],
-        "roadConnectedSegments": geometry["roadConnectedSegmentCount"],
+        "roadLegs": geometry["roadLegCount"],
+        "unresolvedTransfers": len(geometry["unresolvedTransfers"]),
         "unresolvedMunicipalities": len(geometry["unresolvedMunicipalities"]),
         "status": geometry["status"]
     }, ensure_ascii=False))

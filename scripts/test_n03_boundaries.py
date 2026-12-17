@@ -18,7 +18,8 @@ GML = """<?xml version="1.0" encoding="UTF-8"?>
   </gml:Polygon></gml:surfaceMember></gml:MultiSurface></ksj:geometry>
  </ksj:AdministrativeBoundary></gml:featureMember>
  <gml:featureMember><ksj:AdministrativeBoundary>
-  <ksj:N03_001>千葉県</ksj:N03_001><ksj:N03_004>佐倉市</ksj:N03_004><ksj:N03_007>12212</ksj:N03_007>
+  <ksj:N03_001>大阪府</ksj:N03_001><ksj:N03_003>大阪市</ksj:N03_003>
+  <ksj:N03_004>大阪市</ksj:N03_004><ksj:N03_005>中央区</ksj:N03_005><ksj:N03_007>27102</ksj:N03_007>
   <ksj:geometry><gml:Polygon>
    <gml:exterior><gml:LinearRing><gml:posList>35.9 140.3 35.9 140.4 36.0 140.4 35.9 140.3</gml:posList></gml:LinearRing></gml:exterior>
   </gml:Polygon></ksj:geometry>

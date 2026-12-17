@@ -104,16 +104,40 @@ jobs:
           files = sorted(Path("data/generated/prefectures").glob("*.geojson"))
           if len(files) != 47:
               raise SystemExit(f"Expected 47 prefecture files, found {len(files)}")
-          features = []
-          seen = set()
+          by_code = {}
           for path in files:
               data = json.loads(path.read_text(encoding="utf-8"))
               for feature in data["features"]:
                   code = feature["properties"]["id"]
-                  if code in seen:
-                      raise SystemExit(f"Duplicate municipality code: {code}")
-                  seen.add(code)
-                  features.append(feature)
+                  geometry = feature.get("geometry") or {}
+                  if geometry.get("type") != "MultiPolygon":
+                      raise SystemExit(f"Unexpected geometry type for {code}: {geometry.get('type')}")
+                  current = by_code.get(code)
+                  if current is None:
+                      by_code[code] = {
+                          "type": "Feature",
+                          "properties": feature["properties"],
+                          "geometry": {"type": "MultiPolygon", "coordinates": []},
+                          "_polygon_signatures": set(),
+                      }
+                      current = by_code[code]
+                  elif current["properties"] != feature["properties"]:
+                      raise SystemExit(
+                          f"Conflicting municipality properties for {code}: "
+                          f"{current['properties']} != {feature['properties']}"
+                      )
+                  for polygon in geometry.get("coordinates", []):
+                      signature = json.dumps(polygon, ensure_ascii=False, separators=(",", ":"))
+                      if signature not in current["_polygon_signatures"]:
+                          current["_polygon_signatures"].add(signature)
+                          current["geometry"]["coordinates"].append(polygon)
+          features = []
+          for code in sorted(by_code):
+              item = by_code[code]
+              item.pop("_polygon_signatures")
+              if not item["geometry"]["coordinates"]:
+                  raise SystemExit(f"Municipality {code} has no polygon coordinates")
+              features.append(item)
           result = {
               "type": "FeatureCollection",
               "name": "MLIT N03 municipality boundaries",
@@ -122,13 +146,13 @@ jobs:
               "license": "CC BY 4.0",
               "coordinateReferenceSystem": "OGC:CRS84 (GeoJSON longitude, latitude); source JGD2011/(B,L)",
               "features": features,
-              "municipalityCount": len(seen),
+              "municipalityCount": len(features),
               "featureCount": len(features),
           }
           Path("data/generated/municipality-boundaries.geojson").write_text(
               json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
           )
-          print(f"Merged {len(files)} prefectures and {len(features)} unique municipalities")
+          print(f"Merged {len(files)} prefectures and {len(features)} municipalities; combined repeated code fragments")
           PY
 
       - name: Validate extracted catalog

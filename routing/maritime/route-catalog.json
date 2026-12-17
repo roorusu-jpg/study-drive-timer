@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "status": "research_only_geometry_pending",
+  "description": "Officially confirmed service networks for research. These entries are not routable legs and must not be treated as sea-route geometry.",
+  "requiredShipLegFields": [
+    "transport",
+    "shipRouteId",
+    "geometryPolyline6",
+    "distanceMeters",
+    "evidence",
+    "sourceUrl"
+  ],
+  "serviceNetworks": [
+    {
+      "id": "kagoshima-prefecture-ship-networks",
+      "area": "鹿児島県",
+      "status": "service_network_confirmed_geometry_pending",
+      "sourceUrl": "https://www.pref.kagoshima.jp/ac08/pr/gaiyou/kotu/ship.html",
+      "networks": [
+        "鹿児島-竹島-硫黄島-黒島",
+        "鹿児島-口之島-中之島-諏訪之瀬島-平島-悪石島-小宝島-宝島-名瀬",
+        "鹿児島-種子島",
+        "鹿児島-屋久島",
+        "屋久島-口永良部島",
+        "古仁屋-加計呂麻島",
+        "古仁屋-請島-与路島",
+        "串木野・川内-甑島",
+        "長島-獅子島-天草"
+      ]
+    },
+    {
+      "id": "oki-kisen-network",
+      "area": "島根県・隠岐諸島",
+      "status": "service_network_confirmed_geometry_pending",
+      "sourceUrl": "https://www.oki-kisen.co.jp/timetable/",
+      "networks": [
+        "七類・境港-西郷（隠岐の島町）",
+        "七類・境港-菱浦（海士町）-別府（西ノ島町）-来居（知夫村）",
+        "島前内航船（菱浦-別府-来居）"
+      ]
+    },
+    {
+      "id": "tokyo-islands-network",
+      "area": "東京都・伊豆諸島・小笠原諸島",
+      "status": "service_network_confirmed_geometry_pending",
+      "sourceUrl": "https://www.islandaccess.metro.tokyo.lg.jp/faq/101/",
+      "networks": [
+        "東京-大島-利島-新島-式根島-神津島（便・事業者別に要確認）",
+        "東京-三宅島-御蔵島-八丈島（便・事業者別に要確認）",
+        "八丈島-青ヶ島",
+        "東京-父島",
+        "父島-母島"
+      ]
+    },
+    {
+      "id": "mlit-operator-information",
+      "area": "全国",
+      "status": "operator_directory_reference_only",
+      "sourceUrl": "https://www.mlit.go.jp/maritime/bosai_shipslink.html",
+      "networks": []
+    }
+  ],
+  "routeLegs": []
+}

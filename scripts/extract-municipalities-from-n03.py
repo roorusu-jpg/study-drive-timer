@@ -104,6 +104,9 @@ def main():
                     prefecture = values.get("prefectureName", "") or values.get("N03_001", "")
                     if not code or not name or not prefecture:
                         continue
+                    # Unassigned territory is not a municipality or route stop.
+                    if name == "所属未定地":
+                        continue
                     if not re.fullmatch(r"\d{5}", code):
                         continue
 

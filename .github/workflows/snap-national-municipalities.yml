@@ -45,25 +45,38 @@ jobs:
         run: python -m pip install shapely==2.1.2
 
       - name: Snap candidates to driving-car roads
+        id: snap
         env:
           ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
         run: |
           set -Eeuo pipefail
           if [[ -z "${ORS_API_KEY:-}" ]]; then
             echo "GitHub Actions secret ORS_API_KEY is not configured." >&2
-            exit 1
+            echo "exit_code=1" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          set +e
           python scripts/snap-municipality-candidates.py \
             data/generated/visit-point-candidates.json \
             data/generated/municipality-boundaries.geojson \
             data/generated/road-snapped-municipalities.json
+          result=$?
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          # Keep this step green temporarily so partial results can be uploaded.
 
-      - name: Upload road-snapped municipality artifact
+      - name: Upload road-snapped municipality artifact (including partial results)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: road-snapped-municipalities
           path: data/generated/road-snapped-municipalities.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
           compression-level: 6
-# trigger setup
+
+      - name: Mark incomplete snapping as failed after saving results
+        if: always() && steps.snap.outputs.exit_code != '0'
+        run: |
+          echo "Snapping is incomplete. Inspect the uploaded partial artifact and unresolved municipalities."
+          exit 1

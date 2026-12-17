@@ -1,0 +1,59 @@
+name: Merge road-snapped municipality results
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/merge-road-snapped-results.py"
+      - "scripts/test_merge_road_snapped_results.py"
+      - ".github/workflows/merge-road-snapped-results.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  merge-results:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download original road snapping result
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities
+          repository: ${{ github.repository }}
+          run-id: "50037433372"
+          github-token: ${{ github.token }}
+          path: data/base
+
+      - name: Download retry road snapping result
+        uses: actions/download-artifact@v4
+        with:
+          name: retried-road-snapped-municipalities
+          repository: ${{ github.repository }}
+          run-id: "50042274024"
+          github-token: ${{ github.token }}
+          path: data/retry
+
+      - name: Run merge tests
+        run: python scripts/test_merge_road_snapped_results.py
+
+      - name: Merge and validate nationwide road snapping
+        run: |
+          python scripts/merge-road-snapped-results.py \
+            data/base/road-snapped-municipalities.json \
+            data/retry/retried-road-snapped-municipalities.json \
+            data/merged/road-snapped-municipalities-merged.json
+
+      - name: Upload merged road snapping result
+        uses: actions/upload-artifact@v4
+        with:
+          name: road-snapped-municipalities-merged
+          path: data/merged/road-snapped-municipalities-merged.json
+          if-no-files-found: error
+          retention-days: 14

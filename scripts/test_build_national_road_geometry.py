@@ -1,4 +1,5 @@
 import importlib.util, unittest
+from unittest.mock import patch
 from pathlib import Path
 SPEC=importlib.util.spec_from_file_location("national_route",Path(__file__).with_name("build-national-road-geometry.py"))
 m=importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(m)
@@ -40,6 +41,32 @@ class NationalRouteTests(unittest.TestCase):
         for actual, expected in zip(decoded, points):
             self.assertAlmostEqual(actual["lat"], expected["lat"], places=6)
             self.assertAlmostEqual(actual["lon"], expected["lon"], places=6)
+
+
+    def test_recursively_splits_a_ferry_gap_without_inventing_a_road(self):
+        points=[
+            {"id":"A","lat":35.6812,"lon":139.7671},
+            {"id":"B","lat":35.6820,"lon":139.7700},
+            {"id":"C","lat":35.6835,"lon":139.7725},
+            {"id":"D","lat":35.6840,"lon":139.7730}
+        ]
+        def fake_directions(waypoints, key, avoid_ferries=True):
+            ids=[p["id"] for p in waypoints]
+            if "B" in ids and "C" in ids:
+                raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
+            return {
+                "geometry":m.encode_polyline6([{"lat":p["lat"],"lon":p["lon"]} for p in waypoints]),
+                "wayPoints":list(range(len(waypoints))),
+                "distanceMeters":100,
+                "durationSeconds":10,
+                "waypointCount":len(waypoints)
+            }
+        budget=[0]
+        with patch.object(m,"call_directions",side_effect=fake_directions), patch.object(m.time,"sleep",return_value=None):
+            chunks,gaps,legs=m.route_road_sequence(points,"test-key",budget,"fixture")
+        self.assertEqual(budget[0],5)
+        self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("C","D")])
+        self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in gaps],[("B","C")])
 
     def test_split_waypoint_geometry_into_individual_road_legs(self):
         points=[

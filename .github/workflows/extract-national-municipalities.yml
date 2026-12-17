@@ -200,6 +200,9 @@ jobs:
             data/generated/municipalities.json \
             data/generated/municipality-visit-candidates.json
 
+      - name: Test disconnected municipality fragments
+        run: python scripts/test-municipality-visit-candidates.py
+
       - name: Upload extracted catalog artifact
         uses: actions/upload-artifact@v4
         with:

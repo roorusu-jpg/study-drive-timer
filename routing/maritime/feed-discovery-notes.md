@@ -123,3 +123,32 @@ These leads are important because their published terminals are in different mun
 - A route diagram, schedule, route listing, or terminal pair is evidence that a service exists; it is not by itself a verified route polyline.
 - The official MLIT ferry format describes `shapes.txt` as the geometry used to draw the route the vessel navigates on the chart. Keep the source, license, ordered terminal pair, shape-point count, endpoint alignment, and independent geometry review with every accepted candidate.
 - No cars are loaded onto ships in the game. The player changes to ship mode for the crossing and returns to car mode at the destination port.
+
+## Follow-up license and current-feed review: Himeshima and Okushiri (2026-12-17)
+
+### Okushiri Island Ferry
+
+- The ODPT catalog currently lists a 2026 GTFS/GTFS-JP resource for the Okushiri–Esashi route:
+  https://ckan.odpt.org/dataset/okushiri_island_ferry_okushiri_esashi_ferry_route/resource/f96ce088-80f8-4124-985c-08799ccd3490
+- Transitland reports the feed's service period as 2026-01-01 through 2026-12-31, and says the current producer URL requires an ODPT `acl:consumerKey` query parameter:
+  https://www.transit.land/data/feeds/f-okushiriislandferry~okushiri~esashi~ferry~route~jp
+- The public metadata establishes a current-year schedule feed, but does not establish that the project has permission or credentials to retrieve it. No consumer key was requested, stored, or used, and no archive or shapes were downloaded in this review.
+- License caution: the ODPT Public Transportation Open Data Basic License allows use in deliverables subject to its terms, but Article 8(4) generally prohibits publicly releasing or redistributing the data, copies, or reusable derivatives without prior written approval unless specific terms say otherwise. The catalog also instructs users to review provider-specific terms. Therefore, do not commit raw shapes, a reconstructable route polyline, or other reusable derivative to this public repository without written clearance or a clearly applicable exception.
+- Status: promising intermunicipality service, but geometry and redistribution permission remain unverified. Not approved for the game manifest.
+
+### Himeshima Village Ferry
+
+- A currently discoverable Himeshima GTFS resource is listed in the Tokyo Public Transportation Open Data Challenge catalog:
+  https://ckan-tokyochallenge.odpt.org/en/dataset/f_ferry_gtfs-village_himeshima_oita/resource/73a48665-f6ba-4cb9-8d2e-76434b326787
+- That resource is labeled with the Tokyo Public Transportation Open Data Challenge API Use Permission Rules, not the ODPT Basic License/CC BY 4.0. The challenge developer site requires user registration and an issued API key to access open data:
+  https://developer.odpt.org/
+- The Challenge Limited License also generally prohibits publicly releasing, redistributing, or transmitting reusable copies or derivatives without prior written consent unless specific usage conditions provide otherwise:
+  https://developer.odpt.org/challenge_license
+- The catalog's existence does not prove that this project has an active entitlement, current service period, downloadable ZIP, or usable shapes. No credentials were requested, stored, or used, and no archive or shapes were downloaded in this review.
+- Status: historical/currentness and geometry remain unverified; challenge-license access and redistribution conditions require review before any use. Not approved for the game manifest.
+
+### License gate for ODPT feeds
+
+- For any ODPT feed under the Public Transportation Open Data Basic License or Challenge Limited License, distinguish permission to use data in an application from permission to publish reusable copies or derivatives. A public application does not automatically grant permission to publish its source geometry in a public repository.
+- Before integrating a route, record the exact catalog license, provider-specific terms, required attribution/update disclosures, access authorization, and whether the intended app delivery exposes reusable geometry. If the license position is unclear, keep the data research-only and seek written clarification from the Center.
+- The developer guideline requires clear attribution that the data comes from the Center, a no-guarantee notice, and developer contact information; static data should be refreshed periodically and within one week after an update notice unless specific terms differ.

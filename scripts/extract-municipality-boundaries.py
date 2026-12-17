@@ -36,9 +36,9 @@ def values_for(feature):
             value = (node.text or "").strip()
             if value:
                 values.setdefault(key, value)
-    # N03_005 marks internal wards of designated cities, not municipalities.
+    # N03_005 or the schema alias wardName marks internal wards of designated cities, not municipalities.
     # Tokyo's special wards are listed in N03_004 and are intentionally retained.
-    if values.get("N03_005", ""):
+    if values.get("N03_005", "") or values.get("wardName", ""):
         return None
     code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")
     name = values.get("municipalityName", "") or values.get("N03_004", "")

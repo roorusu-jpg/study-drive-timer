@@ -32,7 +32,7 @@ def values_for(feature):
     values = {}
     for node in feature.iter():
         key = local_name(node.tag)
-        if key in {"N03_001", "N03_004", "N03_005", "N03_007", "prefectureName", "municipalityName", "administrativeAreaCode"}:
+        if key in {"N03_001", "N03_004", "N03_005", "N03_007", "wardName", "prefectureName", "municipalityName", "administrativeAreaCode"}:
             value = (node.text or "").strip()
             if value:
                 values.setdefault(key, value)

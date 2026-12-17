@@ -104,6 +104,7 @@ export function validateRouteManifest(manifest) {
       const geometry = Array.isArray(leg.geometry) ? leg.geometry : encoded;
       if (typeof routeId !== 'string' || !routeId.trim() ||
           typeof leg.evidence !== 'string' || !leg.evidence.trim() ||
+          typeof leg.sourceUrl !== 'string' || !leg.sourceUrl.startsWith('https://') ||
           !Number.isFinite(leg.distanceMeters) || leg.distanceMeters <= 0) {
         throw new Error('船舶区間には航路ID・根拠・距離が必要です');
       }

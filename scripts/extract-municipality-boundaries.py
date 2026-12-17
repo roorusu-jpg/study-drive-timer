@@ -45,6 +45,9 @@ def values_for(feature):
     prefecture = values.get("prefectureName", "") or values.get("N03_001", "")
     if not re.fullmatch(r"\d{5}", code) or not name or not prefecture:
         return None
+    # Unassigned territory is not a municipality or visit destination.
+    if name == "所属未定地":
+        return None
     return code, name, prefecture
 
 

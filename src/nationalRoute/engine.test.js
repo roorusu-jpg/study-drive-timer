@@ -59,7 +59,8 @@ test('validates a complete Tokyo Station loop through every municipality', () =>
       { fromMunicipalityId: 'B', toMunicipalityId: 'TOKYO_STATION',
         transport: 'ship', shipRouteId: 'test-return-ferry',
         geometry: road, distanceMeters: measurePolyline(road),
-        evidence: 'Synthetic test fixture only' }
+        evidence: 'Synthetic test fixture only',
+        sourceUrl: 'https://example.invalid/test-fixture' }
     ]
   };
   const summary = validateRouteManifest(manifest);

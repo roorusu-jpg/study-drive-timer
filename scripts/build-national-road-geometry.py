@@ -311,10 +311,22 @@ def is_no_road_route_error(exc):
     return "ORS Directions HTTP 404" in message and '"code":2009' in message
 
 
-def route_road_sequence(points, key, budget, context):
-    """Route a waypoint sequence without ferries, recursively isolating breaks."""
+def route_road_sequence(points, key, budget, context, checkpoint=None, checkpoint_path=None, task_id=None):
+    """Route road-only waypoints and persist every completed recursive subtask."""
     if len(points) < 2:
         return [], [], []
+    if checkpoint is not None and task_id:
+        cached = checkpoint["tasks"].get(task_id)
+        if cached is not None:
+            print(f"RESUME {task_id}: reused saved recursive result", flush=True)
+            return cached["chunks"], cached["gaps"], cached["legs"]
+
+    def persist(chunks, gaps, legs):
+        if checkpoint is not None and checkpoint_path is not None and task_id:
+            checkpoint["tasks"][task_id] = {"chunks": chunks, "gaps": gaps, "legs": legs}
+            save_checkpoint(checkpoint_path, checkpoint)
+            print(f"CHECKPOINT {task_id}: {len(legs)} road legs, {len(gaps)} unresolved transfers", flush=True)
+        return chunks, gaps, legs
     if budget[0] >= MAX_DIRECTIONS_REQUESTS:
         raise RuntimeError(f"Directions request safety budget exceeded ({MAX_DIRECTIONS_REQUESTS})")
     budget[0] += 1
@@ -341,20 +353,26 @@ def route_road_sequence(points, key, budget, context):
         if not is_no_road_route_error(exc):
             raise
         if len(points) == 2:
-            return [], [{
+            return persist([], [{
                 "fromMunicipalityId": points[0]["id"],
                 "toMunicipalityId": points[1]["id"],
                 "status": "unresolved_requires_official_transfer_review",
                 "reason": str(exc)[:500]
-            }], []
+            }], [])
         midpoint = len(points) // 2
         left_chunks, left_gaps, left_legs = route_road_sequence(
-            points[:midpoint + 1], key, budget, f"{context}:left"
+            points[:midpoint + 1], key, budget, f"{context}:left",
+            checkpoint, checkpoint_path, f"{task_id}:left" if task_id else None
         )
         right_chunks, right_gaps, right_legs = route_road_sequence(
-            points[midpoint:], key, budget, f"{context}:right"
+            points[midpoint:], key, budget, f"{context}:right",
+            checkpoint, checkpoint_path, f"{task_id}:right" if task_id else None
         )
-        return left_chunks + right_chunks, left_gaps + right_gaps, left_legs + right_legs
+        return persist(
+            left_chunks + right_chunks,
+            left_gaps + right_gaps,
+            left_legs + right_legs
+        )
 
 
 def checkpoint_fingerprint(order):
@@ -407,7 +425,9 @@ def build_geometry(order, by_id, outdir, key):
             print(f"RESUME {task_id}: reused saved result", flush=True)
             return cached
         print(f"START {task_id}: {points[0]['id']} -> {points[-1]['id']}", flush=True)
-        chunks, gaps, legs = route_road_sequence(points, key, budget, context)
+        chunks, gaps, legs = route_road_sequence(
+            points, key, budget, context, checkpoint, checkpoint_path, task_id
+        )
         result = {"chunks": chunks, "gaps": gaps, "legs": legs}
         checkpoint["tasks"][task_id] = result
         save_checkpoint(checkpoint_path, checkpoint)

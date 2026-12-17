@@ -1,0 +1,109 @@
+name: Retry road snapping for unresolved municipalities
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - ".github/workflows/retry-unresolved-road-snapping.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  retry-unresolved-snapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download nationwide source boundaries
+        uses: actions/download-artifact@v4
+        with:
+          name: national-municipalities-mlit-n03-20260101-batched
+          repository: ${{ github.repository }}
+          run-id: "50031473557"
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Download refined unresolved candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: refined-unresolved-municipality-candidates
+          repository: ${{ github.repository }}
+          run-id: "50041930715"
+          github-token: ${{ github.token }}
+          path: data/refined
+
+      - name: Prepare matching boundary subset and verify request size
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          candidates = json.loads(Path("data/refined/refined-unresolved-candidates.json").read_text())
+          boundaries = json.loads(Path("data/source/municipality-boundaries.geojson").read_text())
+          ids = {m["id"] for m in candidates["municipalities"]}
+          if len(ids) != len(candidates["municipalities"]):
+              raise SystemExit("Duplicate municipality IDs in refined candidates")
+          selected = [f for f in boundaries["features"] if f.get("properties", {}).get("id") in ids]
+          selected_ids = {f["properties"]["id"] for f in selected}
+          if selected_ids != ids:
+              raise SystemExit(f"Boundary mismatch: missing={len(ids-selected_ids)} extra={len(selected_ids-ids)}")
+          count = sum(len(m["candidates"]) for m in candidates["municipalities"])
+          if count > 5000:
+              raise SystemExit(f"ORS Snap limit exceeded: {count}")
+          Path("data/request").mkdir(parents=True, exist_ok=True)
+          Path("data/request/unresolved-boundaries.geojson").write_text(
+              json.dumps({"type":"FeatureCollection","features":selected}, separators=(",",":")))
+          print(f"Validated {len(ids)} municipalities and {count} candidate locations for ONE Snap request.")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install geometry dependency
+        run: python -m pip install shapely==2.1.2
+
+      - name: Snap unresolved candidates once
+        id: snap
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "${ORS_API_KEY:-}" ]]; then
+            echo "ORS_API_KEY secret is missing." >&2
+            exit 1
+          fi
+          set +e
+          python scripts/snap-municipality-candidates.py \
+            data/refined/refined-unresolved-candidates.json \
+            data/request/unresolved-boundaries.geojson \
+            data/request/retried-road-snapped-municipalities.json
+          result=$?
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          if [[ ! -s data/request/retried-road-snapped-municipalities.json ]]; then
+            exit "$result"
+          fi
+
+      - name: Upload retry results, including unresolved municipalities
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retried-road-snapped-municipalities
+          path: data/request/retried-road-snapped-municipalities.json
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 6
+
+      - name: Mark remaining unresolved municipalities after saving results
+        if: always() && steps.snap.outputs.exit_code != '0'
+        run: |
+          echo "Some municipalities remain unresolved. The partial result was saved for review."
+          exit 1

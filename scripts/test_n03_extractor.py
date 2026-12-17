@@ -34,6 +34,13 @@ FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
       <ksj:N03_007>27102</ksj:N03_007>
     </ksj:AdministrativeBoundary>
   </gml:featureMember>
+  <gml:featureMember>
+    <ksj:AdministrativeBoundary>
+      <ksj:N03_001>東京都</ksj:N03_001>
+      <ksj:N03_004>所属未定地</ksj:N03_004>
+      <ksj:N03_007>13000</ksj:N03_007>
+    </ksj:AdministrativeBoundary>
+  </gml:featureMember>
 </gml:FeatureCollection>
 """
 
@@ -54,6 +61,7 @@ def main():
         data = json.loads(output.read_text(encoding="utf-8"))
         ids = [item["id"] for item in data["municipalities"]]
         assert ids == ["13101", "27100"], ids
+        assert all(item["name"] != "所属未定地" for item in data["municipalities"])
         assert data["municipalityCount"] == 2
         assert sum(item["name"] == "大阪市" for item in data["municipalities"]) == 1
 

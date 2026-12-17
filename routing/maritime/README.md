@@ -32,6 +32,19 @@ For a route input, use `explicitShipLegs` keyed by the exact ordered pair `FROM_
 - MLIT National Land Numerical Information, port-to-port maritime routes (S10a): https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S10a-v1_2.html
   - This dataset is old (latest listed source year 2016) and its port-to-port line may represent a simplified connection, not the vessel's actual navigated track. It must not be used as an exact ship path without independent verification.
 
+### Additional route-line candidate source reviewed
+
+A public Japan ferry-map repository was reviewed as a possible geometry index:
+- https://github.com/kametaro7/japan-ferry-map
+- Its route records contain operator/source URLs, port coordinates, encoded route lines, and a `gsrc` field.
+- Its README states that the line shapes are derived from OpenStreetMap ferry ways/relations where available, with other fallback methods (manual via-points, sea-route estimation, and straight segments).
+- Therefore, only records explicitly marked `gsrc: "osm"` are eligible for further candidate review. Records marked `partial`, `approx`, `straight`, or `none` must be rejected.
+- Even an OSM-derived ferry line is a mapped route representation, not an AIS track or proof of the vessel's exact navigated path. It may be used only as a candidate geometry after the operator's current route, port order, and service status are checked against official sources.
+- The source repository attributes its line geometry and some port positions to OpenStreetMap contributors under ODbL. Any extracted or adapted OSM-derived geometry must retain attribution and comply with ODbL, including share-alike obligations for a derivative database. Do not copy the whole third-party route dataset into this project without a separate license review.
+- The route-map project reports its own data snapshot as 2026-09; this is not a substitute for checking current service status.
+
+The MLIT standard ferry/passenger format explicitly defines `shapes.txt` as the coordinates used to draw the actual navigated sea route and documents GeoJSON export. This is the preferred source when an operator can provide its shape data. A mapped OSM line is a secondary candidate, not equivalent to operator-provided shape data.
+
 ### Route networks confirmed for research
 
 The following official pages confirm service networks or stops. They are evidence that a service exists, **not** proof that an exact ship track geometry has been obtained:

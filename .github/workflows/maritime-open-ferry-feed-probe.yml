@@ -1,0 +1,59 @@
+name: Probe additional open ferry GTFS feeds
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - ".github/workflows/maritime-open-ferry-feed-probe.yml"
+      - "scripts/validate-maritime-gtfs-shapes.py"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: susaki-city-ferry
+            url: https://api-public.odpt.org/api/v4/files/odpt/SusakiCity/Cityferry.zip?date=current
+          - id: kochi-prefectural-ferry
+            url: https://api-public.odpt.org/api/v4/files/odpt/KochiPref/prefferry.zip?date=current
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download public GTFS feed
+        id: download
+        shell: bash
+        env:
+          FEED_URL: ${{ matrix.url }}
+        run: |
+          set -euo pipefail
+          mkdir -p "maritime-feed-report/${{ matrix.id }}"
+          if curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --max-time 90 "$FEED_URL" -o "/tmp/${{ matrix.id }}.zip"; then
+            unzip -t "/tmp/${{ matrix.id }}.zip" > /dev/null
+            echo "download=success" >> "$GITHUB_OUTPUT"
+          else
+            printf '{"valid":false,"stage":"download","message":"Public GTFS archive could not be downloaded.","geometryInspected":false}\n' > "maritime-feed-report/${{ matrix.id }}/summary.json"
+            echo "download=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Validate shapes and stop alignment
+        if: steps.download.outputs.download == 'success'
+        shell: bash
+        run: |
+          python scripts/validate-maritime-gtfs-shapes.py "/tmp/${{ matrix.id }}.zip" > "maritime-feed-report/${{ matrix.id }}/summary.json"
+
+      - name: Upload redacted validation summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}-validation-summary
+          path: maritime-feed-report/${{ matrix.id }}/summary.json
+          if-no-files-found: warn
+          retention-days: 3

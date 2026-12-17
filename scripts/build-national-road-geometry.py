@@ -11,6 +11,7 @@ from pathlib import Path
 MATRIX_MAX_CELLS = 3500
 DIRECTIONS_MAX_WAYPOINTS = 50
 MAX_ROUTE_METERS = 6_000_000
+MAX_DIRECTIONS_REQUESTS = 250
 DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json"
 API_KEY_HEADER = "Authorization"
 
@@ -303,10 +304,56 @@ def split_waypoint_legs(points, result):
     return legs
 
 
+def is_no_road_route_error(exc):
+    message = str(exc)
+    return "ORS Directions HTTP 404" in message and '"code":2009' in message
+
+
+def route_road_sequence(points, key, budget, context):
+    """Route a waypoint sequence without ferries, recursively isolating breaks."""
+    if len(points) < 2:
+        return [], [], []
+    if budget[0] >= MAX_DIRECTIONS_REQUESTS:
+        raise RuntimeError(f"Directions request safety budget exceeded ({MAX_DIRECTIONS_REQUESTS})")
+    budget[0] += 1
+    try:
+        result = call_directions(points, key, avoid_ferries=True)
+        time.sleep(1.2)
+        legs = split_waypoint_legs(points, result)
+        chunk = {
+            "context": context,
+            "fromId": points[0]["id"],
+            "toId": points[-1]["id"],
+            "waypointIds": [p["id"] for p in points],
+            **result
+        }
+        return [chunk], [], legs
+    except RuntimeError as exc:
+        time.sleep(1.2)
+        if not is_no_road_route_error(exc):
+            raise
+        if len(points) == 2:
+            return [], [{
+                "fromMunicipalityId": points[0]["id"],
+                "toMunicipalityId": points[1]["id"],
+                "status": "unresolved_requires_official_transfer_review",
+                "reason": str(exc)[:500]
+            }], []
+        midpoint = len(points) // 2
+        left_chunks, left_gaps, left_legs = route_road_sequence(
+            points[:midpoint + 1], key, budget, f"{context}:left"
+        )
+        right_chunks, right_gaps, right_legs = route_road_sequence(
+            points[midpoint:], key, budget, f"{context}:right"
+        )
+        return left_chunks + right_chunks, left_gaps + right_gaps, left_legs + right_legs
+
+
 def build_geometry(order, by_id, outdir, key):
     geometry_segments = []
     road_legs = []
-    total_calls = 0
+    unresolved_transfers = []
+    budget = [0]
     road_segments = 0
     ordered_segments = []
 
@@ -332,29 +379,23 @@ def build_geometry(order, by_id, outdir, key):
             is_tokyo_start = pref_code == "13" and ids[0] == "13101"
             if is_tokyo_start:
                 points = [{"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671}] + points
-            chunks = route_chunks(points)
             chunk_results = []
-            for chunk_index, chunk in enumerate(chunks):
+            for chunk_index, chunk in enumerate(route_chunks(points)):
                 if len(chunk) > DIRECTIONS_MAX_WAYPOINTS:
                     raise ValueError("Directions waypoint limit exceeded")
-                result = call_directions(chunk, key, avoid_ferries=True)
-                total_calls += 1
-                road_legs.extend(split_waypoint_legs(chunk, result))
-                chunk_results.append({
-                    "chunkIndex": chunk_index,
-                    "fromId": chunk[0]["id"],
-                    "toId": chunk[-1]["id"],
-                    "waypointIds": [p["id"] for p in chunk],
-                    **result
-                })
-                print(f"Directions {total_calls}: prefecture {pref_code}, segment {segment_index+1}, chunk {chunk_index+1}/{len(chunks)} OK", flush=True)
-                time.sleep(1.2)
+                results, gaps, legs = route_road_sequence(
+                    chunk, key, budget,
+                    f"prefecture:{pref_code}:segment:{segment_index}:chunk:{chunk_index}"
+                )
+                chunk_results.extend(results)
+                unresolved_transfers.extend(gaps)
+                road_legs.extend(legs)
             geometry_segments.append({
                 "prefectureCode": pref_code,
                 "segmentIndex": segment_index,
                 "municipalityIds": ids,
                 "includesTokyoStationOrigin": is_tokyo_start,
-                "status": "road_geometry_retrieved",
+                "status": "road_geometry_retrieved_with_reviewed_breaks",
                 "chunks": chunk_results
             })
             road_segments += 1
@@ -363,7 +404,6 @@ def build_geometry(order, by_id, outdir, key):
     if len(ordered_ids) != len(set(ordered_ids)):
         raise ValueError("The global segment order contains duplicate municipality IDs")
 
-    unresolved_transfers = []
     connector_count = len(ordered_segments)
     for i in range(connector_count):
         current = ordered_segments[i]
@@ -373,25 +413,25 @@ def build_geometry(order, by_id, outdir, key):
         from_point = by_id[from_id]
         to_point = (by_id[to_id] if next_segment else
                     {"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671})
-        try:
-            result = call_directions([from_point, to_point], key, avoid_ferries=True)
-            total_calls += 1
-            road_legs.extend(split_waypoint_legs([from_point, to_point], result))
-            print(f"Directions {total_calls}: connector {i+1}/{connector_count} {from_id}->{to_id} OK", flush=True)
-        except Exception as exc:
-            total_calls += 1
-            unresolved_transfers.append({
-                "fromMunicipalityId": from_id,
-                "toMunicipalityId": to_id,
-                "status": "unresolved_requires_official_transfer_review",
-                "reason": str(exc)[:500]
-            })
-            print(f"Directions {total_calls}: connector {i+1}/{connector_count} {from_id}->{to_id} unresolved; manual transfer review required", flush=True)
-        time.sleep(1.2)
+        results, gaps, legs = route_road_sequence(
+            [from_point, to_point], key, budget, f"segment-connector:{i}:{from_id}->{to_id}"
+        )
+        road_legs.extend(legs)
+        unresolved_transfers.extend(gaps)
+        if gaps:
+            print(f"Connector {i+1}/{connector_count} {from_id}->{to_id} requires official transfer review", flush=True)
 
     road_pair_keys = {(leg["fromMunicipalityId"], leg["toMunicipalityId"]) for leg in road_legs}
-    if len(road_legs) != len(road_pair_keys):
-        raise ValueError("Duplicate road legs were generated")
+    gap_pair_keys = {(gap["fromMunicipalityId"], gap["toMunicipalityId"]) for gap in unresolved_transfers}
+    if len(road_legs) != len(road_pair_keys) or len(unresolved_transfers) != len(gap_pair_keys):
+        raise ValueError("Duplicate road legs or unresolved transfer pairs were generated")
+    expected_edges = list(zip(["TOKYO_STATION"] + ordered_ids, ordered_ids + ["TOKYO_STATION"]))
+    covered_edges = road_pair_keys | gap_pair_keys
+    missing_edges = [edge for edge in expected_edges if edge not in covered_edges]
+    unexpected_edges = [edge for edge in covered_edges if edge not in set(expected_edges)]
+    if missing_edges or unexpected_edges:
+        raise ValueError(f"Route edge coverage mismatch: missing={missing_edges[:5]}, unexpected={unexpected_edges[:5]}")
+
     return {
         "schemaVersion": 2,
         "provider": "openrouteservice",
@@ -399,10 +439,11 @@ def build_geometry(order, by_id, outdir, key):
         "attribution": "© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors",
         "municipalityCountOrdered": len(ordered_ids),
         "orderedMunicipalityIds": ordered_ids,
-        "expectedClosedLoopLegCount": len(ordered_ids) + 1,
+        "expectedClosedLoopLegCount": len(expected_edges),
         "roadLegCount": len(road_legs),
+        "unresolvedTransferCount": len(unresolved_transfers),
+        "directionsRequestCount": budget[0],
         "roadConnectedSegmentCount": road_segments,
-        "geometryChunkCount": total_calls,
         "segments": geometry_segments,
         "roadLegs": road_legs,
         "unresolvedTransfers": unresolved_transfers,
@@ -410,10 +451,11 @@ def build_geometry(order, by_id, outdir, key):
         "status": "road_legs_retrieved_transfer_review_pending" if unresolved_transfers else "road_legs_retrieved_unresolved_municipality_review_pending",
         "limitations": [
             "All road directions explicitly avoid ferry features; vehicles are never routed aboard ships.",
-            "Every municipality-to-municipality road pair is split using the routing provider's waypoint indices.",
-            "Failed component connectors are unresolved and require independently verified official ferry/other transfer evidence.",
+            "Waypoint geometry is split into individual municipality-to-municipality road legs.",
+            "When a multi-waypoint request crosses a disconnected road gap, it is recursively split until the exact unresolved pair is isolated.",
+            "Every unresolved pair requires independently verified official ferry/other transfer evidence; no sea route is inferred.",
             "The three municipalities without a valid road snap remain outside the 1,724-municipality ordered set.",
-            "The resulting route is not a complete nationwide manifest until every transfer and unresolved municipality is resolved."
+            "The route is not a complete nationwide manifest until every transfer and unresolved municipality is resolved."
         ]
     }
 
@@ -444,8 +486,9 @@ def main(source_file, matrix_dir, outdir):
         "orderStatus": order["status"],
         "orderedMunicipalities": order["municipalityCountOrdered"],
         "firstMunicipality": order["start"]["firstMunicipalityName"],
-        "directionsRequests": geometry["geometryChunkCount"],
+        "directionsRequests": geometry["directionsRequestCount"],
         "roadLegs": geometry["roadLegCount"],
+        "unresolvedTransfers": geometry["unresolvedTransferCount"],
         "unresolvedTransfers": len(geometry["unresolvedTransfers"]),
         "unresolvedMunicipalities": len(geometry["unresolvedMunicipalities"]),
         "status": geometry["status"]

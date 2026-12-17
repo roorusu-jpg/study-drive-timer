@@ -79,6 +79,28 @@ The coordinates above are illustrative only. Real visit points must be generated
 
 The municipality array is the exact visit order. Its order must be selected using the road graph and checked for disconnected components; do not sort it by straight-line distance.
 
+## 3.5 Prepare all municipality candidate points
+
+The municipality extraction workflow now joins the official catalog and the polygon-interior candidate set into a routing-preparation artifact:
+
+```sh
+node routing/valhalla/build-visit-point-candidates.mjs \
+  data/generated/municipalities.json \
+  data/generated/municipality-visit-candidates.json \
+  routing/valhalla/data/visit-point-candidates.json
+```
+
+The output contains every municipality exactly once, Tokyo Station as the fixed start/end anchor, and up to five interior candidates for each municipality's largest disconnected polygon components. It validates source-version equality, ID-set equality, candidate ranks, and Japan coordinate bounds.
+
+**Important:** these are still polygon-interior candidates, not road-snapped points. The artifact explicitly marks `routingStatus: candidates_not_road_snapped`. A subsequent road-graph stage must:
+1. Snap each candidate to a legal automobile edge using the built road graph.
+2. Check the snapped coordinate against the corresponding municipality polygon (using the boundary GeoJSON, which is a build-time-only input).
+3. Reject candidates with excessive snap distance or a snapped point outside the municipality.
+4. Choose a reachable candidate for each municipality and produce a road-network-based visit order.
+5. Only then create the ordered `visit-points.json` consumed by the leg generator below.
+
+The extraction workflow publishes this small candidate artifact alongside the source catalog, boundaries, and original candidate data. It does not publish the 409 MB boundary GeoJSON to the browser.
+
 ## 4. Generate road legs
 
 From the repository root, run:

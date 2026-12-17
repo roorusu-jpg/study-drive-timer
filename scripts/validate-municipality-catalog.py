@@ -30,6 +30,8 @@ def validate_catalog(data):
     for item in municipalities:
         if not item.get("name") or not item.get("prefecture"):
             raise ValueError(f"名称または都道府県が欠けています: {item.get('id')}")
+        if item.get("name") == "所属未定地":
+            raise ValueError(f"所属未定地は自治体ではありません: {item['id']}")
         if item.get("prefectureCode") != item["id"][:2]:
             raise ValueError(f"都道府県コードと自治体コードが一致しません: {item['id']}")
 

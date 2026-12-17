@@ -160,3 +160,17 @@ Important: these checks are structural acceptance gates, not a substitute for th
 - Rechecked the official MLIT N03 2026 download catalog. The prefecture-specific GML archives use the `N03-20260101_<two-digit-prefecture-code>_GML.zip` naming pattern, matching the extraction workflow's per-prefecture URL construction.
 - The official catalog also lists a nationwide GML archive (765.94 MB). The current workflow intentionally uses prefecture archives so it can process and validate smaller units independently.
 - This URL-pattern audit does not prove that the extraction workflow completed. The generated catalog, boundary GeoJSON, and visit candidates still require a successful Actions run and artifact inspection before routing work proceeds.
+
+
+## Closed-loop road geometry generation (2026-12-17)
+
+The road geometry builder has been extended on this rebuild branch to prepare a closed loop rather than an open prefecture sequence:
+
+- Prefecture order is optimized with the return-to-Tokyo hub leg included in the matrix objective.
+- Every ORS Directions request explicitly excludes ferry features. A car road leg can no longer silently include a ferry crossing.
+- Provider waypoint indices are used to split each multi-waypoint road geometry into individual municipality-to-municipality road legs.
+- If a multi-waypoint request cannot be routed without ferries, the builder recursively splits the sequence until it isolates the exact adjacent pair with no road route. That pair is recorded as an unresolved transfer for official ferry/other-mode review; it is never drawn as a road.
+- One road-only connector is attempted between each ordered road segment, plus the final return to Tokyo Station.
+- The output includes a draft ordered municipality ID list, road legs, and unresolved transfer pairs. It is not a complete manifest while any transfer or municipality remains unresolved.
+
+The route-generation workflow is currently being validated. The latest successful automated checks cover closed-loop ordering, polyline6 encode/decode, waypoint-to-leg splitting, and recursive isolation of a ferry gap. Do not treat the generated nationwide route as complete until the workflow artifact is inspected and every unresolved transfer is matched to an independently verified operator route with valid terminal coordinates and an official duration.

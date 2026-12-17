@@ -131,7 +131,9 @@ class NationalRouteTests(unittest.TestCase):
             with patch.object(m,"call_directions",side_effect=interrupted), patch.object(m.time,"sleep",return_value=None):
                 with self.assertRaisesRegex(RuntimeError,"temporary provider failure"):
                     m.route_road_sequence(points,"test-key",[0],"resume-test",checkpoint,path,"root")
-            self.assertIn("root:left",checkpoint["tasks"])
+            self.assertIn("root:left:left",checkpoint["tasks"])
+            self.assertIn("root:left:right",checkpoint["tasks"])
+            self.assertNotIn("root:left",checkpoint["tasks"])
             self.assertNotIn("root",checkpoint["tasks"])
             m.save_checkpoint(path,checkpoint)
             calls=[]

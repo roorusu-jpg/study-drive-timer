@@ -56,6 +56,15 @@ def main():
         raise AssertionError("東京23区の欠落を検出できませんでした")
 
     broken = fixture()
+    broken["municipalities"][0]["name"] = "所属未定地"
+    try:
+        MODULE.validate_catalog(broken)
+    except ValueError as error:
+        assert "所属未定地" in str(error)
+    else:
+        raise AssertionError("所属未定地を検出できませんでした")
+
+    broken = fixture()
     broken["municipalities"].append(broken["municipalities"][0])
     broken["municipalityCount"] += 1
     try:

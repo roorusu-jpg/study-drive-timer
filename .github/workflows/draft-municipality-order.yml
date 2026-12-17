@@ -1,0 +1,59 @@
+name: Draft national municipality visit order
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/draft-municipality-order.py"
+      - "scripts/test_draft_municipality_order.py"
+      - ".github/workflows/draft-municipality-order.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  draft-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download merged snapped municipalities
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities-merged
+          repository: ${{ github.repository }}
+          run-id: "50042562395"
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Download ORS distance matrices
+        uses: actions/download-artifact@v4
+        with:
+          name: ors-municipality-distance-matrices
+          repository: ${{ github.repository }}
+          run-id: "50043038091"
+          github-token: ${{ github.token }}
+          path: data/matrices
+
+      - name: Run tests
+        run: python scripts/test_draft_municipality_order.py
+
+      - name: Build draft order
+        run: |
+          python scripts/draft-municipality-order.py \
+            data/source/road-snapped-municipalities-merged.json \
+            data/matrices \
+            data/national-visit-order-draft.json
+
+      - name: Upload draft order
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-municipality-visit-order-draft
+          path: data/national-visit-order-draft.json
+          retention-days: 14

@@ -28,6 +28,26 @@ A route is not game-ready until all of the following are independently checked:
 | `10-kyuyu-karatsu-indoji` | Karatsu East–Iki (Indoji) | https://www.kyu-you.co.jp/whatsnew/detail/a2db69ad-17a9-4e83-9ae3-ffc28326510e | Operator's 2026-12-17 service notice states the route is scheduled to operate normally; current timetable linked from operator. |
 | `10-ariake-taira-nagasu` | Taira–Nagasu | https://www.ariake-ferry.com/route/ | Operator route page and FY2026 schedule information. |
 
+## Published GTFS feed leads (geometry not yet inspected)
+
+The ODPT catalog currently returns 23 ferry-tagged GTFS/GTFS-JP datasets. This is a source-discovery result, not 23 verified ship geometries. Each feed must be downloaded, checked for `shapes.txt`, run through the validator, and reviewed for license, current service, route direction, and municipality endpoints.
+
+### First feed lead: Sakurajima Ferry
+
+- Dataset: https://ckan.odpt.org/ja/dataset/kagoshima_city_maritime_bureau_all_lines
+- Resource: https://ckan.odpt.org/ja/dataset/kagoshima_city_maritime_bureau_all_lines/resource/3c182c68-5a19-4bc3-b916-cb2d0851ee9e
+- Publisher: Kagoshima City Maritime Bureau.
+- Catalog license: CC BY 4.0.
+- Resource label: 2025-10-10 timetable version.
+- ODPT catalog indicates feed access through the developer site after user registration. Do not assume the feed contents or `shapes.txt` are available until the archive is actually obtained and inspected.
+- Operator announcement confirms that the city bureau published regular-route GTFS data through ODPT; the operator says the ferry connects Kagoshima Port and Sakurajima Port and carries vehicles. This is service evidence, not proof of a downloaded or validated geometry.
+- The 2025-10-10 feed may be stale for the current date. Confirm the operator's current service and feed version before accepting it.
+- The service's two ports are within Kagoshima City; it may be useful for testing ship-mode movement, but it is not automatically a cross-municipality bridge.
+
+### Additional catalog leads
+
+The ODPT ferry-tagged catalog also lists feeds associated with operators including Meimon Taiyo Ferry, Orange Ferry, Susaki City Ferry, Tokai Kisen, Hankyu Ferry, Uwajima Unyu, Suonada Ferry, Sanwa Shosen, Okushiri Island Ferry, Bingo Shosen, Taneyaku Kousokusen, Kyusho Ferry, Himeshima Village, A-Line Ferry, and others. These remain leads only; do not assume each feed includes shapes or has a license suitable for app redistribution.
+
 ## Not yet accepted
 
 - Other exact-polygon candidates still need a current primary operator source review.

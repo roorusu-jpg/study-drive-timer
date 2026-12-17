@@ -140,7 +140,7 @@ class NationalRouteTests(unittest.TestCase):
             def resumed(waypoints,key,avoid_ferries=True):
                 ids=[p["id"] for p in waypoints]
                 calls.append(ids)
-                if ids == ["A","B","C","D"]:
+                if ids == ["A","B","C","D"] or ids == ["A","B","C"]:
                     raise RuntimeError('ORS Directions HTTP 404: {"error":{"code":2009,"message":"no road route"}}')
                 return {
                     "geometry":m.encode_polyline6([{"lat":p["lat"],"lon":p["lon"]} for p in waypoints]),

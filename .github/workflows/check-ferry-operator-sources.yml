@@ -1,0 +1,49 @@
+name: Check official ferry operator sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/check-ferry-operator-sources.py"
+      - "scripts/test-check-ferry-operator-sources.py"
+      - ".github/workflows/check-ferry-operator-sources.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  check-official-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download port-to-municipality research artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ferry-port-municipality-research-odbl
+          repository: roorusu-jpg/study-drive-timer
+          run-id: 50068061767
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/ferry-research
+
+      - name: Run official source link and text triage
+        run: |
+          python scripts/check-ferry-operator-sources.py \
+            --input /tmp/ferry-research/ferry-port-municipality-report-odbl.json \
+            --output /tmp/official-ferry-source-triage-odbl.json
+
+      - name: Upload research-only source triage
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-ferry-source-triage-odbl
+          path: /tmp/official-ferry-source-triage-odbl.json
+          if-no-files-found: error
+          retention-days: 7

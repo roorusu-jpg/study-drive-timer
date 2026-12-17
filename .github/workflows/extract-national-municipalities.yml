@@ -203,6 +203,13 @@ jobs:
       - name: Test disconnected municipality fragments
         run: python scripts/test-municipality-visit-candidates.py
 
+      - name: Prepare road-routing candidate input
+        run: |
+          node routing/valhalla/build-visit-point-candidates.mjs \
+            data/generated/municipalities.json \
+            data/generated/municipality-visit-candidates.json \
+            data/generated/visit-point-candidates.json
+
       - name: Upload extracted catalog artifact
         uses: actions/upload-artifact@v4
         with:
@@ -211,6 +218,7 @@ jobs:
             data/generated/municipalities.json
             data/generated/municipality-boundaries.geojson
             data/generated/municipality-visit-candidates.json
+            data/generated/visit-point-candidates.json
             data/source/prefectures/SHA256SUMS
           if-no-files-found: error
           retention-days: 14

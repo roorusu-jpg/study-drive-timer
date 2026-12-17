@@ -10,6 +10,8 @@ on:
       - "scripts/extract-osm-ferry-candidates.mjs"
       - "scripts/check-ferry-operator-sources.py"
       - "scripts/test-check-ferry-operator-sources.py"
+      - "scripts/analyze-ferry-road-component-bridges.py"
+      - "scripts/test-analyze-ferry-road-component-bridges.py"
       - ".github/workflows/match-ferry-ports-to-municipalities.yml"
 
 permissions:
@@ -83,5 +85,33 @@ jobs:
         with:
           name: official-ferry-source-triage-odbl
           path: /tmp/official-ferry-source-triage-odbl.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Test ferry-road component bridge analysis
+        run: python scripts/test-analyze-ferry-road-component-bridges.py
+
+      - name: Download national road component draft
+        uses: actions/download-artifact@v4
+        with:
+          name: national-municipality-visit-order-draft
+          repository: roorusu-jpg/study-drive-timer
+          run-id: 50043705558
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/road-order
+
+      - name: Analyze candidate ferry links between road components
+        run: |
+          python scripts/analyze-ferry-road-component-bridges.py \
+            --ports /tmp/ferry-port-municipality-report-odbl.json \
+            --visit-order /tmp/road-order/national-visit-order-draft.json \
+            --source-checks /tmp/official-ferry-source-triage-odbl.json \
+            --output /tmp/ferry-road-component-bridge-research-odbl.json
+
+      - name: Upload ferry-road component bridge research
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferry-road-component-bridge-research-odbl
+          path: /tmp/ferry-road-component-bridge-research-odbl.json
           if-no-files-found: error
           retention-days: 7

@@ -1,0 +1,54 @@
+name: Probe Sakurajima Ferry GTFS geometry
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - ".github/workflows/maritime-gtfs-feed-probe.yml"
+      - "scripts/validate-maritime-gtfs-shapes.py"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download public archived feed
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p maritime-feed-report
+          URL="https://files.mobilitydatabase.org/odpt-KagoshimaCityMaritimeBureau-AllLines/odpt-KagoshimaCityMaritimeBureau-AllLines-202608201901/odpt-KagoshimaCityMaritimeBureau-AllLines-202608201901.zip"
+          if curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --max-time 90 "$URL" -o /tmp/sakurajima-gtfs.zip; then
+            unzip -t /tmp/sakurajima-gtfs.zip > /tmp/zip-test.txt
+            echo "download=success" >> "$GITHUB_OUTPUT"
+          else
+            printf '{"valid":false,"stage":"download","message":"Public archive could not be downloaded from the archived feed URL.","geometryInspected":false}\n' > maritime-feed-report/summary.json
+            echo "download=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Validate GTFS shapes and terminal alignment
+        if: steps.download.outputs.download == 'success'
+        shell: bash
+        run: |
+          set +e
+          python scripts/validate-maritime-gtfs-shapes.py /tmp/sakurajima-gtfs.zip > maritime-feed-report/summary.json
+          status=$?
+          echo "validator_exit_code=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Upload redacted validation summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakurajima-gtfs-validation-summary
+          path: maritime-feed-report/summary.json
+          if-no-files-found: warn
+          retention-days: 3

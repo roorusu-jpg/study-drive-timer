@@ -96,6 +96,8 @@ def build_order(source, matrix_dir):
     prefecture_route, unvisited, hub_path_distance = nearest_neighbor_two_opt(hub_matrix, tokyo_index, return_to_start=True)
     if unvisited:
         raise ValueError(f"Unvisited prefecture hubs: {unvisited}")
+    if not math.isfinite(hub_path_distance):
+        raise ValueError("The closed prefecture loop has no valid road-matrix return path")
 
     blocks, ordered_count = [], 0
     for pref_index in prefecture_route:
@@ -489,7 +491,6 @@ def main(source_file, matrix_dir, outdir):
         "directionsRequests": geometry["directionsRequestCount"],
         "roadLegs": geometry["roadLegCount"],
         "unresolvedTransfers": geometry["unresolvedTransferCount"],
-        "unresolvedTransfers": len(geometry["unresolvedTransfers"]),
         "unresolvedMunicipalities": len(geometry["unresolvedMunicipalities"]),
         "status": geometry["status"]
     }, ensure_ascii=False))

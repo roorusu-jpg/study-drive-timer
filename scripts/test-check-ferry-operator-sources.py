@@ -16,6 +16,17 @@ class OfficialSourceTriageTests(unittest.TestCase):
         self.assertEqual(result["error"], "non_https_source")
         self.assertIsNone(result["status"])
 
+    def test_strips_query_and_fragment_from_report_url(self):
+        self.assertEqual(
+            MODULE.safe_display_url("https://example.com/航路?a=secret#frag"),
+            "https://example.com/航路",
+        )
+
+    def test_encodes_unicode_url_for_request(self):
+        result = MODULE.request_url("https://example.com/航路表.pdf?x=日本")
+        self.assertIn("%E8%88%AA%E8%B7%AF", result)
+        self.assertIn("%E6%97%A5%E6%9C%AC", result)
+
     def test_report_keeps_candidate_only_status(self):
         source = {
             "sourceData": {"ferryCandidates": {"snapshot": "test"}},
@@ -29,9 +40,9 @@ class OfficialSourceTriageTests(unittest.TestCase):
         }
         report = MODULE.build_report(source)
         self.assertEqual(report["summary"]["candidateRouteCount"], 1)
-        self.assertEqual(report["summary"]["uniqueOfficialSourceUrlCount"], 0)
+        self.assertEqual(report["summary"]["uniqueSourceUrlCount"], 0)
         self.assertEqual(report["routes"][0]["assessment"], "candidate_only_not_verified")
-        self.assertEqual(report["summary"]["statusCountsByRouteSource"]["no_https_source"], 1)
+        self.assertEqual(report["summary"]["routeSourceStatusCounts"]["no_https_source"], 1)
 
 
 if __name__ == "__main__":

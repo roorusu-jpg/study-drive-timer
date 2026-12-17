@@ -5,7 +5,7 @@ Only road-connected segments are routed. Single-point components need no
 Directions request. Disconnected components are deliberately NOT joined:
 they remain marked for separately verified ferry/transfer planning.
 """
-import json, math, os, sys, time, urllib.request, urllib.error
+import hashlib, json, math, os, sys, time, urllib.request, urllib.error
 from pathlib import Path
 
 MATRIX_MAX_CELLS = 3500
@@ -192,9 +192,9 @@ def call_directions(points, key, avoid_ferries=True):
         "Content-Type": "application/json",
         "Accept": "application/json"
     }, method="POST")
-    for attempt in range(4):
+    for attempt in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=180) as response:
+            with urllib.request.urlopen(req, timeout=35) as response:
                 data = json.loads(response.read().decode())
             routes = data.get("routes")
             if not routes or not isinstance(routes[0].get("geometry"), str):
@@ -217,12 +217,12 @@ def call_directions(points, key, avoid_ferries=True):
             }
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:1500]
-            if e.code in (429, 500, 502, 503, 504) and attempt < 3:
+            if e.code in (429, 500, 502, 503, 504) and attempt < 1:
                 time.sleep(8 * (attempt + 1))
                 continue
             raise RuntimeError(f"ORS Directions HTTP {e.code}: {detail}") from e
         except (TimeoutError, urllib.error.URLError):
-            if attempt == 3:
+            if attempt == 1:
                 raise
             time.sleep(8 * (attempt + 1))
 
@@ -351,6 +351,39 @@ def route_road_sequence(points, key, budget, context):
         return left_chunks + right_chunks, left_gaps + right_gaps, left_legs + right_legs
 
 
+def checkpoint_fingerprint(order):
+    payload = {
+        "sourceVersion": order["sourceVersion"],
+        "start": order["start"],
+        "segments": [
+            {"prefectureCode": block["prefectureCode"], "segments": [
+                segment["municipalityIds"] for segment in block["segments"]
+            ]}
+            for block in order["prefectureBlocks"]
+        ]
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def load_checkpoint(path, fingerprint):
+    if not path.exists():
+        return {"schemaVersion": 1, "fingerprint": fingerprint, "tasks": {}}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schemaVersion") != 1 or data.get("fingerprint") != fingerprint:
+        raise ValueError("Checkpoint does not match this route order; refusing unsafe resume")
+    if not isinstance(data.get("tasks"), dict):
+        raise ValueError("Checkpoint task map is invalid")
+    return data
+
+
+def save_checkpoint(path, checkpoint):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(checkpoint, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    temporary.replace(path)
+
+
 def build_geometry(order, by_id, outdir, key):
     geometry_segments = []
     road_legs = []
@@ -358,6 +391,22 @@ def build_geometry(order, by_id, outdir, key):
     budget = [0]
     road_segments = 0
     ordered_segments = []
+    checkpoint_path = outdir / "checkpoint.json"
+    checkpoint = load_checkpoint(checkpoint_path, checkpoint_fingerprint(order))
+    print(f"Checkpoint: {len(checkpoint['tasks'])} completed tasks will be reused", flush=True)
+
+    def run_task(task_id, points, context):
+        cached = checkpoint["tasks"].get(task_id)
+        if cached is not None:
+            print(f"RESUME {task_id}: reused saved result", flush=True)
+            return cached
+        print(f"START {task_id}: {points[0]['id']} -> {points[-1]['id']}", flush=True)
+        chunks, gaps, legs = route_road_sequence(points, key, budget, context)
+        result = {"chunks": chunks, "gaps": gaps, "legs": legs}
+        checkpoint["tasks"][task_id] = result
+        save_checkpoint(checkpoint_path, checkpoint)
+        print(f"SAVED {task_id}: {len(legs)} road legs, {len(gaps)} unresolved transfers", flush=True)
+        return result
 
     for block in order["prefectureBlocks"]:
         pref_code = block["prefectureCode"]
@@ -385,13 +434,14 @@ def build_geometry(order, by_id, outdir, key):
             for chunk_index, chunk in enumerate(route_chunks(points)):
                 if len(chunk) > DIRECTIONS_MAX_WAYPOINTS:
                     raise ValueError("Directions waypoint limit exceeded")
-                results, gaps, legs = route_road_sequence(
-                    chunk, key, budget,
+                task_id = f"segment:{pref_code}:{segment_index}:chunk:{chunk_index}"
+                result = run_task(
+                    task_id, chunk,
                     f"prefecture:{pref_code}:segment:{segment_index}:chunk:{chunk_index}"
                 )
-                chunk_results.extend(results)
-                unresolved_transfers.extend(gaps)
-                road_legs.extend(legs)
+                chunk_results.extend(result["chunks"])
+                unresolved_transfers.extend(result["gaps"])
+                road_legs.extend(result["legs"])
             geometry_segments.append({
                 "prefectureCode": pref_code,
                 "segmentIndex": segment_index,
@@ -415,12 +465,11 @@ def build_geometry(order, by_id, outdir, key):
         from_point = by_id[from_id]
         to_point = (by_id[to_id] if next_segment else
                     {"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671})
-        results, gaps, legs = route_road_sequence(
-            [from_point, to_point], key, budget, f"segment-connector:{i}:{from_id}->{to_id}"
-        )
-        road_legs.extend(legs)
-        unresolved_transfers.extend(gaps)
-        if gaps:
+        task_id = f"connector:{i}:{from_id}->{to_id}"
+        result = run_task(task_id, [from_point, to_point], f"segment-connector:{i}:{from_id}->{to_id}")
+        road_legs.extend(result["legs"])
+        unresolved_transfers.extend(result["gaps"])
+        if result["gaps"]:
             print(f"Connector {i+1}/{connector_count} {from_id}->{to_id} requires official transfer review", flush=True)
 
     road_pair_keys = {(leg["fromMunicipalityId"], leg["toMunicipalityId"]) for leg in road_legs}
@@ -445,6 +494,7 @@ def build_geometry(order, by_id, outdir, key):
         "roadLegCount": len(road_legs),
         "unresolvedTransferCount": len(unresolved_transfers),
         "directionsRequestCount": budget[0],
+        "resumedTaskCount": len(checkpoint["tasks"]),
         "roadConnectedSegmentCount": road_segments,
         "segments": geometry_segments,
         "roadLegs": road_legs,
@@ -455,6 +505,7 @@ def build_geometry(order, by_id, outdir, key):
             "All road directions explicitly avoid ferry features; vehicles are never routed aboard ships.",
             "Waypoint geometry is split into individual municipality-to-municipality road legs.",
             "When a multi-waypoint request crosses a disconnected road gap, it is recursively split until the exact unresolved pair is isolated.",
+            "Completed chunks and connectors are atomically checkpointed and reused on resume.",
             "Every unresolved pair requires independently verified official ferry/other transfer evidence; no sea route is inferred.",
             "The three municipalities without a valid road snap remain outside the 1,724-municipality ordered set.",
             "The route is not a complete nationwide manifest until every transfer and unresolved municipality is resolved."

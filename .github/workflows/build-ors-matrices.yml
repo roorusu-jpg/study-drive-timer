@@ -1,0 +1,67 @@
+name: Build ORS municipality distance matrices
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/build-ors-matrices.py"
+      - "scripts/test_build_ors_matrices.py"
+      - ".github/workflows/build-ors-matrices.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  matrices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route
+
+      - name: Download merged road-snapped municipalities
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities-merged
+          repository: ${{ github.repository }}
+          run-id: "50042562395"
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Run matrix builder tests
+        run: python scripts/test_build_ors_matrices.py
+
+      - name: Verify planned request count and limits
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          d=json.loads(Path("data/source/road-snapped-municipalities-merged.json").read_text())
+          groups={}
+          for m in d["municipalities"]: groups.setdefault(m["prefectureCode"],0); groups[m["prefectureCode"]]+=1
+          calls=sum(math.ceil(n/max(1,3500//n)) for n in groups.values())+1
+          cells=sum(n*n for n in groups.values())+len(groups)**2
+          print(json.dumps({"municipalities":len(d["municipalities"]),"prefectures":len(groups),"matrixCells":cells,"requests":calls},ensure_ascii=False))
+          if len(d["municipalities"]) != 1724 or calls > 100: raise SystemExit("Unexpected input size or excessive request count")
+          PY
+
+      - name: Build driving-car matrices using ORS
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          python scripts/build-ors-matrices.py \
+            data/source/road-snapped-municipalities-merged.json \
+            data/matrices
+
+      - name: Upload distance matrices
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ors-municipality-distance-matrices
+          path: data/matrices/
+          if-no-files-found: warn
+          retention-days: 14

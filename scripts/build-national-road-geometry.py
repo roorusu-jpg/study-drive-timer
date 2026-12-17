@@ -11,7 +11,7 @@ from pathlib import Path
 MATRIX_MAX_CELLS = 3500
 DIRECTIONS_MAX_WAYPOINTS = 50
 MAX_ROUTE_METERS = 6_000_000
-DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car/json"
+DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json"
 API_KEY_HEADER = "Authorization"
 
 
@@ -151,7 +151,7 @@ def build_order(source, matrix_dir):
         "unresolvedMunicipalities": source.get("unresolved", []),
         "limitations": [
             "Approximate visit order generated from ORS driving-car distance matrices.",
-            "67? road-connected components may be separated by null matrix distances; these are not connected by invented straight lines.",
+            "Road-disconnected components are not connected by invented straight lines.",
             "All inter-component transfers require separately verified ferry or other legal transport evidence.",
             "This is not yet a complete nationwide navigable route."
         ]

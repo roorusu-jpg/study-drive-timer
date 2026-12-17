@@ -19,7 +19,7 @@ Research-only note. No feed geometry is imported into the app by this document.
 - Transitland records the current producer URL as:
   https://api-public.odpt.org/api/v4/files/odpt/KagoshimaCityMaritimeBureau/AllLines.zip?date=current
   The producer endpoint requires an ODPT consumer key according to the Transitland feed record; do not put a key in this repository.
-- The archive download was attempted during this research pass but could not be retrieved in the current environment. Therefore `shapes.txt` contents, geometry point count, endpoint alignment, and measured length have **not** been inspected or validated by this project.
+- The first direct archive attempt in the local research environment failed. A later isolated GitHub Actions probe successfully downloaded and validated the feed on 2026-12-17; see the verified metrics in the section below.
 
 ## What this feed can and cannot prove
 
@@ -92,3 +92,34 @@ Both feeds were retrieved from their current public ODPT URLs on 2026-12-17. The
 ### Important interpretation
 
 These results establish that the feeds are downloadable and their GTFS shape rows are structurally valid under the current validator, with trip shape endpoints close to scheduled terminal stops. They do **not** establish that the shapes are high-resolution AIS tracks, that the drawn geometry exactly matches a vessel's actual track, or that either feed provides a connection between two different municipalities in the national visit route. Municipal endpoint matching and route-by-route map review remain outstanding. Neither feed is approved for the game's ship-leg manifest yet.
+
+## High-priority intermunicipality ferry leads
+
+These leads are important because their published terminals are in different municipalities. They are **not** approved geometry and must not be inserted into the game's route manifest until the exact ordered route geometry is obtained, validated, and licensed.
+
+### Himeshima Village Ferry: Himeshima Port ↔ Imi Port
+
+- Official Himeshima Village access and service page: https://www.himeshima.jp/access/
+- The village identifies Imi Port as being in Kunisaki City and says the Himeshima Ferry crosses between Imi Port and Himeshima Port; the published crossing time is about 20 minutes.
+- This is a strong intermunicipality connection candidate: Himeshima Village ↔ Kunisaki City.
+- ODPT dataset: https://ckan.odpt.org/dataset/himeshima_vill_all_lines
+- Transitland feed record: https://www.transit.land/feeds/f-himeshimavill~alllines~jp
+- The listed GTFS version is dated 2025-08-14 and its service period ended 2026-03-31. The ODPT catalog shows the Public Transportation Open Data Basic License and developer-site registration requirement.
+- No current feed or shapes geometry has been obtained or validated by this project. Treat the historical GTFS as a lead only; confirm a current schedule/feed and its specific terms before use.
+
+### Okushiri Island Ferry: Okushiri Port ↔ Esashi Port
+
+- Official operator: https://heartlandferry.jp/
+- Esashi Town's route and schedule information: https://esashi.town/access/info/esahi-okushiri/
+- ODPT dataset: https://ckan.odpt.org/dataset/okushiri_island_ferry_okushiri_esashi_ferry_route
+- The catalog describes a 2026 Okushiri–Esashi schedule and identifies the Public Transportation Open Data Basic License, with specific terms to review.
+- The operator's published operational standard route diagram is available from its official site; it is an operational reference, not a vessel GPS track or a ready-to-use polyline.
+- This is a strong intermunicipality connection candidate: Okushiri Town ↔ Esashi Town.
+- No GTFS shapes geometry has been obtained or validated by this project. Do not digitize the diagram into a game route or use a straight line as a substitute.
+
+### Selection and integration policy
+
+- Prefer scheduled public transport links that genuinely connect different municipalities and are current.
+- A route diagram, schedule, route listing, or terminal pair is evidence that a service exists; it is not by itself a verified route polyline.
+- The official MLIT ferry format describes `shapes.txt` as the geometry used to draw the route the vessel navigates on the chart. Keep the source, license, ordered terminal pair, shape-point count, endpoint alignment, and independent geometry review with every accepted candidate.
+- No cars are loaded onto ships in the game. The player changes to ship mode for the crossing and returns to car mode at the destination port.

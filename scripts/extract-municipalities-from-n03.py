@@ -93,17 +93,10 @@ def main():
                             if value:
                                 values.setdefault(key, value)
 
-                    if values.get("N03_004") == "札幌市":
-                        print("N03_DEBUG_SAPPORO", [
-                            (local_name(node.tag), text_of(node), dict(node.attrib))
-                            for node in feature.iter()
-                            if "N03" in local_name(node.tag)
-                        ])
-
-                    # N03_005 identifies an administrative ward inside a designated city.
+                    # N03_005 or the schema alias wardName identifies an administrative ward inside a designated city.
                     # Those wards are not separate municipalities; Tokyo special wards
                     # are represented in N03_004 and remain included.
-                    if values.get("N03_005", ""):
+                    if values.get("N03_005", "") or values.get("wardName", ""):
                         continue
 
                     code = values.get("administrativeAreaCode", "") or values.get("N03_007", "")

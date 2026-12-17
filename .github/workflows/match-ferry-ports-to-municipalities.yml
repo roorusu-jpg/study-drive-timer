@@ -59,10 +59,27 @@ jobs:
             --boundaries /tmp/mlit-n03/municipality-boundaries.geojson \
             --output /tmp/ferry-port-municipality-report-odbl.json
 
+      - name: Test official source triage
+        run: python -m unittest scripts/test-check-ferry-operator-sources.py
+
+      - name: Check official operator source pages
+        run: |
+          python scripts/check-ferry-operator-sources.py \
+            --input /tmp/ferry-port-municipality-report-odbl.json \
+            --output /tmp/official-ferry-source-triage-odbl.json
+
       - name: Upload research-only report
         uses: actions/upload-artifact@v4
         with:
           name: ferry-port-municipality-research-odbl
           path: /tmp/ferry-port-municipality-report-odbl.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload official source triage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-ferry-source-triage-odbl
+          path: /tmp/official-ferry-source-triage-odbl.json
           if-no-files-found: error
           retention-days: 7

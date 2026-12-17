@@ -1,0 +1,68 @@
+name: Match ferry ports to municipalities
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/national-road-route
+    paths:
+      - "scripts/match-ferry-ports-to-municipalities.py"
+      - "scripts/extract-osm-ferry-candidates.mjs"
+      - ".github/workflows/match-ferry-ports-to-municipalities.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  match-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download official MLIT municipality artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: national-municipalities-mlit-n03-20260101-batched
+          repository: roorusu-jpg/study-drive-timer
+          run-id: 50031473557
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/mlit-n03
+
+      - name: Download ferry candidate source snapshot
+        run: |
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/kametaro7/japan-ferry-map/main/data/routes.js \
+            --output /tmp/ferry-routes.js
+          test -s /tmp/ferry-routes.js
+
+      - name: Extract candidate ferry lines and port records
+        run: |
+          node scripts/extract-osm-ferry-candidates.mjs \
+            /tmp/ferry-routes.js \
+            /tmp/ferry-candidates-odbl.json
+
+      - name: Match port coordinates to MLIT municipality polygons
+        run: |
+          python -m pip install --disable-pip-version-check shapely==2.1.2
+          python scripts/match-ferry-ports-to-municipalities.py \
+            --candidates /tmp/ferry-candidates-odbl.json \
+            --boundaries /tmp/mlit-n03/municipality-boundaries.geojson \
+            --output /tmp/ferry-port-municipality-report-odbl.json
+
+      - name: Upload research-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferry-port-municipality-research-odbl
+          path: /tmp/ferry-port-municipality-report-odbl.json
+          if-no-files-found: error
+          retention-days: 7

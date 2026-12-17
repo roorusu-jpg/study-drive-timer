@@ -62,3 +62,36 @@ The ODPT ferry-tagged catalog also lists feeds associated with operators includi
 - Do not use straight port-to-port chords, inferred lines, or the candidate graph edges as ship navigation geometry.
 - The road/ferry component-bridge counts are theoretical connectivity scenarios, not a valid national route.
 - Keep this ledger and all ODbL-derived research reports outside the production app bundle.
+
+
+## Tokyo island ferry network: official evidence checked 2026-12-17
+
+The Tokyo Metropolitan Government's UMISORA portal lists scheduled passenger-ship and jet-ship services for the Izu and Ogasawara islands. Its operator directory identifies the following ship operators and networks; helicopter and airplane services shown on the same portal are excluded from this ship-only route plan.
+
+- Official operation portal (daily status and current-day times): https://www.islandaccess.metro.tokyo.lg.jp/traffic/
+- Official operator directory: https://www.islandaccess.metro.tokyo.lg.jp/
+- Tokai Kisen timetable: https://www.tokaikisen.co.jp/boarding/timetable/
+- Ogasawara Kaiun timetable: https://ogasawarakaiun.co.jp/service/
+- Ogasawara Kaiun crossing information: https://www.ogasawarakaiun.co.jp/english/guide/
+- Izu Shoto Kaihatsu (Hachijojima–Aogashima and Chichijima–Hahajima services): https://www.izu-syotou.jp/
+
+### Operator-supported ship links and timetable facts
+
+| Ship link | Evidence / published time | Current route status |
+| --- | --- | --- |
+| Tokyo Takeshiba–Oshima Okata–Toshima Port | Tokai Kisen jetship timetable lists the Tokyo–Oshima call and Oshima–Toshima continuation; the 2026-12-17 UMISORA update shows 08:35 Tokyo, 10:30 Oshima, 10:59 Toshima. Oshima–Toshima is 29 minutes between the published arrival/departure sequence. | Service supported; terminal coordinates and route geometry still need independent verification. |
+| Toshima–Niijima | UMISORA 2026-12-17 update shows Toshima 11:00 to Niijima Tobune (Wakago) 11:25. | Service supported; timetable is date/service-specific. |
+| Niijima–Shikinejima | UMISORA lists the Niijima Village passenger boat, including 08:00–08:15 and other same-day sailings. | Service supported; both islands belong to Niijima Village, so this is not a municipality transition. |
+| Shikinejima–Kozushima | UMISORA 2026-12-17 update shows 11:50 to 12:15 on the Tokai Kisen jetship. | Service supported; terminal coordinates and route geometry still need independent verification. |
+| Miyakejima–Mikurashima–Hachijojima | UMISORA lists Tokai Kisen passenger ship service 3400: Miyakejima 05:10, Mikurashima 06:00, Hachijojima 08:55. | Service supported; verify the selected direction and effective timetable before use. |
+| Hachijojima–Aogashima | Tokyo's official operator directory identifies Izu Shoto Kaihatsu for the Hachijojima–Aogashima ship connection. The daily status page also lists helicopter services, which are not substitutes for this ship leg. | Ship service lead supported by operator directory; exact sailing duration and operating calendar still need confirmation. |
+| Tokyo Takeshiba–Chichijima (Futami Port) | Ogasawara Kaiun's official information states the voyage takes about 25.5 hours; its schedule lists 11:00 Tokyo departure and 11:00 Chichijima arrival on the following day. | Service and approximate duration supported; retain the effective timetable and verify the exact sailing date. |
+| Chichijima (Futami Port)–Hahajima (Oki Port) | UMISORA and Izu Shoto Kaihatsu list the Hahajima Maru connection; the published example is 07:30–09:30 or 14:00–16:00 (2 hours). | Service supported; selected direction and timetable must be recorded. |
+
+### Municipality and implementation boundary
+
+- Toshima Village (13362) has no accepted road snap in the current road artifact, but the official ship network provides a possible ship-only visit via Toshima Port. Do not invent a road leg on the island.
+- Ogasawara Village (13421) is a single-point road component in the current draft and can potentially be reached by the Tokyo–Chichijima and Chichijima–Hahajima ship network. It is not yet a validated route leg.
+- Aogashima Village (13402) needs the Hachijojima–Aogashima ship schedule and verified terminal coordinates before it can be connected.
+- These operator pages establish service evidence only. They do not provide approved reusable port coordinates or a vessel track for the app. The user-approved schematic port chord may be used only after the departure/arrival port coordinates and the exact current timetable are independently recorded.
+- No Tokyo-island geometry or port coordinate has been imported into the app route bundle by this research note.

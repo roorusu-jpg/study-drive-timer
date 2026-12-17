@@ -189,3 +189,32 @@ This writes:
 Publish the generated directory as static assets at `/data/national-route/`. The browser helper `src/nationalRoute/loader.js` fetches the index once, downloads only the chunk containing the requested leg, uses gzip decompression where supported, and keeps at most three chunks in its small LRU cache. It falls back to the uncompressed JSON file if gzip streaming is unavailable.
 
 The national road graph and raw PBF remain build-time-only inputs; they are never shipped to the browser. The browser receives only the validated route geometry required for driving. Do not put the graph tiles or PBF in `public/`.
+
+
+## 3.6 Hosted road snapping with OpenRouteService (free-tier preparation)
+
+The official MLIT candidate artifact currently contains 1,727 municipalities and 3,908 polygon-interior candidate points. The public OpenRouteService Snap endpoint documents a maximum of 5,000 locations per request, so this candidate set fits in one request. The script below uses the `driving-car` profile and a 350 m search radius, then checks every returned snapped coordinate against its own municipality polygon. A point snapped outside its municipality is rejected; a municipality with no valid candidate remains unresolved and blocks route generation.
+
+Install the Python geometry dependency and run locally:
+
+```sh
+python -m pip install shapely==2.1.2
+export ORS_API_KEY='your-key-in-environment-only'
+python scripts/snap-municipality-candidates.py \
+  data/generated/visit-point-candidates.json \
+  data/generated/municipality-boundaries.geojson \
+  data/generated/road-snapped-municipalities.json
+unset ORS_API_KEY
+```
+
+Do not paste the key into chat, source code, a committed file, terminal screenshots, or an artifact. If this is later run in GitHub Actions, store it only as a repository Actions secret and expose it only to the single step that needs it. No key is currently configured and no external Snap API request has been made by this project.
+
+The endpoint's documented per-request maximum is 5,000 locations. The hosted service may also enforce plan quotas and rate limits; check the current account dashboard before running. The script deliberately makes one request and does not retry automatically. OpenRouteService documents a 350 m hosted snapping radius and returns `null` when no suitable road is found. The result is only a set of road-snapped municipality access points; it is **not** a national visit order, road itinerary, or ferry plan.
+
+Required attribution for displayed/derived results: **© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors**. OpenRouteService API results are subject to its current terms and CC-BY 4.0 license. Review the live terms and hosted restrictions before reuse:
+- https://giscience.github.io/openrouteservice/api-reference/endpoints/snapping/
+- https://giscience.github.io/openrouteservice/hosted-api-restrictions
+- https://giscience.github.io/openrouteservice/v9.10.0/frequently-asked-questions
+- https://openrouteservice.org/terms-of-service/
+
+After snapping, the next stage must calculate road-network distances in bounded batches, choose and validate a nationwide municipality order, and explicitly document ferry crossings. It must not assume disconnected islands are connected by roads.

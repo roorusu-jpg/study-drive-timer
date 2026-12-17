@@ -82,3 +82,28 @@ For each candidate crossing, review:
 5. The exact source URL, access date, license, and any route restrictions are recorded.
 
 If a crossing cannot pass these checks, leave that municipality/route segment unresolved rather than fabricating a path.
+
+### Port matching and source-link triage
+
+The research workflow adds:
+- `scripts/match-ferry-ports-to-municipalities.py`: exact MLIT N03 polygon matches plus up to three nearby municipality candidates within an approximate 5 km screening radius. Nearby candidates are never assigned automatically.
+- `scripts/check-ferry-operator-sources.py`: checks candidate source URL reachability and whether route/port labels appear in fetched page text. These URLs originate in the third-party candidate dataset; a reachable page or text match is not proof that the URL is an official operator source or that the service is currently operating.
+- `scripts/analyze-ferry-road-component-bridges.py`: estimates whether exact-only and exact-plus-nearby port candidates could connect disconnected road components. It uses port order only; it does not use ferry geometry or create routable ship legs.
+
+Latest research snapshot (2026-12-17):
+- 301 ferry route candidates and 650 unique ports.
+- 297 ports fall inside an MLIT municipality polygon; 334 additional ports have nearby municipality candidates; 19 remain unresolved.
+- 234 municipalities appear among exact or nearby candidate matches.
+- Of 446 unique source URLs, 411 returned HTTP 2xx in the latest sanitized triage; 35 could not be fetched successfully. 280 of 301 candidate routes had at least one reachable source page, and 222 had at least one port-name text match.
+- These are screening statistics only. None of the 301 candidates is automatically approved by this workflow.
+
+All reports are uploaded as short-lived research artifacts (7-day retention), not committed to the app bundle. URLs in the sanitized source report omit query strings and fragments. ODbL-derived port/candidate data remains research-only pending license review.
+
+### Road-component bridge analysis
+
+The existing road-only draft has 67 disconnected components. Candidate ferry endpoints suggest:
+- Exact-polygon-only matches: 18 candidate routes contain cross-component links, producing 20 possible adjacent-port links and a theoretical reduction from 67 to 56 components.
+- Exact plus nearby candidates: 110 candidate routes contain possible cross-component links, producing 266 possible adjacent-port links and a theoretical reduction from 67 to 29 components.
+
+These reductions are graph-theory scenarios, not a connected route. The nearby-only edges are especially uncertain; all candidate services, directions, port assignments, and route geometries still require review. Do not interpret these figures as verified connections or use them to build the live route.
+

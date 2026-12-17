@@ -368,7 +368,9 @@ def route_road_sequence(points, key, budget, context, checkpoint=None, checkpoin
             points[midpoint:], key, budget, f"{context}:right",
             checkpoint, checkpoint_path, f"{task_id}:right" if task_id else None
         )
-        return persist(
+        # Persist successful leaves and terminal gaps, not every aggregate
+        # parent, to avoid duplicating large route payloads in the checkpoint.
+        return (
             left_chunks + right_chunks,
             left_gaps + right_gaps,
             left_legs + right_legs

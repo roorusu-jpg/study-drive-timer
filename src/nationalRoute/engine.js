@@ -158,6 +158,33 @@ export function getLegScheduledDurationSeconds(leg) {
   return leg.scheduledDurationSeconds;
 }
 
+/**
+ * Converts elapsed playback time into progress on an explicitly schematic
+ * ferry chord. The official timetable duration controls arrival; chord length
+ * remains an approximate distance used by the existing distance-point rules.
+ */
+export function getSchematicFerryProgress(leg, elapsedSeconds) {
+  const durationSeconds = getLegScheduledDurationSeconds(leg);
+  if (durationSeconds === null) {
+    throw new Error('公式所要時間を使う模式フェリー区間ではありません');
+  }
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0) {
+    throw new Error('フェリー経過時間が不正です');
+  }
+  const fraction = Math.min(1, elapsedSeconds / durationSeconds);
+  const distanceMeters = Number(leg.distanceMeters);
+  if (!Number.isFinite(distanceMeters) || distanceMeters <= 0) {
+    throw new Error('模式フェリー区間の距離が不正です');
+  }
+  const distanceAlongLegMeters = distanceMeters * fraction;
+  return {
+    fraction,
+    distanceAlongLegMeters,
+    completed: fraction >= 1,
+    scheduledDurationSeconds: durationSeconds
+  };
+}
+
 /** Returns a point on the road geometry at a distance from its first vertex. */
 export function pointAtDistance(input, distanceMeters) {
   const points = typeof input === 'string' ? decodePolyline6(input) : input;

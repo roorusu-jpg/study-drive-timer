@@ -102,18 +102,19 @@ export function validateRouteManifest(manifest) {
       const routeId = leg.shipRouteId ?? leg.ferryRouteId;
       const encoded = leg.geometryPolyline6;
       const geometry = Array.isArray(leg.geometry) ? leg.geometry : encoded;
+      const geometryPoints = typeof geometry === 'string' ? decodePolyline6(geometry) : geometry;
       if (typeof routeId !== 'string' || !routeId.trim() ||
           typeof leg.evidence !== 'string' || !leg.evidence.trim() ||
           typeof leg.sourceUrl !== 'string' || !leg.sourceUrl.startsWith('https://') ||
           !Number.isFinite(leg.distanceMeters) || leg.distanceMeters <= 0) {
         throw new Error('船舶区間には航路ID・根拠・距離が必要です');
       }
-      const measured = measurePolyline(geometry);
+      const measured = measurePolyline(geometryPoints);
       if (Math.abs(measured - leg.distanceMeters) > Math.max(500, measured * 0.08)) {
         throw new Error('船舶区間の距離と航路形状が一致しません');
       }
       if (leg.geometryType === 'schematic_port_chord') {
-        if (!Array.isArray(geometry) || geometry.length !== 2 ||
+        if (!Array.isArray(geometryPoints) || geometryPoints.length !== 2 ||
             !Number.isFinite(leg.scheduledDurationSeconds) ||
             leg.scheduledDurationSeconds <= 0) {
           throw new Error('模式フェリー区間には港間2点の直線形状と公式所要時間が必要です');

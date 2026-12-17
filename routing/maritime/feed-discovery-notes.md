@@ -52,3 +52,43 @@ Each feed needs individual review for download access, current service dates, Sh
 ## Integration status
 
 Research only. No geometry, ship leg, route manifest, local storage, database, production service, or `main` branch was changed.
+
+## Additional open feeds inspected: Susaki City and Kochi Prefectural Ferries
+
+Both feeds were retrieved from their current public ODPT URLs on 2026-12-17. The catalog pages identify both as CC BY 4.0 and provide permanent current-feed URLs.
+
+### Susaki City Ferry
+
+- Dataset: https://ckan.odpt.org/ja/dataset/susaki_city_cityferry
+- Current feed URL: https://api-public.odpt.org/api/v4/files/odpt/SusakiCity/Cityferry.zip?date=current
+- Catalog license: CC BY 4.0.
+- GTFS archive downloaded and ZIP integrity check passed.
+- Shape validation: passed.
+- Shape count: 8.
+- Shape point count: 622.
+- Trips checked: 54.
+- Terminal endpoint checks: 54/54 passed, both endpoints within 500 m of the scheduled terminal stops.
+- Sum of consecutive-point geometry lengths across all shapes: 89.640 km. This is an aggregate over shapes, not a single ferry crossing distance.
+
+### Kochi Prefectural Ferry
+
+- Dataset: https://ckan.odpt.org/ja/dataset/kochi_pref_prefferry
+- Current feed URL: https://api-public.odpt.org/api/v4/files/odpt/KochiPref/prefferry.zip?date=current
+- Catalog license: CC BY 4.0.
+- GTFS archive downloaded and ZIP integrity check passed.
+- Shape validation: passed.
+- Shape count: 2.
+- Shape point count: 24.
+- Trips checked: 74.
+- Terminal endpoint checks: 74/74 passed, both endpoints within 500 m of the scheduled terminal stops.
+- Sum of consecutive-point geometry lengths across all shapes: 1.476 km. This is an aggregate over shapes, not a single ferry crossing distance.
+
+### Workflow evidence
+
+- Probe workflow run: https://github.com/roorusu-jpg/study-drive-timer/actions/runs/50075000486
+- Both matrix jobs completed successfully.
+- Redacted summary artifacts were retained for 3 days; raw GTFS archives and coordinate rows were not committed to the repository.
+
+### Important interpretation
+
+These results establish that the feeds are downloadable and their GTFS shape rows are structurally valid under the current validator, with trip shape endpoints close to scheduled terminal stops. They do **not** establish that the shapes are high-resolution AIS tracks, that the drawn geometry exactly matches a vessel's actual track, or that either feed provides a connection between two different municipalities in the national visit route. Municipal endpoint matching and route-by-route map review remain outstanding. Neither feed is approved for the game's ship-leg manifest yet.

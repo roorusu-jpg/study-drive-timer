@@ -318,8 +318,12 @@ def route_road_sequence(points, key, budget, context):
     if budget[0] >= MAX_DIRECTIONS_REQUESTS:
         raise RuntimeError(f"Directions request safety budget exceeded ({MAX_DIRECTIONS_REQUESTS})")
     budget[0] += 1
+    started_at = time.monotonic()
+    print(f"REQUEST {budget[0]}/{MAX_DIRECTIONS_REQUESTS}: {context} ({points[0]['id']} -> {points[-1]['id']}, {len(points)} waypoints)", flush=True)
     try:
         result = call_directions(points, key, avoid_ferries=True)
+        elapsed = time.monotonic() - started_at
+        print(f"RESPONSE {budget[0]}/{MAX_DIRECTIONS_REQUESTS}: {context} ({elapsed:.1f}s, {result['distanceMeters']:.0f}m)", flush=True)
         time.sleep(1.2)
         legs = split_waypoint_legs(points, result)
         chunk = {
@@ -331,6 +335,8 @@ def route_road_sequence(points, key, budget, context):
         }
         return [chunk], [], legs
     except RuntimeError as exc:
+        elapsed = time.monotonic() - started_at
+        print(f"REQUEST ERROR {budget[0]}/{MAX_DIRECTIONS_REQUESTS}: {context} ({elapsed:.1f}s): {str(exc)[:240]}", flush=True)
         time.sleep(1.2)
         if not is_no_road_route_error(exc):
             raise

@@ -60,7 +60,7 @@ jobs:
             --output /tmp/ferry-port-municipality-report-odbl.json
 
       - name: Test official source triage
-        run: python -m unittest scripts/test-check-ferry-operator-sources.py
+        run: python scripts/test-check-ferry-operator-sources.py
 
       - name: Check official operator source pages
         run: |

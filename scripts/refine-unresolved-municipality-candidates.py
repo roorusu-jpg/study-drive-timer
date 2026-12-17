@@ -11,7 +11,7 @@ from pathlib import Path
 from shapely.geometry import Point, shape
 from shapely.ops import triangulate
 
-MAX_EXTRA_PER_MUNICIPALITY = 30
+MAX_EXTRA_PER_MUNICIPALITY = 25
 
 
 def polygon_parts(geom):

@@ -13,9 +13,13 @@ A routable ship leg must contain all of the following:
 - `evidence`: a short description of the evidence reviewed
 - `sourceUrl`: HTTPS link to the official operator or authoritative route source
 
-The route engine validates the ship polyline and distance in the same way as a road leg. The active position can be interpolated along the ship polyline, so the map marker moves on the sea route while the ship leg is active. The route earns distance points continuously; there is no straight-line fallback.
+The route engine validates the ship polyline and distance in the same way as a road leg. The active position can be interpolated along the ship polyline, so the map marker moves on the sea route while the ship leg is active. The route earns distance points continuously.
 
-For a route input, use `explicitShipLegs` keyed by the exact ordered pair `FROM_ID->TO_ID`. Each entry must contain `shipRouteId`, `geometry` (an array of {lat,lon} points), `evidence`, and `sourceUrl`. The builder encodes the reviewed geometry and measures its length. A reported operator distance, if provided, is a cross-check only; it does not replace route geometry.
+**Approved schematic fallback (user decision, 2026-12-17):** if a ferry's detailed shape cannot be obtained because access requires an unavailable API key or its terms do not permit publishing reusable geometry, a port-to-port straight segment may be used as an explicitly schematic map representation. This exception applies only to a confirmed ferry crossing between verified terminals; it must never be used for road legs, missing road routes, or speculative sea connections. Mark the leg with `geometryType: "schematic_port_chord"` and retain its official operator/timetable evidence. Do not describe the segment as the vessel's actual track.
+
+For schematic legs, store the official published crossing duration separately as `scheduledDurationSeconds`. Playback/arrival timing must use that duration, not infer time from the straight-line length or a road speed. If the official source gives a range or seasonal timetable, record the selected timetable and its effective dates. If no reliable duration is published, leave the leg unresolved rather than inventing one. Keep `distanceMeters` equal to the measured schematic segment length and disclose that it is approximate; do not present it as the actual nautical distance.
+
+For a route input, use `explicitShipLegs` keyed by the exact ordered pair `FROM_ID->TO_ID`. Each entry must contain `shipRouteId`, `geometry` (an array of {lat,lon} points), `evidence`, and `sourceUrl`. For a verified operator/authoritative line, the builder encodes the reviewed geometry and measures its length. For the approved schematic exception, the geometry consists only of the verified departure and arrival port coordinates, with `geometryType: "schematic_port_chord"` and `scheduledDurationSeconds` recorded separately. A reported operator distance, if provided, is a cross-check only; it does not replace route geometry.
 
 ## Source review
 
@@ -88,7 +92,7 @@ The following official pages confirm service networks or stops. They are evidenc
 
 ## Current status
 
-`route-catalog.json` is a research ledger only. Its confirmed service networks are not yet routable because exact, licensed, sufficiently detailed route geometries have not been imported and checked. Do not create a line between port coordinates and call it a ship route. Do not use a straight line, a port-to-port chord, an air route, or an inferred path as a substitute for an actual ship route.
+`route-catalog.json` is a research ledger only. Its confirmed service networks are not yet routable because exact, licensed, sufficiently detailed route geometries have not been imported and checked. Do not label a schematic port-to-port segment as the actual vessel track. A straight port-to-port segment is permitted only under the explicit schematic fallback policy above, for a verified active ferry crossing with an authoritative duration source. Do not use it for an unverified connection, a road segment, or an air route.
 
 For each candidate crossing, review:
 1. The service is currently operating and serves the required ports in the needed direction.
@@ -97,7 +101,7 @@ For each candidate crossing, review:
 4. Its measured length is plausible against the operator's published distance or timetable.
 5. The exact source URL, access date, license, and any route restrictions are recorded.
 
-If a crossing cannot pass these checks, leave that municipality/route segment unresolved rather than fabricating a path.
+If detailed geometry cannot pass these checks but the ferry service, terminal pair, direction, and official duration are verified, the segment may use the explicitly labeled schematic fallback. If the service, terminals, direction, or duration cannot be verified, leave that municipality/route segment unresolved rather than fabricating a connection.
 
 ### Port matching and source-link triage
 

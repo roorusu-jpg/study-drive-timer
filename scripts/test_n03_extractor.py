@@ -22,7 +22,6 @@ FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
       <ksj:N03_001>大阪府</ksj:N03_001>
       <ksj:N03_003>大阪市</ksj:N03_003>
       <ksj:N03_004>大阪市</ksj:N03_004>
-      <ksj:N03_005>北区</ksj:N03_005>
       <ksj:N03_007>27100</ksj:N03_007>
     </ksj:AdministrativeBoundary>
   </gml:featureMember>
@@ -32,7 +31,7 @@ FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
       <ksj:N03_003>大阪市</ksj:N03_003>
       <ksj:N03_004>大阪市</ksj:N03_004>
       <ksj:N03_005>中央区</ksj:N03_005>
-      <ksj:N03_007>27100</ksj:N03_007>
+      <ksj:N03_007>27102</ksj:N03_007>
     </ksj:AdministrativeBoundary>
   </gml:featureMember>
 </gml:FeatureCollection>

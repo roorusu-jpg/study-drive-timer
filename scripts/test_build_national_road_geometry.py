@@ -86,4 +86,27 @@ class NationalRouteTests(unittest.TestCase):
         self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("B","C")])
         self.assertTrue(all(x["transport"]=="road" and x["distanceMeters"]>0 for x in legs))
 
+    def test_checkpoint_is_reused_and_rejects_different_route(self):
+        import tempfile, json
+        order={"sourceVersion":"v1","start":{"id":"TOKYO"},"prefectureBlocks":[
+            {"prefectureCode":"13","segments":[{"municipalityIds":["A","B"]}]}
+        ]}
+        fingerprint=m.checkpoint_fingerprint(order)
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"checkpoint.json"
+            checkpoint={"schemaVersion":1,"fingerprint":fingerprint,"tasks":{"task-1":{"legs":[1]}}}
+            m.save_checkpoint(path,checkpoint)
+            loaded=m.load_checkpoint(path,fingerprint)
+            self.assertEqual(loaded["tasks"]["task-1"]["legs"],[1])
+            with self.assertRaises(ValueError):
+                m.load_checkpoint(path,"different-fingerprint")
+
+    def test_checkpoint_writes_atomically_and_creates_parent(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"nested"/"checkpoint.json"
+            m.save_checkpoint(path,{"schemaVersion":1,"fingerprint":"x","tasks":{}})
+            self.assertTrue(path.exists())
+            self.assertFalse(path.with_suffix(".json.tmp").exists())
+
 if __name__=="__main__": unittest.main()

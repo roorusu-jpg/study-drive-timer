@@ -91,8 +91,12 @@ export function validateNationalRouteManifestV2(manifest) {
   const startNode = nodeById.get(manifest.startLocation.id);
   if (!startNode || startNode.nodeType !== 'start' ||
       Math.abs(startNode.lat - manifest.startLocation.lat) > 0.000001 ||
-      Math.abs(startNode.lon - manifest.startLocation.lon) > 0.000001) {
-    throw new Error('東京駅などの出発ノードがrouteNodesに正しく定義されていません');
+      Math.abs(startNode.lon - manifest.startLocation.lon) > 0.000001 ||
+      manifest.routeNodes.filter(node => node.nodeType === 'start').length !== 1) {
+    throw new Error('出発ノードがrouteNodesに正しく一つだけ定義されていません');
+  }
+  if (manifest.routeNodes.filter(node => node.nodeType === 'municipality_visit').length !== municipalityById.size) {
+    throw new Error('市区町村の訪問ノード数が市区町村数と一致しません');
   }
 
   const visitNodeByMunicipality = new Map();

@@ -8,6 +8,8 @@ on:
       - "src/nationalRoute/manifest-v2.js"
       - "src/nationalRoute/manifest-v2.test.js"
       - "src/nationalRoute/engine.js"
+      - "src/nationalRoute/engine-v2.js"
+      - "src/nationalRoute/engine-v2.test.js"
       - "src/nationalRoute/polyline6.js"
       - ".github/workflows/test-national-route-v2.yml"
   workflow_dispatch:
@@ -25,5 +27,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Test v2 validator and existing v1 engine compatibility
-        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js
+      - name: Test v2 validator, playback engine, and v1 compatibility
+        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js src/nationalRoute/engine-v2.test.js

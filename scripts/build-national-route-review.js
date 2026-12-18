@@ -12,8 +12,8 @@ import path from 'node:path';
 import { decodePolyline6 } from '../src/nationalRoute/polyline6.js';
 
 function prefectureRelation(fromId, toId) {
-  const fromCode = /^\\d{5}$/.test(fromId) ? fromId.slice(0, 2) : null;
-  const toCode = /^\\d{5}$/.test(toId) ? toId.slice(0, 2) : null;
+  const fromCode = /^\d{5}$/.test(fromId) ? fromId.slice(0, 2) : null;
+  const toCode = /^\d{5}$/.test(toId) ? toId.slice(0, 2) : null;
   if (!fromCode || !toCode) return 'unknown';
   return fromCode === toCode ? 'same_prefecture' : 'cross_prefecture';
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { insertToshimaVisit } from './insert-toshima-visit.mjs';
 
 function fixture() {
-  const ids=Array.from({length:1724},(_,i)=>String(20000+i));
+  const ids=Array.from({length:1723},(_,i)=>String(20000+i));
   const at=ids.indexOf('13363');
   ids.splice(at,2,'13363','13361');
   return {

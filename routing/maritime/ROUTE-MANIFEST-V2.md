@@ -34,6 +34,12 @@ The route must therefore be an ordered graph of **route nodes** and **legs**, wh
   ],
   "routeNodes": [
     {
+      "id": "TOKYO_STATION",
+      "nodeType": "start",
+      "lat": 35.6812,
+      "lon": 139.7671
+    },
+    {
       "id": "visit:13101",
       "nodeType": "municipality_visit",
       "municipalityId": "13101",
@@ -151,6 +157,7 @@ If an operator publishes seasonal or direction-specific schedules, record the se
 - The ordered `legs` must form one continuous chain from Tokyo Station to the first visit node, through every municipality visit node in order, and back to Tokyo Station.
 - Intermediate port nodes may appear between municipality visits without changing visit order.
 - Every leg endpoint must exist in `routeNodes`; consecutive legs must connect exactly.
+- Each encoded geometry must begin and end within 1,500 m of its declared graph nodes; tighter limits can be applied to ship terminals after source-specific review.
 - Every road leg must pass the road-only geometry and endpoint checks.
 - Every ship leg must pass the operator/terminal/timetable/geometry/license checks above.
 - A disconnected edge is an unresolved transfer, not a guessed ferry. The route remains disabled until there are no unresolved transfers and all 1,727 municipalities are visited.

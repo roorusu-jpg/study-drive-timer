@@ -778,3 +778,53 @@ The exact Tokai Kisen sailing, port terminal nodes, port coordinates, road conne
 - Confirmed standard timetable durations: approximately 24 hours Takeshiba–Chichijima and approximately 2 hours Chichijima–Hahajima; exact date-specific timetable values govern.
 - Not confirmed: Aogashima–Ogasawara direct, Hachijojima–Chichijima passenger connection on Ogasawara-maru, or Ogasawara–Hiratsuka direct.
 - This update is research-only. No municipality order, geometry, port coordinates, v2 manifest, or production application data was changed.
+
+
+## Fifteenth review: exact Tokyo Izu sailing chains and municipality visit proposal (2026-12-18)
+
+### Current Tokai Kisen timetable (2026-10-29 through 2027-01-31)
+
+The operator's date-bounded timetable was inspected directly. It resolves the north/south route split and gives a valid call sequence for the current season. Source: https://www.tokaikisen.co.jp/boarding/timetable/
+
+**Northern Izu chain (Tokyo–Oshima–Toshima–Niijima–Shikinejima–Kozushima):**
+- The long-distance large passenger ship sailing from Tokyo at 22:00 reaches Oshima at 05:30 or 06:00 depending on the published sailing column, Toshima at 07:40, Niijima at 08:35, Shikinejima at 09:05, and Kozushima at 10:00.
+- The return sailing leaves Kozushima at 10:30, calls Shikinejima at 11:20, Niijima at 11:45, Toshima at 12:45, Oshima at 14:10, and reaches Tokyo at 19:00 or 19:45 depending on the sailing column.
+- This directly confirms the ordered call chain including Toshima. Use the actual sailing/date column; the schedule is not a generic daily departure guarantee.
+- The faster daytime jet-ship service patterns are not identical: some departures only serve Oshima, while another service pattern includes additional islands. Do not merge all columns into one fictional sailing.
+
+**Southern Izu chain (Tokyo–Miyakejima–Mikurashima–Hachijojima):**
+- Large passenger ship 3400: Tokyo 22:30 → Miyakejima 05:00/05:10 → Mikurashima 06:00/06:05 → Hachijojima 08:55.
+- Return ship 2400: Hachijojima 09:40 → Mikurashima 12:35/12:40 → Miyakejima 13:35/13:45 → Tokyo 19:50.
+- The operator lists these services daily in the currently inspected timetable period. Weather/port conditions may still change the actual operation.
+
+**Shimoda alternate chain:**
+- Ferry Azalea has a separate Shimoda-based route. On the Tue/Fri/Sun pattern it calls Toshima → Niijima → Shikinejima → Kozushima; on Mon/Thu/Sat it runs in the reverse island order. This is an alternate mainland hub, not a direct connection from Oshima to Miyakejima.
+- Source: same Tokai Kisen timetable URL above; operator's page identifies Shimoda service as Shinshin Kisen.
+
+### Municipality-level visit order proposal
+
+For the national goal of visiting all 1,727 municipalities, count each municipality once; do not add duplicate municipality visits for separate islands within the same municipality:
+1. Tokyo road network → Takeshiba terminal.
+2. Outbound northern chain: Oshima (13361) → Toshima (13362) → Niijima Village (13363; Shikinejima is within this same municipality) → Kozushima (13364).
+3. Return to Tokyo on a date-valid reverse sailing; use the exact selected timetable column and its stop sequence.
+4. Outbound southern chain: Miyake (13381) → Mikurashima (13382) → Hachijo (13401).
+5. Hachijojima ↔ Aogashima (13402) on a date-valid Izu Shoto Kaihatsu sailing, then return to Hachijojima.
+6. Hachijojima → Tokyo on the reverse southern Tokai Kisen sailing.
+7. Tokyo Takeshiba ↔ Chichijima (Ogasawara Village 13421) on Ogasawara-maru, then return to Takeshiba before continuing the national road route.
+
+This order deliberately returns to Tokyo between the separate north and south route families. It does not invent an Oshima–Miyakejima direct ferry. The municipality visit node for 13363 should be associated with Niijima or another verified accessible point in Niijima Village; Shikinejima is not a separate municipality visit. The Ogasawara municipality can be counted at Chichijima; a Hahajima excursion is optional for territorial coverage, not an additional municipality count.
+
+### Ogasawara duration and intermediate-waypoint caution
+
+Ogasawara Kaiun's live timetable page shows date-specific Tokyo 11:00 departure and Chichijima 11:00 arrival on the following day, and the return sailing at 15:00 with Tokyo arrival at 15:00 the following day for the displayed schedule. The actual calendar includes overnight stays and non-sailing days; do not encode this as an always-daily route. Source: https://ogasawarakaiun.co.jp/service/
+
+The operator's route-map page displays times beside several geographic waypoints (including Sunosaki, Oshima, Miyakejima and Hachijojima) along the ocean passage. This page does not establish those waypoints as passenger boarding/disembarkation calls in the published Chichijima timetable. Do not use them as intermediate port nodes or create a Hachijojima–Chichijima passenger leg from that diagram alone. Source: https://ogasawarakaiun.co.jp/english/ship/scenery.html
+
+The Hahajima-maru timetable confirms that Chichijima–Hahajima is a separate scheduled service and that the schedule varies by date; the displayed seasonal table includes 2-hour crossings. Source: https://ogasawarakaiun.co.jp/service/hahajima.html
+
+### Implementation gates
+
+- This is a municipality-order proposal, not a ready-to-run route manifest.
+- Exact selected date, vessel/service column, terminal berth coordinates, coordinates' provenance/license, road-to-port connectors, official duration and service-day validation are still required.
+- Keep ship-mode legs independent from car movement; the car does not ride aboard a ship.
+- No route order, road geometry, playable v2 manifest, production data, or Render deployment was changed by this review.

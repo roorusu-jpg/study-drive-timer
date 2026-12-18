@@ -5,8 +5,10 @@ on:
     branches:
       - rebuild/national-road-route-resumable
     paths:
-      - "scripts/build-national-road-geometry.py"
-      - "scripts/test_build_national_road_geometry.py"
+      - "scripts/**"
+      - "src/nationalRoute/**"
+      - "routing/valhalla/**"
+      - "package.json"
       - ".github/workflows/test-national-route-resumable.yml"
   workflow_dispatch:
 
@@ -19,9 +21,13 @@ jobs:
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run route builder tests
-        run: python scripts/test_build_national_road_geometry.py
+      - name: Run national route test suite
+        run: npm test

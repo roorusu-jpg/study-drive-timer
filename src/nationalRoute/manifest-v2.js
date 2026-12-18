@@ -2,7 +2,7 @@
  * Validator for the terminal-based multimodal national route manifest v2.
  * Kept separate from engine.js because the existing playback engine is v1-shaped.
  */
-import { measurePolyline } from './engine.js';
+import { haversineMeters, measurePolyline } from './engine.js';
 import { decodePolyline6 } from './polyline6.js';
 
 const MIN_LAT = 20;
@@ -24,8 +24,8 @@ function geometryFor(leg) {
 }
 
 function assertEndpoints(leg, geometry, from, to) {
-  const startOffset = measurePolyline([from, geometry[0]]);
-  const endOffset = measurePolyline([geometry[geometry.length - 1], to]);
+  const startOffset = haversineMeters(from, geometry[0]);
+  const endOffset = haversineMeters(geometry[geometry.length - 1], to);
   if (startOffset > MAX_ENDPOINT_OFFSET_METERS || endOffset > MAX_ENDPOINT_OFFSET_METERS) {
     throw new Error(`区間 ${leg.id} の経路端点がノードから離れすぎています`);
   }

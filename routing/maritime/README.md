@@ -136,3 +136,8 @@ The existing road-only draft has 67 disconnected components. Candidate ferry end
 
 These reductions are graph-theory scenarios, not a connected route. The nearby-only edges are especially uncertain; all candidate services, directions, port assignments, and route geometries still require review. Do not interpret these figures as verified connections or use them to build the live route.
 
+
+
+## Terminal evidence and v2 build pipeline
+
+The terminal candidate registry, GTFS feed catalog, road-only port connector builder, GTFS importer, and strict v2 final gate are documented in [PIPELINE.md](./PIPELINE.md). Run `node scripts/terminal-route-pipeline.mjs validate-registry` to inspect terminal evidence; `--strict` intentionally fails until every terminal has verified coordinates and reuse terms. The pipeline does not activate a route or deploy to production.

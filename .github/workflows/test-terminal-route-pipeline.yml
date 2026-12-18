@@ -1,0 +1,37 @@
+name: Test terminal route pipeline
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route-resumable
+    paths:
+      - "scripts/terminal-route-pipeline.mjs"
+      - "scripts/terminal-route-pipeline.test.mjs"
+      - "scripts/import-ferry-gtfs.py"
+      - "scripts/test-import-ferry-gtfs.py"
+      - "routing/maritime/terminal-evidence-registry.json"
+      - ".github/workflows/test-terminal-route-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terminal-pipeline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check JavaScript syntax
+        run: node --check scripts/terminal-route-pipeline.mjs
+      - name: Run terminal pipeline tests
+        run: node --test scripts/terminal-route-pipeline.test.mjs
+      - name: Run ferry GTFS importer tests
+        run: python scripts/test-import-ferry-gtfs.py

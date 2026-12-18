@@ -197,3 +197,53 @@ Official evidence: Nagasaki's official visitors' guide describes Hakata–Iki/Ts
 - Kagoshima has distinct ferry networks (Mishima, Toshima, Yakushima/Tanegashima, Amami/Okinawa, Setouchi). The current draft incorrectly jumps between some of these networks.
 - Nagasaki's Iki, Tsushima and Goto routes must be routed through their published mainland/island port hubs; only the exact operator-confirmed subroutes should become ship legs.
 - No ferry geometry, schematic chord, timetable duration, or production route data was integrated by this review. All findings remain research-only pending terminal coordinate, seasonal timetable, duration and geometry-license checks.
+
+
+## Third pair-by-pair review: Seto Inland Sea, Oki, and Niigata (2026-12-18)
+
+This pass uses the unresolved-transfer coordinates and official municipality code/name listings. The MLIT 2026 N03 page defines the 5-digit national local-government code and confirms the 2026-01-01 reference date and CC BY 4.0 data license: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html . The e-Stat code directory independently confirms the Kagawa/Ehime and Niigata code/name mappings: https://www.e-stat.go.jp/municipalities/cities/areacode?page=79 and https://www.e-stat.go.jp/municipalities/cities/areacode?page=41 .
+
+### Kagawa / Ehime / Kochi / Miyazaki
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 37206→37322 | Sanuki City → Tonosho Town | **Hub/road transfer required.** Tonosho is served from Takamatsu and several Honshu ports; no direct Sanuki–Tonosho sailing is established by the reviewed official route list. Reach the actual departure port by road. |
+| 37324→37364 | Shodoshima Town → Naoshima Town | **No direct service established in reviewed sources.** Shodoshima's official access guide lists Takamatsu, Himeji, Shin-Okayama, Uno and Kobe routes; Naoshima's official guide lists Uno/Takamatsu routes. The itinerary should connect through a verified common mainland hub, not draw an island-to-island chord. |
+| 38202→38356 | Imabari City → Kamijima Town | **Ferry candidate; exact port pair unresolved.** The municipality pair is geographically plausible, but Kamijima has multiple island terminals. Need the operator's current Imabari–Kamijima port sequence and terminal coordinates before accepting. |
+| 37364→39205 | Naoshima Town → Tosa City | **Route-order artifact.** The reviewed Naoshima operator network connects Naoshima with Uno/Takamatsu and nearby Seto Inland Sea islands; no Naoshima–Tosa direct service was established. |
+| 38356→45208 | Kamijima Town → Miyazaki City | **Route-order artifact.** No direct ferry service established. Rebuild through mainland road/port hubs. |
+| 45431→47353 | Miyazaki municipality → Tokashiki Village | **Route-order artifact.** Tokashiki service uses Tomari Port in Naha; this long jump is not a direct sailing. Use a verified mainland road/port connection and the published Naha–Tokashiki service. |
+
+Official Kagawa route sources list Takamatsu–Shodoshima, Uno–Teshima–Shodoshima, Uno/Takamatsu–Naoshima and other island services, but not the direct Sanuki–Tonosho or Shodoshima–Naoshima legs assumed by the draft: https://www.my-kagawa.jp/en/access and https://shodoshima.or.jp/en/access/?c=2 . Naoshima's official route page confirms Uno and Takamatsu connections: https://shikokukisen.com/en-routes/ . These are port-network sources, not proof of the draft municipality-centroid links.
+
+### Oki Islands / Shimane
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 32201→32527 | Matsue City → Oki municipality (code 32527) | **Candidate mainland-to-island ferry network; exact terminal sequence required.** Oki Kisen serves the Oki Islands from Shichirui and Sakaiminato, but the route must use the actual port and current timetable. |
+| 32527→32526→32525 | Oki municipality → Nishinoshima Town → Chibu Village | **Potential intra-Oki service chain.** Oki Kisen's official timetable includes inter-island calls; verify that the specific sailing calls at these terminals in this exact direction and date. |
+| 32525→32206 | Chibu Village → Yasugi City | **Route-order artifact.** The Oki service returns to Shichirui/Sakaiminato, not directly to the Yasugi municipal center. Use the verified mainland terminal and then road. |
+| 34431→32203 | Osakikamijima Town → Hamada City | **Route-order artifact.** Osakikamijima is served by local Hiroshima-area ferry ports; no direct service to Hamada was established. |
+
+Oki Kisen's official route/timetable source already recorded above supports the Sakaiminato/Shichirui–Oki network, but the exact sailing-by-sailing call order remains a required check before integration: https://www.oki-kisen.co.jp/download/dl-timetable/178 .
+
+### Niigata / Sado / Awashima
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 15342→15224 | Yahiko Village → Sado City | **Route-order artifact.** Sado Kisen uses Niigata Port or Naoetsu Port; no Yahiko–Sado direct ferry is established. |
+| 15224→15307 | Sado City → Seiro Town | **Port-jurisdiction mismatch.** The Sado ferry arrives at Niigata Port in Niigata City, not Seiro Town. Replace the municipality-center edge with the verified Niigata terminal and a road leg. |
+| 15307→15586 | Seiro Town → Awashimaura Village | **Route-order artifact.** Awashima Line departs Iwafune Port in Murakami City; Seiro is not the ferry terminal. |
+| 15586→15212 | Awashimaura Village → Murakami City | **Supported service candidate.** Awashima Line connects Awashima and Iwafune Port (Murakami). Verify current operating dates, exact berth coordinates and timetable duration. |
+
+Municipality code/name checks: 15342 is Yahiko Village, 15224 Sado City, 15307 Seiro Town, 15586 Awashimaura Village, and 15212 Murakami City. e-Stat's Niigata list includes the current adjacent codes and identifies Yahiko, Seiro, Sado and Murakami: https://www.e-stat.go.jp/municipalities/cities/areacode?page=41 . Awashima service candidate is the only direct pair in this sequence; confirm current operator information before assigning a ship leg.
+
+### Correction to earlier review language
+
+The earlier table's shorthand description of 37206→37322 and several other municipality-centroid jumps should not be read as a validated ferry itinerary. This pass clarifies that the road draft's unresolved edges are **connectivity failures between representative points**, not a list of actual port-to-port services. The route must be rebuilt around terminal nodes and ordered operator calls.
+
+### Remaining blocked items
+
+- The Hokkaido northern-territory code sequence (01696, 01697, 01695, 01699) remains blocked pending exact 2026 N03 code/name validation and current access policy. Do not infer a domestic ferry connection or draw sea chords.
+- Several Okinawa/Kagoshima/Nagasaki pairs in the previous sections remain route-order corrections rather than accepted ship legs.
+- No route duration has been invented, no schematic chord has been integrated, and no production app data has changed.

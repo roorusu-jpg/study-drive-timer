@@ -875,3 +875,40 @@ https://habushosen.jp/timetable/timetable03
 - **Himeshima:** service, terminal pair, winter timetable exception and 20-minute duration confirmed by the village's official page. It is a strong ship-leg candidate, but terminal coordinate provenance and road connector remain open.
 - **Osakikamijima:** official route terminals and a 2025-10-01 operating baseline confirmed. A date-specific current timetable still needs direct operator verification.
 - Neither edge is added to the playable v2 manifest. No coordinates, ship geometry, schematic chord, municipality order, or production data was changed.
+
+
+## Seventeenth pair-by-pair review: Goto, Ojika and Shinkamigoto operator route network (2026-12-18)
+
+### Current route-network and timetable evidence
+
+The Goto Islands official regional transport/tourism portal publishes route timetables organized by operating day and identifies the operators and terminal sequence for the following current route families. The portal reports its information verified on 2026-10-25. Sources:
+- Timetables: https://goto-go.jp/en/timetable/?from=nagasaki-port
+- Route map and port list: https://goto-go.jp/en/map/?port=nagasaki-port
+
+Published route families include:
+- Kyushu Shosen Nagasaki–Goto: Nagasaki Port → Narao Port → Naru Port → Fukue Port.
+- Kyushu Shosen Sasebo–Kamigoto: Sasebo Port → Arikawa Port → Ojika Port → Ukuhira Port.
+- Nomo Shosen Hakata–Goto (Ferry Taiko): Hakata Port → Ukuhira Port → Ojika Port → Aokata Port → Naru Port → Fukue Port.
+- Goto Ryokyakusen Kamigoto–Naru–Fukue: Wakamatsu Port → Gonokubi Port → Doinoura Port → Naru Port → Fukue Port.
+- Goto Sangyo Kisen Nagasaki–Tainoura high-speed route.
+- The portal separately lists small-boat routes serving Maeshima/Kasamatsu/Naru, Fukue/Hisaka, Ojika/Mushima/Nozaki and other local islands.
+- The portal explicitly marks the Nagasaki–Arikawa high-speed route suspended. Do not use it as an active connection.
+
+### Disposition of the six draft pairs
+
+| Draft pair | Review |
+| --- | --- |
+| 42208→42210 (Matsuura City → Iki City) | **No direct route established.** Iki access is via Hakata or Karatsu East, using the correct operator terminal. The municipality-centroid edge is rejected; route to a verified mainland terminal first. |
+| 42210→42383 (Iki City → Ojika Town) | **No direct service established.** Iki and Ojika belong to separate port networks in the reviewed route list. Return to a verified mainland hub before taking the Sasebo/Hakata route to Ojika. |
+| 42383→42411 (Ojika Town → Shinkamigoto Town) | **Scheduled service-network candidate.** The Sasebo–Kamigoto route calls at Ojika and Ukuhira; the actual terminal on the Shinkamigoto side must be selected from the operator's sailing table. Do not assume every sailing calls at both. |
+| 42411→42211 (Shinkamigoto Town → Goto City) | **Scheduled service-network candidate.** The Kamigoto–Naru–Fukue route provides an island-chain connection through named ports. Confirm the selected direction, operating day and terminal sequence; do not connect municipality centers directly. |
+| 42211→42209 (Goto City → Tsushima City) | **No direct service established.** Goto and Tsushima are separate ferry networks. Return to a verified mainland hub before using the Hakata–Iki–Tsushima route. |
+| 42209→40421 (Tsushima City → Fukuoka-area municipality) | **Port-access correction.** Use the actual Tsushima terminal (Izuhara or Hitakatsu, according to the selected operator sailing) → Hakata Port, then a road leg to the next municipality. The draft endpoint is not a ferry terminal. |
+
+### Route construction constraints
+
+- Treat Arikawa, Ojika, Ukuhira, Aokata, Naru, Fukue, Wakamatsu, Gonokubi and Doinoura as distinct port nodes.
+- Do not substitute a small-boat local island service for a municipality-to-municipality route unless the selected itinerary explicitly visits that terminal and its current timetable is verified.
+- The regional portal's route listings establish service-network candidates and publish day-based timetables; before manifest acceptance, capture the selected sailing's date, direction, actual calls, scheduled duration, terminal coordinates and coordinate/geometry reuse rights.
+- The suspended Nagasaki–Arikawa high-speed route is excluded until the operator confirms resumption.
+- No ferry geometry, port coordinates, schematic chord, municipality order, or playable manifest was added by this review. These findings remain research-only.

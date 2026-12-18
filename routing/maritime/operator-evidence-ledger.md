@@ -62,3 +62,11 @@ The ODPT ferry-tagged catalog also lists feeds associated with operators includi
 - Do not use straight port-to-port chords, inferred lines, or the candidate graph edges as ship navigation geometry.
 - The road/ferry component-bridge counts are theoretical connectivity scenarios, not a valid national route.
 - Keep this ledger and all ODbL-derived research reports outside the production app bundle.
+
+## Additional official route-network checks (2026-12-18)
+
+The Tokyo Metropolitan Government's UMISORA portal was rechecked on 2026-12-18. It lists current operator networks for the Izu and Ogasawara islands, including Tokai Kisen services to Oshima, Toshima, Niijima, Shikinejima, Kozushima, Miyakejima, Mikurashima, and Hachijojima; Shinshin Kisen services from Shimoda to Toshima, Niijima, Shikinejima, and Kozushima; Ferryboat Nishiki between Niijima and Shikinejima; Izu Shoto Kaihatsu between Hachijojima and Aogashima; Ogasawara Kaiun to Chichijima; and Izu Shoto Kaihatsu to Hahajima. Sources: https://www.islandaccess.metro.tokyo.lg.jp/en/ and https://www.islandaccess.metro.tokyo.lg.jp/en/faq/101/ . This establishes operator-network candidates only; it does not yet validate a specific ordered municipality-to-municipality leg, berth coordinate, timetable duration, or a redistributable ship track.
+
+Shikoku Kisen's official route page was also checked. It publishes route/timetable/boarding-area information for Uno–Naoshima, Takamatsu–Naoshima, and the Miyanoura (Naoshima)–Ieura (Teshima)–Inujima service. Source: https://shikokukisen.com/en-routes/ . These are service candidates only; verify terminal-to-municipality assignment and current sailing direction before using them in the route manifest.
+
+No ferry geometry or schematic port chord was integrated by this research update. Keep all candidates research-only until terminal coordinates, exact stop order, current operating status, scheduled duration, and geometry licensing are independently validated.

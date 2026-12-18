@@ -75,7 +75,7 @@ function fixture() {
           operator: 'Synthetic Operator', direction: 'Port A to Port B',
           validFrom: '2026-12-01', validThrough: '2027-03-31'
         },
-        geometrySource: { provider: 'Synthetic test coordinates', license: 'Test-only' }
+        geometrySource: { provider: 'Synthetic test coordinates', accessedOn: '2026-12-18', license: 'Test-only' }
       },
       {
         id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
@@ -167,4 +167,38 @@ test('rejects route geometry that does not reach its declared graph nodes', () =
     distanceMeters: measurePolyline(roadVisitAToPortA)
   };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /端点がノードから離れすぎています/);
+});
+
+
+test('rejects duplicate route leg IDs', () => {
+  const manifest = fixture();
+  manifest.legs[1] = { ...manifest.legs[1], id: manifest.legs[0].id };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /IDが空または重複/);
+});
+
+test('rejects invalid port evidence dates', () => {
+  const manifest = fixture();
+  manifest.routeNodes[2] = {
+    ...manifest.routeNodes[2],
+    coordinateEvidence: { ...portEvidence, accessedOn: '2026-02-30' }
+  };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /港ノード/);
+});
+
+test('rejects ship geometry provenance without an access date', () => {
+  const manifest = fixture();
+  manifest.legs[2] = {
+    ...manifest.legs[2],
+    geometrySource: { provider: 'Synthetic test coordinates', license: 'Test-only' }
+  };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
+});
+
+test('rejects a service period whose end date precedes its start date', () => {
+  const manifest = fixture();
+  manifest.legs[2] = {
+    ...manifest.legs[2],
+    service: { ...manifest.legs[2].service, validFrom: '2027-04-01', validThrough: '2027-03-31' }
+  };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
 });

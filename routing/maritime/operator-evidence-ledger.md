@@ -1244,3 +1244,46 @@ https://www.town.yakushima.kagoshima.jp/soshiki/kanko_machizukuri/kankosushin/ka
 - The date-specific sailing examples above are evidence samples, not hard-coded permanent service durations.
 
 This pass updates only the research ledger. It does not change municipality order, route geometry, v2 manifest, production app data, UI, or Render deployment.
+
+
+## Twenty-sixth pair-by-pair review: Himeshima, Osakikamijima, Oki mainland access, and road-only gaps (2026-12-18)
+
+### Municipality identities
+
+The unresolved-pair codes resolve as follows:
+- 44209 = Bungotakada City; 44322 = Himeshima Village.
+- 34203 = Takehara City; 34431 = Osakikamijima Town.
+- 32505 = Yoshika Town; 32528 = Okinoshima Town.
+- 31203 = Kurayoshi City.
+- 33204 = Tamano City; 33211 = Bizen City.
+- 35215 = Shunan City.
+Sources: MLIT administrative-code list https://nlftp.mlit.go.jp/ksj/gml/codelist/AdminAreaCd.html ; e-Stat/municipality code directory https://www.ecitizen.jp/Sac/44 and https://www.ecitizen.jp/Sac/33 ; Statistics Bureau 2026 municipality table https://www.stat.go.jp/data/s-sugata/pdf/all_shi.pdf .
+
+### Himeshima: actual port is in Kunisaki, not Bungotakada
+
+Himeshima Village's official access page publishes the Himeshima–Imi ferry, approximately 20 minutes, with 11 daily round trips during December–March because the twelfth service is suspended from December 1 through March 31. The mainland terminal is **Imi Port in Kunisaki City**, not Bungotakada City. Official source: https://www.himeshima.jp/access/ .
+Oita Prefecture's port list confirms Imi is a Kunisaki port and Himeshima Port belongs to Himeshima Village: https://www.pref.oita.jp/soshiki/17300/regionalports.html .
+
+The official Suonada Ferry route is Tokuyama Port (Shunan City) ↔ Takedaizu Port (Kunisaki City), five scheduled daily round trips in its regular timetable, with a 2-hour crossing. The operator's current notice suspends the late-night fifth sailing through March 31, 2027; the remaining published departures are Tokuyama 02:00/07:20/12:00/16:40 and Takedaizu 04:20/09:40/14:20/19:00. Sources: https://www.suonada.co.jp/c_searoute.html ; https://www.suonada.co.jp/c_timetable.html .
+
+### Pair dispositions
+
+| Draft pair | Identity | Correct treatment |
+| --- | --- | --- |
+| 44209→44322 | Bungotakada City → Himeshima Village | **Port-access correction.** This is not a direct ferry from Bungotakada. Use road geometry to Imi Port (Kunisaki), then the Himeshima Village ferry to Himeshima Port. |
+| 44322→35215 | Himeshima Village → Shunan City | **Two-port-network transfer, not a direct sailing.** Return Himeshima Port → Imi Port, drive across Kunisaki to Takedaizu Port, take Suonada Ferry to Tokuyama Port, then drive to the Shunan municipality visit node. Validate the chosen connection against both service calendars and road time. |
+| 32505→32528 | Yoshika Town → Okinoshima Town | **Mainland-to-Oki port access.** Drive from Yoshika to Shichirui Port or Sakaiminato Port, then use the date-valid Oki Kisen sailing to Saigo Port. Do not draw a direct Yoshika-centroid-to-island chord. |
+| 32528→31203 | Okinoshima Town → Kurayoshi City | **Return-to-mainland correction.** Drive to Saigo Port, use an Oki Kisen sailing to Shichirui or Sakaiminato according to the actual selected call pattern, then continue by road to Kurayoshi. The Oki Kisen 2026-12-18 timetable demonstrates the Shichirui–Saigo service and island calls; same-day status and seasonal calls must be checked. Source: https://www.oki-kisen.co.jp/situation/ . |
+| 34203→34431 | Takehara City → Osakikamijima Town | **Scheduled ferry connection supported.** Sanyo Shosen's official timetable connects Takehara Port with Tarumi Port and Shiraizu Port on Osakikamijima, with frequent daily sailings and crossing times of approximately 20–25 minutes. Choose the correct island terminal for the municipality visit and road connector. Source: https://sanyo-shosen.jp/time.html . |
+| 33204→33211 | Tamano City → Bizen City | **Road-only routing failure, not a ferry.** Both are mainland municipalities. The failed ORS edge must be retried with road-only geometry/waypoints; do not create a sea link. |
+| 33211→28220 | Bizen City → Kasai City | **Road-only routing failure, not a ferry.** Both are mainland municipalities. Rebuild as a road route with alternate snapped endpoints/waypoints; do not add a sea chord. |
+
+### Service-status and route-mode notes
+
+- The old Takehara–Osakikamijima/Oosakishimojima passenger high-speed service operated by Habu Shosen was suspended from 2025-04-01; do not use it. The current Sanyo Shosen car-ferry service to Tarumi/Shiraizu is a separate active route. Sources: https://habushosen.jp/timetable/timetable03 and https://sanyo-shosen.jp/time.html .
+- The Himeshima and Suonada route calendars must be checked separately; the national route cannot assume an immediate transfer at Imi/Takedaizu.
+- Oki ferry calls differ by vessel/date and the Rainbow Jet is in winter dry-dock suspension; use conventional ferry sailings only where the selected date and port calls match.
+- The player vehicle remains at the departure port while ship mode runs; it is not carried aboard any vessel.
+- Exact terminal coordinates with reusable provenance/license, road-only connector geometry, and licensed ship geometry are still not accepted for these pairs.
+
+This pass classifies four sea-network pairs as terminal-based transfers and three apparent sea gaps as road-only routing failures or port-access issues. It does not modify municipality order, route geometry, manifest, production app, UI, or Render deployment.

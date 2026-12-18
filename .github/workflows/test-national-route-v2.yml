@@ -13,8 +13,10 @@ on:
       - "src/nationalRoute/session-v2.js"
       - "src/nationalRoute/session-v2.test.js"
       - "src/nationalRoute/manifest-loader-v2.js"
-      - "src/nationalRoute/manifest-loader-v2.test.js"
+      - "src/nationalRoute/manifest-loader-v2.test.js scripts/build-national-route-review.test.js"
       - "package.json"
+      - "scripts/build-national-route-review.js"
+      - "scripts/build-national-route-review.test.js"
       - "src/nationalRoute/polyline6.js"
       - ".github/workflows/test-national-route-v2.yml"
   workflow_dispatch:

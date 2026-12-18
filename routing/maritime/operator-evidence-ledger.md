@@ -30,7 +30,7 @@ A route is not game-ready until all of the following are independently checked:
 | `10-kyuyu-karatsu-indoji` | Karatsu East–Iki (Indoji) | https://www.kyu-you.co.jp/whatsnew/detail/a2db69ad-17a9-4e83-9ae3-ffc28326510e | Operator's 2026-12-17 service notice states the route is scheduled to operate normally; current timetable linked from operator. |
 | `10-ariake-taira-nagasu` | Taira–Nagasu | https://www.ariake-ferry.com/route/ | Operator route page and FY2026 schedule information. |
 
-| `11-marix-kagoshima-amami-okinawa` | Kagoshima New Port–Naze–Kametoku–Wadomari–Yoron–Motobu–Naha | https://marixline.com/en/price_schedule/ | Operator timetable page displayed a 2026-12-20 Kagoshima departure and 2026-12-21 Naha arrival via the listed island terminals; the operator states Amami–Okinawa sailings alternate between Marix Line and Maruei Ferry. Check the actual operating company and timetable for each service date. |
+| `11-marix-kagoshima-amami-okinawa` | Kagoshima New Port–Naze–Kametoku–Wadomari–Yoron–Motobu–Naha | https://marixline.com/en/price_schedule/ and https://marixline.com/assets/library/286bb19c976cb5de3c14b193df05034c.pdf | The operator's 2026-11 to 2027-02 timetable shows both Kagoshima-to-Okinawa and Okinawa-to-Kagoshima terminal sequences with scheduled times; the operator states Amami–Okinawa sailings alternate between Marix Line and Maruei Ferry. Verify the actual operating company and sailing date. The PDF provides timetable/port-sequence evidence, not a redistributable ship track. |
 
 ## Published GTFS feed leads (geometry not yet inspected)
 

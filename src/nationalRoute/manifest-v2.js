@@ -171,7 +171,8 @@ export function validateNationalRouteManifestV2(manifest) {
       if (typeof leg.source?.provider !== 'string' ||
           !leg.source.provider.trim() ||
           typeof leg.source?.roadDatasetVersion !== 'string' ||
-          !leg.source.roadDatasetVersion.trim()) {
+          !leg.source.roadDatasetVersion.trim() ||
+          leg.source.roadDatasetVersion.trim().toLowerCase() === 'unknown') {
         throw new Error(`道路区間 ${leg.id} の道路データ出典が不足しています`);
       }
       totalRoadMeters += measured;

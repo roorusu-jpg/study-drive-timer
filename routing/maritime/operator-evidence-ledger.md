@@ -2,6 +2,8 @@
 
 Updated: 2026-12-18
 
+Additional official timetable check on 2026-12-18: Tsugaru Kaikyo Ferry's official Hakodate–Aomori page lists both directions and date-specific schedule notices; Marix Line's official timetable displays the Kagoshima–Amami–Okinawa terminal sequence. These confirm service candidates only, not game-ready ship geometry.
+
 This ledger records candidate routes whose service existence and port sequence are supported by an operator-controlled or port-authority source checked on 2026-12-17. It is **not** approval to add the route to the game.
 
 A route is not game-ready until all of the following are independently checked:
@@ -27,6 +29,8 @@ A route is not game-ready until all of the following are independently checked:
 | `08-oki-ferry-shichirui-saigo-dozen` | Shichirui–Saigo–Hishiura–Beppu | https://www.oki-kisen.co.jp/download/dl-timetable/178 | Oki Kisen route and 2026 timetable information. |
 | `10-kyuyu-karatsu-indoji` | Karatsu East–Iki (Indoji) | https://www.kyu-you.co.jp/whatsnew/detail/a2db69ad-17a9-4e83-9ae3-ffc28326510e | Operator's 2026-12-17 service notice states the route is scheduled to operate normally; current timetable linked from operator. |
 | `10-ariake-taira-nagasu` | Taira–Nagasu | https://www.ariake-ferry.com/route/ | Operator route page and FY2026 schedule information. |
+
+| `11-marix-kagoshima-amami-okinawa` | Kagoshima New Port–Naze–Kametoku–Wadomari–Yoron–Motobu–Naha | https://marixline.com/en/price_schedule/ | Operator timetable page displayed a 2026-12-20 Kagoshima departure and 2026-12-21 Naha arrival via the listed island terminals; the operator states Amami–Okinawa sailings alternate between Marix Line and Maruei Ferry. Check the actual operating company and timetable for each service date. |
 
 ## Published GTFS feed leads (geometry not yet inspected)
 

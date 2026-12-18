@@ -1386,3 +1386,33 @@ This is a municipality representative point only. It is **not** a verified passe
 - It preserves the road-leg geometry unchanged, retains the road-snap exception, marks the result research-only, and refuses repeated or ambiguous application.
 - Added automated tests for insertion order, count changes, repeat protection, ambiguous ordering and existing-edge protection.
 - This is a review-artifact correction only. It does not create port coordinates, ferry geometry, timetable durations, or a playable manifest.
+
+
+## Third official-source review: Tokyo Izu Islands and Oki Islands (2026-12-18)
+
+### Tokyo Izu Islands: dated operating-status evidence
+
+- The Tokyo Metropolitan Government UMISORA live operation-status page was checked for 2026-12-18. Its Toshima departures display:
+  - Tokai Kisen service 1220: Toshima → Niijima → Shikinejima → Kozushima.
+  - Shinshin Kisen service 1500: Toshima → Niijima → Shikinejima → Kozushima → Shimoda.
+  - Tokai Kisen service 2220: Toshima → Oshima → Tokyo Takeshiba.
+- Official live status page: https://www.islandaccess.metro.tokyo.lg.jp/en/traffic/toshima/
+- Official portal: https://www.islandaccess.metro.tokyo.lg.jp/en/
+- This is dated operating-status evidence for the displayed date, not a guarantee that the same calls occur every day or in both directions. Before creating any manifest leg, verify the exact travel date, the operator's full timetable, the actual arrival/departure port on each island, and port coordinates.
+- The UMISORA page also lists Shinshin Kisen and Tokai Kisen as separate operators. Do not merge their schedules into one continuous vessel journey; any operator change or port transfer must be represented explicitly.
+- The current itinerary must still include Toshima (13362) exactly once. The live service evidence supports Toshima as a served island, but does not itself fix the municipality visit order.
+
+### Oki Islands: official 2026 timetable and terminal mapping
+
+- Oki Kisen's official timetable page currently publishes the 2026 ferry/inter-island ferry timetable and the 2026 Rainbow Jet/inter-island timetable: https://www.oki-kisen.co.jp/download/dl-timetable/178
+- The official Oki Islands tourism access page identifies the municipality/terminal mapping:
+  - Okinoshima Town — Saigo Port.
+  - Nishinoshima Town — Beppu Port.
+  - Ama Town — Hishiura Port.
+  - Chibu Village — Kurii Port.
+  - Official page: https://visit-okiislands.e-oki.net/access/
+- The official tourism guide describes standard ferry connections from Shichirui or Sakaiminato to the Oki Islands, and inter-island ferries between the three Dōzen islands. It warns that timetables vary seasonally and that the fast ferry does not operate in winter.
+- An official service-alert page publishes example ordered calls for the revised schedule, including Sakaiminato → Kurii → Beppu → Hishiura → Saigo and the reverse direction via Dōgo/Dōzen: https://visit-okiislands.e-oki.net/features/14386/
+- Treat these as route-network, terminal-identity, and timetable-source evidence only. Before adding a ship leg, verify the exact effective date and direction against the downloadable 2026 timetable, identify the correct service for the chosen mainland port, and obtain licensed ship-path geometry or explicitly approved terminal-to-terminal schematic data.
+- No Oki or Tokyo Izu ferry geometry, schematic chord, or playable manifest leg was added by this review.
+

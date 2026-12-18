@@ -388,3 +388,31 @@ The unresolved pairs 33204→33211 (Tamano City → Bizen City) and 33211→2822
 - Himeshima, Osakikamijima and Kamijima have real ferry access candidates, but all require exact port nodes and separate road legs.
 - Several unresolved edges are plainly inland-to-inland road failures or invalid route-order jumps, not missing ferries.
 - No ship geometry, schematic chord, or production route data was added.
+
+
+## Seventh pair-by-pair review: Ariake Sea and Kyushu–Iki/ Tsushima timetable gate (2026-12-18)
+
+### Ariake Ferry: Taira (Unzen) ↔ Nagasu (Kumamoto)
+
+The operator's current route/timetable page confirms the scheduled ferry between **Taira Port Terminal** (Unzen City, Nagasaki) and **Nagasu Port Terminal** (Nagasu Town, Kumamoto), with an approximately **45-minute** crossing. The operator lists the ordinary timetable as valid through 2026-12-28, then 2027-01-04 through 2027-03-31; its extra-service timetable applies on 2026-12-29–12-31 and 2027-01-01–01-03. Source: https://www.ariake-ferry.com/route/ (checked 2026-12-18).
+
+This establishes an active, directionally bidirectional service and an official scheduled duration for the current date range. It is a **ship-leg candidate only**. Before acceptance:
+- identify the exact municipality visit order that requires this crossing;
+- create separate road legs to/from the named terminals;
+- verify terminal coordinates from an authoritative reusable source;
+- retain the operator timetable period and 45-minute duration;
+- use a two-point schematic port chord only if no reusable navigated geometry is available, and label its distance approximate.
+
+The official page gives terminal addresses: Taira Port Terminal, 2-28 Tsuchiguro-ko, Kunimi-cho, Unzen City, Nagasaki; Nagasu Port Terminal, 2168-25 Nagasu, Nagasu Town, Kumamoto. Address publication is not by itself a coordinate reuse license, so coordinates still require a documented source.
+
+### Kyushu Yusen: Iki and Tsushima network
+
+Kyushu Yusen's operator route page publishes its timetable period **2026-11-01 to 2027-03-31** and exposes official route, timetable, and terminal information for Hakata, Iki (Gonoura, Ashibe, and Indoji), and Tsushima (Izuhara and Hitakatsu). Source: https://www.kyu-you.co.jp/route/?vm=r (checked 2026-12-18).
+
+This confirms that the current winter timetable is available from the operator, but this review has **not yet transcribed the PDF's route-specific call sequence or exact sailing durations**. Do not assign a duration, terminal pair, or schematic chord from the route overview alone. The next acceptance step is to inspect the operator's 2026-11-01–2027-03-31 timetable PDF and match the actual sailing direction and port calls to the route's municipality order.
+
+### Decisions from this pass
+
+- Ariake Ferry is a strong current-season candidate with an operator-published 45-minute duration; it is not yet a manifest ship leg because port coordinate provenance and road access legs remain outstanding.
+- Kyushu Yusen's current winter timetable is located, but its individual route durations and ordered calls remain unverified in this pass.
+- No route geometry, port coordinates, or live manifest data were added. No unresolved municipality pair was silently reclassified.

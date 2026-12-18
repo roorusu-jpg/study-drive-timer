@@ -1,0 +1,47 @@
+name: Build verified terminal road connectors
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_path:
+        description: "Reviewed nodes and directed connectors JSON"
+        required: true
+        default: "routing/maritime/terminal-connector-input.json"
+      output_path:
+        description: "Output artifact path"
+        required: true
+        default: "data/road-geometry/terminal-connectors.json"
+
+permissions:
+  contents: read
+
+jobs:
+  connectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require ORS key
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: test -n "$ORS_API_KEY"
+      - name: Build road-only connectors
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+          ORS_MAX_REQUESTS: "200"
+          ORS_PAUSE_MS: "150"
+        run: node scripts/terminal-route-pipeline.mjs build-connectors "${{ inputs.input_path }}" "${{ inputs.output_path }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: national-terminal-road-connectors
+          path: |
+            ${{ inputs.output_path }}
+            ${{ inputs.output_path }}.checkpoint.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateTerminalRegistry, buildTerminalConnectors, buildReadyNationalRouteV2 } from './terminal-route-pipeline.mjs';
+
+const registry={schemaVersion:1,terminals:[{id:'a',name:'港A',municipalityId:'13103',operatorEvidenceUrl:'https://example.test',status:'candidate',coordinate:null,coordinateEvidence:null}]};
+const input={nodes:[{id:'v',nodeType:'municipality_visit',lat:35.65,lon:139.76},{id:'p',nodeType:'port',status:'verified',lat:35.65,lon:139.76,coordinateEvidence:{sourceUrl:'https://example.test/coords',license:'CC0'}}],connectors:[{id:'v-p',fromNodeId:'v',toNodeId:'p',transport:'road'}]};
+
+test('registry keeps candidate ports pending and strict mode fails closed',()=>{
+  assert.deepEqual(validateTerminalRegistry(registry),{terminalCount:1,verifiedCount:0,pendingCount:1});
+  assert.throws(()=>validateTerminalRegistry(registry,{strict:true}),/未確認/);
+});
+test('connector builder requests road-only geometry and checkpoints',async()=>{
+  let checkpoint;
+  const result=await buildTerminalConnectors(input,{apiKey:'test',pauseMs:0,fetchImpl:async(_u,o)=>{
+    assert.deepEqual(JSON.parse(o.body).options.avoid_features,['ferries']);
+    return {ok:true,json:async()=>({metadata:{engine:{graph_date:'test-date'}},features:[{geometry:{coordinates:[[139.76,35.65],[139.761,35.651]]}}]})};
+  },onCheckpoint:s=>{checkpoint=s;}});
+  assert.equal(result.completedCount,1); assert.equal(checkpoint.completed[0],'v-p');
+});
+test('connector builder refuses unverified port nodes',async()=>{
+  const bad=structuredClone(input); bad.nodes[1].status='candidate';
+  await assert.rejects(()=>buildTerminalConnectors(bad,{apiKey:'test',pauseMs:0}),/未検証/);
+});
+test('ready manifest gate refuses research-only data',()=>{
+  assert.throws(()=>buildReadyNationalRouteV2({status:'research_only'}),/status=ready/);
+});

@@ -180,8 +180,9 @@ def build_order(source, matrix_dir):
         "profile": "driving-car",
         "start": {
             "name": "東京駅", "lat": 35.6812, "lon": 139.7671,
-            "firstMunicipalityId": "13101", "firstMunicipalityName": by_id["13101"]["name"],
-            "note": "東京駅から千代田区の道路スナップ地点まで実道路経路を取得する"
+            "firstMunicipalityId": blocks[0]["segments"][0]["municipalityIds"][0],
+            "firstMunicipalityName": by_id[blocks[0]["segments"][0]["municipalityIds"][0]]["name"],
+            "note": "東京駅から指定された最初の訪問自治体まで実道路経路を取得する"
         },
         "municipalityCountOrdered": ordered_count,
         "prefectureOrder": [b["prefectureCode"] for b in blocks],

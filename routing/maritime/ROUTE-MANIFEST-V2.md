@@ -166,7 +166,7 @@ If an operator publishes seasonal or direction-specific schedules, record the se
 
 ## Migration boundary
 
-The current `src/nationalRoute/engine.js` validator is v1-shaped: it expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. Before UI integration, implement a separate v2 validator and adapt the playback engine to walk route nodes/legs while counting municipality visits independently. Keep the current national route feature disabled until that migration and the full route acceptance checks pass.
+The current `src/nationalRoute/engine.js` validator is v1-shaped: it expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. A separate validator now exists at `src/nationalRoute/manifest-v2.js`, with synthetic tests at `src/nationalRoute/manifest-v2.test.js`. It is intentionally not wired into the current playback UI. Before UI integration, adapt the playback engine to walk route nodes/legs while counting municipality visits independently. Keep the current national route feature disabled until that migration and the full route acceptance checks pass.
 
 ## Current research state
 

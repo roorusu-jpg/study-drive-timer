@@ -13,9 +13,12 @@ def fetch_feed(output_path,consumer_key=None,open_url=urlopen):
     if not key: raise ValueError('ODPT_CONSUMER_KEY is not set')
     url=BASE_URL+'?'+urlencode({'date':'current','acl:consumerKey':key})
     req=Request(url,headers={'User-Agent':'MOTION ferry GTFS research importer'})
-    with open_url(req,timeout=60) as response:
-        status=getattr(response,'status',200)
-        data=response.read()
+    try:
+        with open_url(req,timeout=60) as response:
+            status=getattr(response,'status',200)
+            data=response.read()
+    except Exception as exc:
+        raise RuntimeError('ODPT request failed ('+type(exc).__name__+'); check the configured key and feed availability') from None
     if status!=200: raise RuntimeError('ODPT returned HTTP '+str(status))
     if not zipfile.is_zipfile(BytesIO(data)): raise ValueError('ODPT response is not a valid ZIP feed')
     out=Path(output_path); out.parent.mkdir(parents=True,exist_ok=True); out.write_bytes(data)

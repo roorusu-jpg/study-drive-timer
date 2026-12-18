@@ -416,3 +416,42 @@ This confirms that the current winter timetable is available from the operator, 
 - Ariake Ferry is a strong current-season candidate with an operator-published 45-minute duration; it is not yet a manifest ship leg because port coordinate provenance and road access legs remain outstanding.
 - Kyushu Yusen's current winter timetable is located, but its individual route durations and ordered calls remain unverified in this pass.
 - No route geometry, port coordinates, or live manifest data were added. No unresolved municipality pair was silently reclassified.
+
+
+## Eighth pair-by-pair review: Kyushu Yusen Hakata–Iki–Tsushima and Karatsu–Iki (2026-12-18)
+
+The operator's official winter timetable PDF is published for **2026-11-01 through 2027-03-31**: https://www.kyu-you.co.jp/files/download/PdfFiles/3a5b7f8d-a255-43f8-8b6d-52c6b1f3b207/file . The operator route page links this period and warns that schedules may change: https://www.kyu-you.co.jp/route/?vm=r .
+
+### Hakata–Iki–Tsushima (Izuhara)
+
+The official timetable gives these representative basic-deployment calls:
+- Jetfoil 111: Hakata 08:00 → Gonoura (Iki) 09:10.
+- Jetfoil 113: Hakata 10:45 → Ashibe (Iki) 11:50, dep. 11:55 → Izuhara (Tsushima) 13:00.
+- Jetfoil 119: Hakata 15:45 → Gonoura 16:55.
+- Return Jetfoil 124: Izuhara 13:15 → Ashibe 14:20, dep. 14:25 → Hakata 15:30.
+- Ferry 212: Hakata 10:00 → Gonoura 12:20, dep. 12:35 → Izuhara 14:45.
+- Ferry 224: Izuhara 08:50 → Ashibe 11:05, dep. 11:15 → Hakata 13:25.
+- Ferry 411 / 421: Hakata 22:30 → Hitakatsu 03:25; Hitakatsu 16:00 → Hakata 20:55.
+
+These are scheduled calls, not continuous daily guarantees independent of the timetable calendar. The operator publishes special deployment periods, dock substitutions and date-specific changes; the selected route must preserve its applicable service calendar. The PDF also warns that arrival times are port-entry times and disembarkation takes additional time.
+
+### Karatsu East–Iki (Indoji)
+
+The official timetable lists:
+- Basic deployment: Karatsu East 08:40 → Indoji 10:25; 10:20 → 12:05; 13:20 → 15:05; 15:30 → 17:15; 18:20 → 20:05.
+- Reverse: Indoji 08:20 → Karatsu East 10:00; 10:50 → 12:30; 13:20 → 15:00; 15:30 → 17:10; 17:30 → 19:10.
+- Dock deployment periods have different times and vessels.
+
+### Route-design implications
+
+- Iki must be represented with its actual port choice: Gonoura, Ashibe, or Indoji are not interchangeable. Match the route's ordered arrival/departure port and municipality visit sequence.
+- Tsushima requires explicit terminal selection: Izuhara for the southern route and Hitakatsu for the northern route. Do not substitute one for the other.
+- Karatsu East–Indoji provides a distinct Iki access option; it is not a continuation of the Hakata–Iki–Izuhara sailing.
+- The published schedule provides official duration by subtracting each terminal's published departure/arrival times, but the correct selected date, direction, and deployment calendar must be stored with each candidate.
+- No municipality-to-municipality sea chord is approved. Port coordinates, source/license, terminal road access, and exact route-order matching remain outstanding.
+
+### Decisions from this pass
+
+- Current-season official call sequences and timetable times are now documented for Hakata–Iki–Izuhara, Hakata–Hitakatsu, and Karatsu East–Indoji.
+- These are verified service candidates, not yet v2 manifest ship legs.
+- No road gap was reclassified automatically, and no coordinates, geometry, or production data were added.

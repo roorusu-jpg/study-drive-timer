@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { validateTerminalRegistry, buildTerminalConnectors, buildReadyNationalRouteV2 } from './terminal-route-pipeline.mjs';
 
 const registry={schemaVersion:1,terminals:[{id:'a',name:'港A',municipalityId:'13103',operatorEvidenceUrl:'https://example.test',status:'candidate',coordinate:null,coordinateEvidence:null}]};
-const input={nodes:[{id:'v',nodeType:'municipality_visit',lat:35.65,lon:139.76},{id:'p',nodeType:'port',status:'verified',lat:35.65,lon:139.76,coordinateEvidence:{sourceUrl:'https://example.test/coords',license:'CC0'}}],connectors:[{id:'v-p',fromNodeId:'v',toNodeId:'p',transport:'road'}]};
+const input={nodes:[{id:'v',nodeType:'municipality_visit',lat:35.65,lon:139.76},{id:'p',nodeType:'port',status:'verified',lat:35.65,lon:139.76,coordinateEvidence:{sourceUrl:'https://example.test/coords',accessedOn:'2026-12-18',license:'CC0',attribution:'Test data'}}],connectors:[{id:'v-p',fromNodeId:'v',toNodeId:'p',transport:'road'}]};
 
 test('registry keeps candidate ports pending and strict mode fails closed',()=>{
   assert.deepEqual(validateTerminalRegistry(registry),{terminalCount:1,verifiedCount:0,pendingCount:1});

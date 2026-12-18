@@ -92,6 +92,16 @@ test('switches car to ship at a departure port and back to car at arrival port',
   assert.ok(Math.abs(state.position.lat - portB.lat) < 0.000001);
 });
 
+test('car distance stops at the departure port instead of advancing a ship leg', () => {
+  const route = manifest();
+  const state = createRoutePlaybackV2(route);
+  const next = advanceRouteDistanceV2(state, route, distance(road1) + distance(road2) + 500);
+  assert.equal(next.transportMode, 'ship');
+  assert.equal(next.legIndex, 2);
+  assert.equal(next.distanceAlongLegMeters, 0);
+  assert.ok(Math.abs(next.totalDistanceMeters - distance(road1) - distance(road2)) < 0.01);
+});
+
 test('schematic ferry follows official elapsed duration and awards approximate chord distance', () => {
   const route = manifest();
   let state = createRoutePlaybackV2(route);

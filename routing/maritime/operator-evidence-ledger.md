@@ -130,3 +130,70 @@ The Hokkaido code examples above are not all ferry legs. The route-order builder
 - Candidate services to investigate next: Wakkanai–Rebun/Rishiri and Esashi–Okushiri; exact current timetable and terminal evidence still required.
 - Blocked: all unidentified Hokkaido code endpoints and all unverified transfers.
 - No ferry geometry, schematic chord, or production route data was added by this review.
+
+
+## Second pair-by-pair review: Okinawa, Kagoshima, and Nagasaki (2026-12-18)
+
+This review resolves municipality identities against the MLIT administrative-code list and compares the failed adjacent pairs with published operator/official travel-guide route networks. A municipality representative point is not a port: even a valid service still needs a road-to-terminal leg and a verified berth coordinate.
+
+### Okinawa (17 unresolved pairs touching the 47xx code group)
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 47353→47208 | Tokashiki Village → Urasoe City | **Not a direct ferry leg.** Tokashiki ferries use Tomari Port in Naha; the road-side endpoint should be the correct Naha terminal, not Urasoe's municipal representative point. |
+| 47311→47315 | Onna Village → Ie Village | **Route-order artifact.** Ie Island service departs Motobu Port; Onna is not the mainland terminal. |
+| 47315→47308 | Ie Village → Motobu Town | **Supported service candidate.** Ie Village's ferry connects Ie Port and Motobu Port. Validate the correct port endpoints and current timetable. |
+| 47212→47354 | Tomigusuku City → Zamami Village | **Port-access correction required.** Zamami service departs Tomari Port in Naha; this is not a direct sailing from Tomigusuku. |
+| 47354→47355 | Zamami Village → Aguni Village | **No direct route established.** Both have Naha-area services, but the sources do not show a regular direct island-to-island sailing; return to the appropriate Naha terminal before continuing. |
+| 47355→47358 | Aguni Village → Kitadaito Village | **No direct route established.** These are separate Naha-area and Daito routes; do not draw a chord between them. |
+| 47358→47356 | Kitadaito Village → Tonaki Village | **Route-order artifact.** No direct service found in the reviewed official route list. |
+| 47356→47361 | Tonaki Village → Kumejima Town | **Supported service candidate.** The Kume Line lists Tonaki–Kumejima service. Confirm direction, timetable and the two terminal coordinates. |
+| 47361→47360 | Kumejima Town → Izena Village | **No direct route established.** Izena service uses Unten Port; Kumejima service uses its own island port. No direct crossing was found in the reviewed source. |
+| 47360→47359 | Izena Village → Iheya Village | **No direct route established.** Both services use Unten Port on Okinawa's main island, so a mainland port transfer/road leg is required unless an operator publishes a direct sailing. |
+| 47359→47214 | Iheya Village → Miyakojima City | **Route-order artifact.** No regular direct ferry route established. |
+| 47214→47375 | Miyakojima City → Tarama Village | **Supported service candidate.** The official Okinawa ferry guide lists Hirara Port–Tarama Port service. |
+| 47375→47207 | Tarama Village → Ishigaki City | **No regular direct ferry established** in the reviewed source. Do not infer a direct link from geographic proximity. |
+| 47207→47357 | Ishigaki City → Minamidaito Village | **Route-order artifact.** The reviewed route information does not show a direct service; Minamidaito's scheduled ship service is via Naha. |
+| 47357→47381 | Minamidaito Village → Taketomi Town | **No direct route established.** Minamidaito and Yaeyama services are separate networks. |
+| 47381→47382 | Taketomi Town → Yonaguni Town | **No direct regular ferry established.** Yaeyama ferry operators serve Taketomi from Ishigaki; Yonaguni is a separate long-distance service. |
+| 47382→46505 | Yonaguni Town → Yakushima Town | **Route-order artifact.** No direct service; these are separate remote-island networks. |
+
+Official route evidence: Okinawa's ferry guide lists Tokashiki/Zamami/Aka, Aguni, Daito, Ie, Iheya, Izena, Tonaki–Kumejima, Miyako–Tarama, and Ishigaki–Yaeyama services, and explicitly notes that there are no ferry routes between Okinawa Island and the Miyako/Ishigaki areas. Source: https://www.kotsu-okinawa.org/en/index_ferry.html . The official Okinawa tourism guide also lists Motobu–Ie, Unten–Iheya/Izena, and Miyako–Tarama: https://visitokinawajapan.com/plan-your-trip/getting-around-okinawa/ferries-between-islands/ .
+
+### Kagoshima and southern island chain
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 46505→46502 | Yakushima Town → Minamitane Town | **Supported service candidate.** Yakushima–Tanegashima service is listed by Yakushima Town and the Kagoshima travel guide. The exact sailing may call at different ports; use the current timetable. |
+| 46213→46220 | Nishinoomote City → Minamisatsuma City | **Route-order artifact.** No direct ferry service between these municipalities is established. |
+| 46201→46304 | Kagoshima City → Toshima Village | **Supported service candidate.** The official Kagoshima route list gives the Toshima route from Kagoshima via Kuchinoshima, Nakanoshima, Suwanosejima, Tairajima, Akusekijima, Kodakarajima and Takarajima. The actual terminal is Kagoshima Main Port South Pier, not the city representative point. |
+| 46304→46303 | Toshima Village → Mishima Village | **Separate route systems / no direct leg established.** Kagoshima Prefecture lists the Mishima route (Takeshima–Iojima–Kuroshima) separately from the Toshima route. Return to Kagoshima and use the correct route unless an operator confirms a through sailing. |
+| 46303→46529 | Mishima Village → Kikai Town | **Route-order artifact.** No direct service established in the reviewed operator/official route list. |
+| 46529→46222 | Kikai Town → Amami City | **Supported service candidate.** Amami Kaiun's Kikai route includes Kikaijima (Wan Port) and Naze Port on Amami Oshima. Verify current sailing days and direction. |
+| 46525→46531 | Setouchi Town → Amagi Town | **No direct service established.** These are different Amami islands; do not assume a direct crossing. |
+| 46532→46533 | Isen Town → Wadomari Town | **Potential route-order/port issue.** The Kagoshima route's scheduled ports include Tokunoshima (Kametoku) and Okinoerabu (Wadomari), but Isen is not the named terminal municipality for Kametoku Port. This pair must be rebuilt using exact port jurisdictions rather than municipality centers. |
+| 46533→43213 | Wadomari Town → Uki City | **Route-order artifact.** No direct service established; the Kagoshima–Amami–Okinawa route continues through Yoron and Okinawa, not Uki. |
+| 46534→46535 | China Town → Yoron Town | **No direct route established.** The official route information marks the China Port call on the Kikai route as suspended; the regular Kagoshima route calls at Yoron separately. Do not connect these towns directly. |
+| 46535→43213 | Yoron Town → Uki City | **Route-order artifact.** No direct service established; route should continue via Motobu/Naha or return through the verified scheduled port sequence. |
+
+Official evidence: Kagoshima Prefecture's route list distinguishes the Mishima, Toshima, Tanegashima/Yakushima, Amami/Okinawa, and Setouchi routes: https://www.pref.kagoshima.jp/ac08/pr/gaiyou/kotu/ship.html . Yakushima Town lists the Yakushima–Kagoshima and Yakushima–Tanegashima services: https://www.town.yakushima.kagoshima.jp/soshiki/kanko_machizukuri/kankosushin/kankosite_English/568.html . The current Marix Line timetable shows the Kagoshima–Naze–Kametoku–Wadomari–Yoron–Motobu–Naha sequence: https://marixline.com/en/price_schedule/ . The current route guide notes the China Port call is suspended: https://ferry-bon-voyage.com/en/route/ .
+
+### Nagasaki / Iki / Goto / Tsushima
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 42208→42210 | Matsuura City → Iki City | **No direct service established.** Iki's published access routes are via Hakata/Karatsu; the route builder must not draw a Matsuura–Iki chord. |
+| 42210→42383 | Iki City → Ojika Town | **No direct service established.** Iki and Ojika are served by different port networks; no direct scheduled sailing appears in the reviewed route lists. |
+| 42383→42411 | Ojika Town → Shinkamigoto Town | **Potential service candidate, exact route not yet validated.** Sasebo–Kamigoto schedules include Ojika and Kamigoto-area ports, but the exact direction, call sequence and terminal pair need operator timetable confirmation. |
+| 42411→42211 | Shinkamigoto Town → Goto City | **Service-network candidate.** Official Goto timetable information lists Kamigoto–Naru–Fukue routes; exact port-to-port sequence and current sailing day still need confirmation. |
+| 42211→42209 | Goto City → Tsushima City | **No direct service established.** Tsushima access is via Hakata and Iki; Goto services are separate. Return to the mainland/verified hub before continuing. |
+| 42209→40421 | Tsushima City → Fukuoka-area municipality | **Route-order artifact.** Tsushima's published ferry access is to Hakata Port; the route must use the actual Hakata terminal and a verified mainland road leg, not an arbitrary municipality endpoint. |
+
+Official evidence: Nagasaki's official visitors' guide describes Hakata–Iki/Tsushima and Nagasaki/Sasebo–Goto/Kamigoto services: https://www.discover-nagasaki.com/en/featured-topics/islands . The official Goto timetable lists Nagasaki–Goto, Sasebo–Kamigoto, Hakata–Goto, and Kamigoto–Naru–Fukue routes with operators and port sequences: https://goto-go.jp/en/timetable/?from=nagasaki-port .
+
+### Decision from this pass
+
+- Several Okinawa pairs are valid ferry-service candidates, but many adjacent draft pairs are **not** actual direct sailings. The correct graph needs terminal-based transfer legs, not municipality-center chords.
+- Kagoshima has distinct ferry networks (Mishima, Toshima, Yakushima/Tanegashima, Amami/Okinawa, Setouchi). The current draft incorrectly jumps between some of these networks.
+- Nagasaki's Iki, Tsushima and Goto routes must be routed through their published mainland/island port hubs; only the exact operator-confirmed subroutes should become ship legs.
+- No ferry geometry, schematic chord, timetable duration, or production route data was integrated by this review. All findings remain research-only pending terminal coordinate, seasonal timetable, duration and geometry-license checks.

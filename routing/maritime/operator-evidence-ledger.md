@@ -1,6 +1,6 @@
 # Ferry operator evidence ledger (research only)
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 This ledger records candidate routes whose service existence and port sequence are supported by an operator-controlled or port-authority source checked on 2026-12-17. It is **not** approval to add the route to the game.
 

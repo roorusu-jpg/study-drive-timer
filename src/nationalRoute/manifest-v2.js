@@ -11,6 +11,12 @@ const MIN_LON = 120;
 const MAX_LON = 155;
 const MAX_ENDPOINT_OFFSET_METERS = 1500;
 
+function validIsoDate(value) {
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function validPoint(point) {
   return point && Number.isFinite(point.lat) && Number.isFinite(point.lon) &&
     point.lat >= MIN_LAT && point.lat <= MAX_LAT &&
@@ -117,7 +123,7 @@ export function validateNationalRouteManifestV2(manifest) {
           !node.coordinateEvidence ||
           typeof node.coordinateEvidence.sourceUrl !== 'string' ||
           !node.coordinateEvidence.sourceUrl.startsWith('https://') ||
-          typeof node.coordinateEvidence.accessedOn !== 'string' ||
+          !validIsoDate(node.coordinateEvidence.accessedOn) ||
           typeof node.coordinateEvidence.license !== 'string' ||
           !node.coordinateEvidence.license.trim()) {
         throw new Error(`港ノード ${node.id} の所在地・根拠・ライセンス情報が不足しています`);
@@ -126,6 +132,7 @@ export function validateNationalRouteManifestV2(manifest) {
   }
 
   const expectedVisitNodes = manifest.visitOrder.map(id => visitNodeByMunicipality.get(id));
+  const legIds = new Set();
   const routeNodeSequence = [manifest.startLocation.id];
   const visitedNodes = [];
   let totalRoadMeters = 0;
@@ -134,9 +141,10 @@ export function validateNationalRouteManifestV2(manifest) {
 
   for (let index = 0; index < manifest.legs.length; index += 1) {
     const leg = manifest.legs[index];
-    if (!leg || typeof leg.id !== 'string' || !leg.id.trim()) {
-      throw new Error('ルート区間IDがありません');
+    if (!leg || typeof leg.id !== 'string' || !leg.id.trim() || legIds.has(leg.id)) {
+      throw new Error('ルート区間IDが空または重複しています');
     }
+    legIds.add(leg.id);
     const from = nodeById.get(leg.fromNodeId);
     const to = nodeById.get(leg.toNodeId);
     if (!from || !to || leg.fromNodeId === leg.toNodeId) {
@@ -175,8 +183,13 @@ export function validateNationalRouteManifestV2(manifest) {
           !leg.service || typeof leg.service.operator !== 'string' ||
           !leg.service.operator.trim() || typeof leg.service.direction !== 'string' ||
           !leg.service.direction.trim() || typeof leg.service.validFrom !== 'string' ||
-          typeof leg.service.validThrough !== 'string' ||
-          !leg.geometrySource || typeof leg.geometrySource.license !== 'string' ||
+          !validIsoDate(leg.service.validFrom) ||
+          !validIsoDate(leg.service.validThrough) ||
+          leg.service.validFrom > leg.service.validThrough ||
+          !leg.geometrySource || typeof leg.geometrySource.provider !== 'string' ||
+          !leg.geometrySource.provider.trim() ||
+          !validIsoDate(leg.geometrySource.accessedOn) ||
+          typeof leg.geometrySource.license !== 'string' ||
           !leg.geometrySource.license.trim()) {
         throw new Error(`船舶区間 ${leg.id} の港・運航・出典情報が不足しています`);
       }

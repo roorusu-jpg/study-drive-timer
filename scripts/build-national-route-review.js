@@ -11,6 +11,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { decodePolyline6 } from '../src/nationalRoute/polyline6.js';
 
+function prefectureRelation(fromId, toId) {
+  const fromCode = /^\\d{5}$/.test(fromId) ? fromId.slice(0, 2) : null;
+  const toCode = /^\\d{5}$/.test(toId) ? toId.slice(0, 2) : null;
+  if (!fromCode || !toCode) return 'unknown';
+  return fromCode === toCode ? 'same_prefecture' : 'cross_prefecture';
+}
+
 function endpointMap(legs, startLocation) {
   const points = new Map([[startLocation.id, { lat: startLocation.lat, lon: startLocation.lon }]]);
   for (const leg of legs) {
@@ -69,6 +76,7 @@ export function buildNationalRouteReviewBundle(source) {
       toNodeId: toId,
       status: 'requires_transfer_review',
       transport: 'unresolved',
+      prefectureRelation: prefectureRelation(fromId, toId),
       fromCoordinate: points.get(fromId) ?? null,
       toCoordinate: points.get(toId) ?? null,
       reason: gap.reason || '未解決理由がありません'
@@ -88,6 +96,11 @@ export function buildNationalRouteReviewBundle(source) {
     edgeCount: edges.length,
     roadEdgeCount: edges.filter(edge => edge.transport === 'road').length,
     unresolvedTransferCount: edges.filter(edge => edge.transport === 'unresolved').length,
+    transferReviewSummary: {
+      samePrefecture: edges.filter(edge => edge.transport === 'unresolved' && edge.prefectureRelation === 'same_prefecture').length,
+      crossPrefecture: edges.filter(edge => edge.transport === 'unresolved' && edge.prefectureRelation === 'cross_prefecture').length,
+      unknownPrefecture: edges.filter(edge => edge.transport === 'unresolved' && edge.prefectureRelation === 'unknown').length
+    },
     edges,
     unresolvedMunicipalities: source.unresolvedMunicipalities || [],
     limitations: [

@@ -72,3 +72,32 @@ test('does not silently replace a missing road or ferry connection', () => {
   input.transfers=[];
   assert.throws(()=>buildNationalRouteManifestV2(input),/道路区間または検証済み船便乗継がありません/);
 });
+
+
+test('rejects duplicate road connector IDs instead of silently overwriting one', () => {
+  const input = fixture();
+  input.roadConnectors.push({...input.roadConnectors[0]});
+  assert.throws(() => buildNationalRouteManifestV2(input), /重複/);
+});
+
+test('rejects a transfer plan that is also covered by a direct road leg', () => {
+  const input = fixture();
+  input.roadLegs.push(road('a-b-direct','13101','13102',[
+    pt(a.lat,a.lon),pt(b.lat,b.lon)
+  ]));
+  assert.throws(() => buildNationalRouteManifestV2(input), /重複指定/);
+});
+
+test('rejects unused connectors and stale transfers outside the visit order', () => {
+  const input = fixture();
+  input.roadConnectors.push(connector('unused','visit:13101','port:a',[
+    pt(a.lat,a.lon),pt(pA.lat,pA.lon)
+  ]));
+  assert.throws(() => buildNationalRouteManifestV2(input), /使われていない/);
+});
+
+test('rejects duplicate municipality IDs before building route nodes', () => {
+  const input = fixture();
+  input.municipalities.push({...input.municipalities[0]});
+  assert.throws(() => buildNationalRouteManifestV2(input), /自治体ID/);
+});

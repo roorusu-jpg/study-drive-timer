@@ -350,3 +350,41 @@ No Oki port coordinates or ship geometry have been added. Do not use municipalit
 - The six Northern Territories legacy codes are explicitly blocked from ordinary public route playback rather than assigned fictional ferry links.
 - Oki municipality code identities are corrected, and the official timetable reveals that the draft's centroid-to-centroid edges need to be replaced by terminal-based calls.
 - No ferry geometry, schematic chord, or production route data was integrated by this review.
+
+## Sixth pair-by-pair review: Himeshima, Osakikamijima, Kamijima, and inland road gaps (2026-12-18)
+
+### Himeshima / Oita
+
+The official MLIT remote-island overview identifies the Himeshima ferry route as **Kunisaki City (Imi Port) ↔ Himeshima Village**: https://www.mlit.go.jp/kokudoseisaku/chirit/kokudoseisaku_chirit_tk_000047.html . The unresolved pair is 44209 Bungotakada City → 44322 Himeshima Village. This is not a direct ferry from Bungotakada's representative point. It requires a road leg to Imi Port in Kunisaki City, then the scheduled ferry to Himeshima Port. Exact current operator timetable, terminal coordinates and geometry licensing still need validation.
+
+The following draft pair, 44322 Himeshima Village → 35215 Shunan City, is a **route-order artifact**. No direct Himeshima–Shunan sailing is established by the official route evidence. Return to Imi Port and continue by verified road/port connections; do not create a sea chord.
+
+### Osakikamijima / Hiroshima
+
+The Osakikamijima Town official access page (updated 2026-03-06) confirms regular ferry access from Takehara Port to Tarumi Port and Hakusui Port on Osakikamijima, and names the operators: https://www.town.osakikamijima.hiroshima.jp/soshiki/kikaku/1_1/951.html . The town's access guide states that the Takehara–Osakikamijima ferry takes approximately 30 minutes: https://kisland.town.osakikamijima.hiroshima.jp/access/ .
+
+- 34203→34431 (Takehara City → Osakikamijima Town) is a **supported ferry-service candidate**, but the actual graph must be road-to-Takehara Port → ship to Tarumi or Hakusui Port → road to the municipality visit node.
+- Do not use the old Takehara–Osakishimojima high-speed boat timetable as current evidence: the operator states that service was suspended from 2025-04-01. Source: https://habushosen.jp/timetable/timetable03 .
+- 34431→32203 (Osakikamijima Town → Izumo City) is a **route-order artifact**, not a direct ferry. Use a verified port on Osakikamijima, a published mainland connection, and road travel onward.
+
+### Kamijima / Imabari
+
+The official Kamijima access guide says the town is reached by ferry or high-speed boat from several mainland/island hubs, including Imabari Port; the Osakikamijima official access guide also lists the Imabari Port → Tenma (Kinoe) Port service to Osakikamijima, with an approximate 1 hour 10 minute crossing: https://kamijima.info/access/ and https://kisland.town.osakikamijima.hiroshima.jp/access/ .
+
+- 38202→38356 (Imabari City → Kamijima Town) is a **port-specific service candidate**, not a direct centroid-to-centroid edge. The endpoint must be an operator-confirmed Kamijima port such as the published Tenma (Kinoe) Port connection, and the exact operator, sailing direction, current timetable and port coordinates must be checked before acceptance.
+- The existence of local ferries and bridges within Kamijima does not justify a single municipality-centroid sea line.
+
+### Inland road-only failures: do not classify as ferries
+
+The unresolved pairs 33204→33211 (Tamano City → Bizen City) and 33211→28220 (Bizen City → Kasai City) connect mainland municipalities. The 2026 MLIT code list identifies these as Okayama and Hyogo municipalities, respectively: https://nlftp.mlit.go.jp/ksj/jpgis/codelist/AdminAreaCd.html . These should be treated as **road-network/snap diagnostics**, not ship candidates. Re-run point-to-road snapping or route through verified road-network waypoints; never fill them with straight-line geometry.
+
+### Oki approach corrections
+
+- 32505→32528 (Yoshika Town → Okinoshima Town) is a **route-order artifact**. Yoshika is inland; Oki Kisen's mainland terminals are Shichirui and Sakaiminato. Connect by road to an actual port before boarding.
+- 32528→31203 (Okinoshima Town → Kurayoshi City) is also a **route-order artifact**. Use the published Oki Kisen terminal (Shichirui or Sakaiminato) and then road travel; there is no evidence of a direct Oki–Kurayoshi sailing.
+
+### Decisions from this pass
+
+- Himeshima, Osakikamijima and Kamijima have real ferry access candidates, but all require exact port nodes and separate road legs.
+- Several unresolved edges are plainly inland-to-inland road failures or invalid route-order jumps, not missing ferries.
+- No ship geometry, schematic chord, or production route data was added.

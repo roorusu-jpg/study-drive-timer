@@ -976,3 +976,30 @@ This supports an operator/port-network candidate for Imabari→Kamijima, but not
 ### Decision
 
 Current operator evidence now gives exact Naoshima route terminals and sample scheduled durations, and a named multi-port Imabari–Kamijima access chain. It also confirms that some island services are passenger-only or may omit calls on specific dates. No route geometry, terminal coordinates, schematic chord, municipality order, playable manifest, or production data was changed.
+
+
+## Twentieth pair-by-pair review: Sado and Awashima terminal and winter timetable checks (2026-12-18)
+
+### Sado Kisen: Sado access is via Niigata or Naoetsu terminals
+
+Sado Kisen's official December 2026 timetable confirms:
+- Niigata Port ↔ Ryotsu Port (Sado): car ferry 2 hours 30 minutes; jetfoil 1 hour 7 minutes.
+- The December 1–31 operator timetable lists the seasonal departure sets separately for each vessel type and direction.
+- The official timetable also publishes a separate Naoetsu–Ogi route; do not substitute it for Niigata–Ryotsu without matching the actual visit order and sailing date.
+Sources: https://www.sadokisen.co.jp/en/reservation/timetables/ ; https://www.sadokisen.co.jp/reservation/timetables/?route=1 .
+
+### Awashima Kisen: current winter timetable exists, but exact sailing needs transcription
+
+Awashima Kisen's official timetable page currently publishes separate 2026 March–September and 2026 October–2027 February timetables for the Iwafune Port ↔ Awashima Port route. The page also states that freight/vehicle acceptance closes 20 minutes before departure. Source: https://awashimakisen.co.jp/schedule.html .
+The winter schedule is displayed as a downloadable timetable image/PDF on the operator page; this review has not yet transcribed the exact selected-day departures. Do not invent a daily frequency or crossing duration from the route listing alone.
+
+### Pair dispositions
+
+- 15342→15224 (Yahiko→Sado): **route-order artifact.** Road to Niigata Port or Naoetsu Port, then use the corresponding Sado Kisen route; there is no Yahiko–Sado direct sailing.
+- 15224→15307 (Sado→Seiro): **port-jurisdiction mismatch.** Sado Kisen arrives at Niigata Port in Niigata City (or Ogi at Naoetsu), not at Seiro Town. Replace the centroid edge with a verified terminal node and road travel.
+- 15307→15586 (Seiro→Awashimaura): **route-order artifact.** Awashima Line departs Iwafune Port in Murakami City, not Seiro. Route by road to Iwafune Port before boarding.
+- 15586→15212 (Awashimaura→Murakami): **supported service candidate.** The operator publishes a current winter 2026-10–2027-02 timetable for Iwafune–Awashima. Exact selected-day sailing and duration must be transcribed from the operator's schedule before manifest acceptance.
+
+### Decision
+
+Sado's current timetable durations and terminal choices are now grounded in the operator's official schedule. Awashima's current winter timetable is located, but its exact selected-day time has not been transcribed; keep the crossing as a candidate only. No terminal coordinates, ship geometry, schematic chord, municipality order, playable manifest, or production data was changed.

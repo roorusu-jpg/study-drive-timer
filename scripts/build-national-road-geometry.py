@@ -15,6 +15,34 @@ MAX_DIRECTIONS_REQUESTS = 250
 DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json"
 API_KEY_HEADER = "Authorization"
 
+# User-approved high-level itinerary: leave Tokyo for Chiba and Ibaraki,
+# traverse Pacific-side Tohoku to Hokkaido, return by a separately verified
+# ferry to Aomori, then continue down the Sea-of-Japan side.
+# These are prefecture codes; inter-prefecture sea transfers are NOT implied
+# by this ordering and must still be evidenced in the v2 terminal manifest.
+PREFERRED_PREFECTURE_SEQUENCE = [
+    "12", "08", "07", "04", "03", "02", "01",
+    "05", "06", "15", "16", "17", "18"
+]
+
+
+def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
+    """Apply the requested regional itinerary while retaining every prefecture once."""
+    codes = list(prefecture_codes)
+    if len(codes) != len(set(codes)):
+        raise ValueError("Duplicate prefecture codes in hub matrix")
+    index_by_code = {code: i for i, code in enumerate(codes)}
+    missing = [code for code in PREFERRED_PREFECTURE_SEQUENCE if code not in index_by_code]
+    if missing:
+        raise ValueError(f"Preferred itinerary prefectures missing from hub matrix: {missing}")
+    preferred = [index_by_code[code] for code in PREFERRED_PREFECTURE_SEQUENCE]
+    preferred_set = set(preferred)
+    remainder = [i for i in calculated_route if i not in preferred_set]
+    result = preferred + remainder
+    if len(result) != len(codes) or set(result) != set(range(len(codes))):
+        raise ValueError("Preferred itinerary did not preserve all prefectures exactly once")
+    return result
+
 
 def path_cost(path, matrix, return_to_start=False):
     total = 0.0
@@ -99,6 +127,9 @@ def build_order(source, matrix_dir):
     if not math.isfinite(hub_path_distance):
         raise ValueError("The closed prefecture loop has no valid road-matrix return path")
 
+    calculated_prefecture_route = list(prefecture_route)
+    prefecture_route = apply_preferred_prefecture_order(calculated_prefecture_route, hub_codes)
+
     blocks, ordered_count = [], 0
     for pref_index in prefecture_route:
         pref_code = hub_codes[pref_index]
@@ -154,7 +185,14 @@ def build_order(source, matrix_dir):
         },
         "municipalityCountOrdered": ordered_count,
         "prefectureOrder": [b["prefectureCode"] for b in blocks],
-        "prefectureHubMatrixCycleDistanceMeters": round(hub_path_distance, 1),
+        "prefectureHubMatrixCycleDistanceMeters": None,
+        "prefectureOrderPolicy": "user_preferred_regional_itinerary",
+        "prefectureOrderNotes": [
+            "Tokyo Station -> Chiba -> Ibaraki -> Pacific-side Tohoku (Fukushima, Miyagi, Iwate, Aomori) -> Hokkaido.",
+            "After Hokkaido, return to Aomori by a separately verified ferry transfer, then continue on the Sea-of-Japan side (Akita, Yamagata, Niigata, Toyama, Ishikawa, Fukui).",
+            "Prefecture order is a visit preference only; it does not assert that consecutive prefecture hubs are road-connected.",
+            "All sea crossings and road-disconnected components remain unresolved until terminal and service evidence is approved."
+        ],
         "prefectureBlocks": blocks,
         "unresolvedMunicipalities": source.get("unresolved", []),
         "limitations": [

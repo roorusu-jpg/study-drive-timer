@@ -1351,3 +1351,34 @@ Sources: https://www.islandaccess.metro.tokyo.lg.jp/en/ and https://www.islandac
 - The player's car stays at the departure terminal during ship mode; no vessel is treated as carrying the game car.
 
 This pass corrects the Izu chain topology and timetable gates in the research ledger only. It does not change ordered municipality IDs, route geometry, v2 manifest, production app data, UI, or Render deployment.
+
+
+## Twenty-eighth pair-by-pair review: restore Toshima Village to the national visit sequence
+
+The current route-order artifact contains 1,724 municipality IDs and places Niijima Village (13363) immediately before Oshima Town (13361), while Toshima Village (13362) is one of the three road-snap exceptions and is absent from the ordered list. This is a real coverage defect: Toshima is a municipality and has a documented scheduled passenger-ship connection.
+
+The Ministry of Land, Infrastructure, Transport and Tourism's island profile explicitly lists the route chain Tokyo (Takeshiba) – Oshima – Toshima – Niijima – Shikinejima – Kozushima, and separately lists Shimoda – Kozushima – Shikinejima – Niijima – Toshima – Shimoda. Source: https://www.mlit.go.jp/kokudoseisaku/chirit/kokudoseisaku_chirit_tk_000281.html .
+
+### Required order correction
+
+The current route traversal is in the reverse direction through this portion of the Izu chain. Insert Toshima Village (13362) between Niijima Village (13363) and Oshima Town (13361):
+
+- 13364 Kozushima → 13363 Niijima → **13362 Toshima** → 13361 Oshima.
+- Replace the single unresolved pair 13363→13361 with two separately unresolved pairs: 13363→13362 and 13362→13361.
+- Expected municipality visit count in the corrected review order: 1,725 at this stage. The two Hokkaido road-snap exceptions remain separate, so this is not yet the full 1,727-visit ready route.
+- Expected closed-loop edge count for this corrected 1,725-ID review order: 1,726.
+- Do not count Toshima as road-connected merely because the ferry service exists. The municipality remains a road-snap exception until the visit-point/port event model and terminal connectors are explicitly represented.
+
+### Coordinate distinction
+
+The Geoshape CODH 2020 census-boundary page reports a Toshima Village boundary centroid at 34.522332 N, 139.279138 E and states CC BY 4.0. Source: https://geoshape.ex.nii.ac.jp/ka/resource/13362.html .
+
+This is a municipality representative point only. It is **not** a verified passenger-ship berth, and must not be used as a port coordinate or as the endpoint of a ship leg. The coordinate may be considered for a municipality visit marker with the required attribution, subject to the project's dataset/version policy. Port coordinates still require their own terminal-level evidence and reuse review.
+
+### Implementation status
+
+- Added `scripts/insert-toshima-visit.mjs` to patch the road-review artifact in a controlled way.
+- The script requires exactly one existing unresolved 13363→13361 edge, inserts 13362 between the two municipalities, and replaces the old edge with two unresolved terminal/timetable-review edges.
+- It preserves the road-leg geometry unchanged, retains the road-snap exception, marks the result research-only, and refuses repeated or ambiguous application.
+- Added automated tests for insertion order, count changes, repeat protection, ambiguous ordering and existing-edge protection.
+- This is a review-artifact correction only. It does not create port coordinates, ferry geometry, timetable durations, or a playable manifest.

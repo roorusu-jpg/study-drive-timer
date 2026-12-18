@@ -52,6 +52,12 @@ The current frontend is a large React component in `src/App.jsx`; API routing is
 - Candidate routing tiles research: Queria publishes Japan routing PMTiles (~2.1 GB), but its published description focuses on isochrone/reachability calculations. Do not assume it supplies turn-by-turn route geometry until its spec/API is verified.
 - Attribution: preserve OpenStreetMap contributors attribution and comply with ODbL; preserve the MLIT source attribution and its dataset terms.
 
+## Transfer-gap review tooling (2026-12-18)
+- The non-playable review bundle now classifies unresolved municipality-to-municipality edges by the first two digits of the official five-digit municipality code: same-prefecture, cross-prefecture, or unknown.
+- This classification is only a triage aid. A same-prefecture edge is not automatically a ferry, and a cross-prefecture edge is not automatically a sea crossing.
+- The 75-gap geometry artifact generated before the latest 47-prefecture itinerary is stale for inter-prefecture edges. Its same-prefecture gaps are useful screening clues only; regenerate the road geometry against the new order before approving any transfer.
+- The route review bundle remains `research_only` and `playable: false` until every edge has verified road geometry or a validated terminal-based ship leg.
+
 ## Next engineering phase
 1. Acquire and process the official 2026 N03 source outside the browser; derive one canonical record per municipality code, retaining source metadata and explicitly handling Tokyo special wards and designated-city wards.
 2. Build a routable graph from a selected licensed road dataset. The route order must be based on graph reachability, not geographic nearest-neighbour straight-line distance.

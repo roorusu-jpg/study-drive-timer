@@ -1038,3 +1038,42 @@ The next Sado → Seiro edge must not depart from a Sado municipality centroid o
 - Therefore this is an implementation-ready transfer plan, not a resolved/playable v2 leg. The route remains research-only until the coordinate, road geometry, and geometry-license gates pass.
 
 No municipality order, route geometry, production data, current UI, or Render deployment was changed in this pass.
+
+
+## Twenty-second implementation pass: Wakkanai–Rishiri–Rebun transfer chain (2026-12-18)
+
+### Confirmed operator terminals and winter schedule
+
+Heart Land Ferry's official 2026 timetable confirms the November 1–December 31 sailing pattern:
+- Wakkanai Port → Kafuka Port (Rebun): 06:35–08:30 and 14:10–16:05 (1h55).
+- Wakkanai Port → Oshidomari Port (Rishiri): 06:55–08:35 and 14:00–15:40 (1h40).
+- Oshidomari Port → Kafuka Port: 16:00–16:45 (45 min); the reverse Kafuka → Oshidomari is 16:25–17:10.
+Official operator source: https://heartlandferry.jp/english/
+
+Terminal references:
+- Wakkanai Port Ferry Terminal: 2-7-1 Kaiun, Wakkanai City, Hokkaido.
+- Oshidomari Port Ferry Terminal: 235 Oshidomari Komachi, Rishirifuji-cho, Rishiri District, Hokkaido.
+- Kafuka Port Ferry Terminal: Kafuka, Rebun-cho, Rebun District, Hokkaido.
+Operator terminal listing: https://willer-travel.com/en/ferry/carrier/69.html . The operator's access guide also describes Wakkanai-to-Kafuka (1h55) and Kafuka-to-Oshidomari (45 min): https://www.heartlandferry.jp/wp/wp-content/uploads/2025/01/6ed126b528389c909995a8ed8cd099c8.pdf
+
+### Transfer-plan replacement
+
+For the draft municipality sequence that enters Rebun and Rishiri:
+1. Reach Wakkanai Port by verified car-road geometry.
+2. For Rebun, take Wakkanai → Kafuka (1h55), then drive from Kafuka to the Rebun municipality visit node.
+3. To reach Rishiri after Rebun, drive back to Kafuka and use Kafuka → Oshidomari (45 min) where the selected service-day timetable supports the sailing. Resume car mode at Oshidomari and drive to the Rishiri visit node.
+4. If the municipality order requires Rishiri before Rebun, use Wakkanai → Oshidomari (1h40), then Oshidomari → Kafuka (45 min) on the winter sailing pattern; do not draw a direct municipality-centroid edge.
+5. Return from the island terminal to Wakkanai only using a date-valid operator sailing, then continue the mainland road route.
+
+The actual winter schedule has a single island-to-island sailing each way, so the route builder must validate connection feasibility and waiting time rather than treating the chain as an always-available immediate transfer.
+
+### Acceptance status
+
+- Operator and exact terminal identities: supported by operator route/timetable and terminal directory.
+- Current 2026 winter sailing times and scheduled durations: verified from operator timetable.
+- Reusable terminal coordinate provenance/license: not yet accepted.
+- Road-only geometry to/from each port: not yet generated.
+- Ship line geometry or two-point schematic chord: not yet generated.
+- Thus this is a port-sequence implementation plan, not a playable v2 route. The route remains research-only until coordinate, road-geometry, and ship-geometry/license checks pass.
+
+No municipality order, geometry, production data, current UI, or Render deployment was changed.

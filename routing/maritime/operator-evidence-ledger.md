@@ -1287,3 +1287,67 @@ The official Suonada Ferry route is Tokuyama Port (Shunan City) ↔ Takedaizu Po
 - Exact terminal coordinates with reusable provenance/license, road-only connector geometry, and licensed ship geometry are still not accepted for these pairs.
 
 This pass classifies four sea-network pairs as terminal-based transfers and three apparent sea gaps as road-only routing failures or port-access issues. It does not modify municipality order, route geometry, manifest, production app, UI, or Render deployment.
+
+
+## Twenty-seventh pair-by-pair review: Tokyo mainland-to-Izu chain and island-to-island service corrections (2026-12-18)
+
+### Municipality identity and draft chain
+
+The unresolved road-graph sequence contains these Tokyo-area municipality IDs:
+- 13209 = Machida City (町田市)
+- 13364 = Kozushima Village (神津島村)
+- 13363 = Niijima Village (新島村)
+- 13361 = Oshima Town (大島町)
+- 13381 = Miyake Village (三宅村)
+- 13382 = Mikurajima Village (御蔵島村)
+- 13401 = Hachijo Town (八丈町)
+- 13402 = Aogashima Village (青ヶ島村)
+
+This sequence contains a mainland-to-island access transition, a direct Izu-chain ferry segment, a separate Oshima-to-Miyake network transfer, and a distinct Hachijojima–Aogashima operator. It must not be treated as seven arbitrary municipality-center sea chords.
+
+### Official Tokai Kisen winter timetable (2026-10-01 to 2027-04-04)
+
+Tokai Kisen's official English timetable page states that its published timetable applies July 1, 2026–April 4, 2027. The current PDF contains the winter schedule for October 1–April 4:
+https://www.tokaikisen.co.jp/en/time_price/guide/
+https://www.tokaikisen.co.jp/wordpress/wp-content/uploads/2026/08/d0cb91738f737fd5ca3757451963dce2.pdf
+
+The winter large passenger ship route is published as:
+- Tokyo Takeshiba departure 22:30.
+- Miyakejima arrival next day 05:00 / departure 05:10.
+- Mikurashima arrival 06:00 / departure 06:05.
+- Hachijojima arrival 08:55.
+- Reverse: Hachijojima departure 09:40; Mikurashima 12:35 / 12:40; Miyakejima 13:35 / 13:45; Tokyo arrival 19:50.
+This is a daily service in the winter timetable, subject to same-day operating status and weather.
+
+The separate Tokyo–Oshima/Toshima/Niijima/Shikinejima/Kozushima jetship timetable uses day codes and seasonal calendars. The winter PDF shows a Kozushima departure 12:50, Shikinejima 13:15/13:20, Niijima 13:30/13:35, Toshima 14:34/14:35, and Oshima 15:05 on the applicable service-day pattern. The exact calendar day code must be validated for the simulated date. Jetships are passenger services and are not vehicle-carrier ferries.
+Official schedule source: https://www.tokaikisen.co.jp/wordpress/wp-content/uploads/2026/08/d0cb91738f737fd5ca3757451963dce2.pdf .
+
+Tokyo Metropolitan Government's UMISORA operator directory confirms the operator network:
+- Tokai Kisen: Takeshiba ↔ Oshima, Toshima, Niijima, Shikinejima, Kozushima; and Takeshiba ↔ Miyakejima, Mikurashima, Hachijojima.
+- Shinshin Kisen: Shimoda ↔ Toshima, Niijima, Shikinejima, Kozushima.
+- Izu Shoto Kaihatsu: Hachijojima ↔ Aogashima.
+- Ferryboat Nishiki: Niijima ↔ Shikinejima.
+Sources: https://www.islandaccess.metro.tokyo.lg.jp/en/ and https://www.islandaccess.metro.tokyo.lg.jp/en/faq/101/ .
+
+### Revised pair dispositions
+
+| Draft pair | Municipality identity | Revised route treatment |
+| --- | --- | --- |
+| 13209→13364 | Machida City → Kozushima Village | **Mainland port access plus scheduled passenger ship.** Road-only route from the Machida visit point to Takeshiba Passenger Ship Terminal; then use a date-valid Tokai Kisen or Shinshin Kisen service calling at Kozushima. The road route does not end at the Kozushima centroid; the ship terminates at the operator's actual Kozushima berth. |
+| 13364→13363 | Kozushima Village → Niijima Village | **Scheduled island-chain service supported.** Tokai Kisen's winter timetable includes Kozushima → Shikinejima → Niijima on the applicable day-code service. The published sample is Kozushima 12:50, Shikinejima 13:15/13:20, Niijima 13:30/13:35. Validate the service-day calendar and terminal berth before use. |
+| 13363→13361 | Niijima Village → Oshima Town | **Scheduled service candidate supported, but day-code gated.** Tokai Kisen's reverse island-chain service includes Niijima → Toshima → Oshima. Use the actual service-day column and the correct Niijima/Oshima berths; do not assume a daily direct boat. |
+| 13361→13381 | Oshima Town → Miyake Village | **No direct scheduled Tokai Kisen island-to-island service established in the reviewed winter timetable.** Return from Oshima to Takeshiba or another verified mainland terminal on a date-valid service, use road geometry across the mainland to the Takeshiba departure terminal, then board the Tokyo–Miyakejima large passenger ship. Do not draw a direct Oshima–Miyake sea chord. |
+| 13381→13382 | Miyake Village → Mikurajima Village | **Daily through-route call supported.** The winter large passenger ship calls Miyakejima 05:00/05:10 then Mikurashima 06:00/06:05. Use the actual ports and daily service calendar. |
+| 13382→13401 | Mikurajima Village → Hachijo Town | **Daily through-route call supported.** The same winter service calls Mikurashima 06:00/06:05 and Hachijojima 08:55. Reverse service calls Hachijojima 09:40 and Mikurashima 12:35/12:40. |
+| 13401→13402 | Hachijo Town → Aogashima Village | **Separate small passenger-ship operator.** UMISORA identifies Izu Shoto Kaihatsu as the operator for Hachijojima–Aogashima. Tokai Kisen explicitly directs passengers to contact Izu Shoto Kaihatsu for its schedule; no fixed daily sailing time is inferred here. Select a date-valid service directly from the operator before adding the leg. |
+
+### Route-engine constraints and acceptance status
+
+- Tokai Kisen's large passenger ship and high-speed jetship are not interchangeable. The large passenger ship is the relevant winter service for Miyakejima/Mikurashima/Hachijojima; the jetship serves the northern Izu chain.
+- The northern chain's day-code calendar must be evaluated for each simulated date. A generic "daily" flag would be incorrect.
+- Hachijojima–Aogashima has a separate operator and a separately checked timetable; no departure time should be invented from the Tokai Kisen PDF.
+- Oshima→Miyakejima requires a mainland hub transfer in the reviewed timetable, not a direct island-to-island chord.
+- Road-to-port connectors, terminal coordinate provenance/license, and ship geometry/license have not yet been accepted. A port sequence alone is not a playable route.
+- The player's car stays at the departure terminal during ship mode; no vessel is treated as carrying the game car.
+
+This pass corrects the Izu chain topology and timetable gates in the research ledger only. It does not change ordered municipality IDs, route geometry, v2 manifest, production app data, UI, or Render deployment.

@@ -1077,3 +1077,58 @@ The actual winter schedule has a single island-to-island sailing each way, so th
 - Thus this is a port-sequence implementation plan, not a playable v2 route. The route remains research-only until coordinate, road-geometry, and ship-geometry/license checks pass.
 
 No municipality order, geometry, production data, current UI, or Render deployment was changed.
+
+
+## Twenty-third pair-by-pair review: Oki Islands current operator calls and inter-island links (2026-12-18)
+
+### Municipality code correction
+
+The 2026 municipality code list confirms:
+- 32525 = Ama Town (海士町)
+- 32526 = Nishinoshima Town (西ノ島町)
+- 32527 = Chibu Village (知夫村)
+- 32528 = Okinoshima Town (隠岐の島町)
+
+Source: https://nlftp.mlit.go.jp/ksj/gml/codelist/AdminAreaCd.html . Do not label 32527 as Okinoshima Town; that is 32528.
+
+### Oki Kisen: dated mainline ferry operation and calls
+
+The Oki Kisen official operating-status page checked on 2026-12-18 at 06:30 reports its conventional ferries (Oki, Kuniga, Shirashima) in regular operation; the Rainbow Jet fast ferry is in scheduled dry-dock suspension through 2027-02-28. Its 2026-12-18 timetable snapshot lists:
+- Shichirui Port (Matsue) departure 09:00, Saigo arrival 11:25, departure 12:00, Hishiura arrival 13:10 / departure 13:30, Beppu arrival 13:45.
+- Sakaiminato departure 14:10, Kurii arrival 16:35 / departure 16:40, Beppu arrival 17:10 / departure 17:20, then Saigo arrival 18:35. The table's Hishiura call is not given a clock time for this sailing, so do not invent one.
+- The operator explicitly states that an additional inter-island vessel service connects Beppu (Nishinoshima), Hishiura (Ama), and Kurii (Chibu), and can be used for transfers.
+
+Official dated source: https://www.oki-kisen.co.jp/situation/ .
+
+### Inter-island operator and current timetable evidence
+
+Oki Kanko's official page identifies two inter-island vessels, Isokaze and Ferry Dozen, serving the three Dozen islands and names the terminals:
+- Beppu Port (Nishinoshima Town)
+- Hishiura Port (Ama Town)
+- Kurii Port (Chibu Village)
+
+The same page links the 2026 Isokaze and Ferry Dozen timetables. Its current information describes Beppu–Hishiura as approximately 7 minutes and the journey to Chiburi Island as approximately 20 minutes; these are broad route descriptions, not substitutes for a selected sailing's exact departure/arrival times. A June 25, 2026 operator notice confirms the updated timetable was approved by the transport bureau. Sources:
+- https://www.okikankou.com/inter-island-ferry/
+- https://www.okikankou.com/2026/06/25/isokaze-dozen-change-timetable-2/
+- https://www.okikankou.com/2025/12/03/timetable-r8/
+
+### Pair dispositions
+
+| Draft pair | Municipality identity | Revised treatment |
+| --- | --- | --- |
+| 32201→32527 | Matsue City → Chibu Village | **Port-access correction and scheduled-service candidate.** Drive to a verified mainland terminal, then use the Oki Kisen sailing that actually calls at Kurii Port. The 2026-12-18 Sakaiminato sailing lists Kurii as a call; do not use a Matsue-centroid-to-Chibu-centroid chord. |
+| 32527→32526 | Chibu Village → Nishinoshima Town | **Supported inter-island service candidate.** Use Kurii Port → Beppu Port via the current Isokaze/Ferry Dozen schedule or a selected Oki Kisen sailing that serves both terminals. Confirm the chosen date, direction, and exact departure/arrival times. |
+| 32526→32525 | Nishinoshima Town → Ama Town | **Supported inter-island service candidate.** Use Beppu Port → Hishiura Port on the current inter-island service; do not assume a direct municipal-center connection. |
+| 32525→32206 | Ama Town → Yasugi City | **Mainland-return correction.** Return from Hishiura via a published Oki Kisen port call (or a verified connection through Beppu/Kurii) to Shichirui or Sakaiminato, then continue by road. There is no direct Hishiura–Yasugi sailing. |
+
+### Acceptance status and blockers
+
+- Municipality code identities and named port jurisdictions: verified from MLIT and operator sources.
+- Mainline ferry service and 2026-12-18 operating status/call snapshot: verified.
+- Inter-island operator and three-port network: verified; 2026 timetable is published, but the exact selected sailing for each desired direction still needs transcription and connection validation.
+- Terminal coordinates with reusable provenance/license: not yet accepted.
+- Road-only geometry from the mainland visit to the selected departure port, and from each island port to its municipality visit node: not yet generated.
+- Ship navigation geometry or approved schematic terminal chord: not yet generated.
+- Do not put the player's car aboard a ship; the game switches to ship mode at the port and resumes car mode after arrival.
+
+This is a terminal-based route plan, not a resolved/playable v2 transfer. No route order, geometry, production data, UI, or Render deployment was changed.

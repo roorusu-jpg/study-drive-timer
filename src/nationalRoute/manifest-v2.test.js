@@ -12,6 +12,18 @@ const roadB = [
   { lat: 34.7000, lon: 135.3000 },
   { lat: 34.7010, lon: 135.3010 }
 ];
+const roadVisitAToPortA = [
+  { lat: 35.6820, lon: 139.7700 },
+  { lat: 34.7000, lon: 135.3000 }
+];
+const roadPortBToVisitB = [
+  { lat: 34.6000, lon: 135.5000 },
+  { lat: 34.7010, lon: 135.3010 }
+];
+const roadVisitBToStart = [
+  { lat: 34.7010, lon: 135.3010 },
+  { lat: 35.6812, lon: 139.7671 }
+];
 const chord = [
   { lat: 34.7000, lon: 135.3000 },
   { lat: 34.6000, lon: 135.5000 }
@@ -49,7 +61,7 @@ function fixture() {
       },
       {
         id: 'road-2', fromNodeId: 'visit:A', toNodeId: 'port:A',
-        transport: 'road', geometry: roadA, distanceMeters: measurePolyline(roadA),
+        transport: 'road', geometry: roadVisitAToPortA, distanceMeters: measurePolyline(roadVisitAToPortA),
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       },
       {
@@ -67,12 +79,12 @@ function fixture() {
       },
       {
         id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
-        transport: 'road', geometry: roadB, distanceMeters: measurePolyline(roadB),
+        transport: 'road', geometry: roadPortBToVisitB, distanceMeters: measurePolyline(roadPortBToVisitB),
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       },
       {
         id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION',
-        transport: 'road', geometry: roadA, distanceMeters: measurePolyline(roadA),
+        transport: 'road', geometry: roadVisitBToStart, distanceMeters: measurePolyline(roadVisitBToStart),
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       }
     ]
@@ -136,4 +148,11 @@ test('rejects a route that visits municipalities in a different order', () => {
   const manifest = fixture();
   manifest.visitOrder = ['B', 'A'];
   assert.throws(() => validateNationalRouteManifestV2(manifest), /訪問順/);
+});
+
+
+test('rejects route geometry that does not reach its declared graph nodes', () => {
+  const manifest = fixture();
+  manifest.legs[1] = { ...manifest.legs[1], geometry: roadA };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /端点がノードから離れすぎています/);
 });

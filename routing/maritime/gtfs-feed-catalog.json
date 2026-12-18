@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "research_only",
+  "feeds": [
+    {
+      "id": "tokai-kisen-odpt-all-lines",
+      "operator": "東海汽船株式会社",
+      "feedId": "f-tokaikisen~alllines~jp",
+      "catalogUrl": "https://ckan.odpt.org/dataset/",
+      "currentFeedUrlTemplate": "https://api.odpt.org/api/v4/files/odpt/TokaiKisen/AllLines.zip?date=current&acl:consumerKey={ODPT_CONSUMER_KEY}",
+      "operatorUrl": "https://www.tokaikisen.co.jp/",
+      "license": "公共交通オープンデータ基本ライセンス（特定利用条件も要確認）",
+      "licenseUrl": "https://developer.odpt.org/terms/data_basic_license.html",
+      "authentication": "ODPT consumerKey required; never commit the key",
+      "status": "candidate_requires_credentials_and_terms_review",
+      "evidenceUrl": "https://www.transit.land/feeds/f-tokaikisen~alllines~jp"
+    }
+  ],
+  "catalogEvidence": "https://ckan.odpt.org/dataset/?_tags_limit=0&res_format=GTFS%2FGTFS-JP&tags=%E3%83%95%E3%82%A7%E3%83%AA%E3%83%BC-ferry",
+  "limitations": [
+    "The catalog lists multiple ferry GTFS feeds, but each feed has its own authentication and specific terms.",
+    "A feed's presence in a catalog does not itself grant reuse rights for coordinates or shapes.",
+    "No API credential is stored in this repository."
+  ]
+}

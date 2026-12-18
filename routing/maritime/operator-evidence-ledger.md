@@ -91,3 +91,42 @@ The completed road-only Directions build produced 75 unresolved adjacent transfe
 The Tokyo sequence in the draft includes 13209→13364→13363→13361→13381→13382→13401→13402→13421. The official Tokyo UMISORA sources above establish operator networks for several of these island municipalities, but the exact ordered sequence must be checked against each day's current sailing pattern and the correct terminal. Do not infer that a direct sailing exists between every adjacent pair merely because both islands appear on an operator network.
 
 The remaining 75 pairs are not all ferry legs. Some may be missing road connections, geographic data/snap problems, islands with no regular public ferry connection, or a route-order artifact. Each pair must be classified independently before it is added to the game. No new sea edge or straight-line chord is approved by this inventory.
+
+
+## First pair-by-pair review: Tokyo and Hokkaido (2026-12-18)
+
+This review uses the unresolved pair endpoints in `national-routed-legs-draft.json`, the MLIT administrative-code list, and operator-network evidence above. It is a route-order diagnosis, not approval to insert any sea edge.
+
+### Tokyo island chain
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 13209→13364 | Machida City → Kozushima Village | **Route-order artifact.** Machida is inland; this is not a direct ferry leg. The route must first reach a verified Tokyo/Shimoda port by road. |
+| 13364→13363→13361 | Kozushima → Niijima → Oshima | **Stop-order mismatch.** The Tokyo UMISORA/Tokai Kisen network includes these islands, but the draft runs in reverse relative to the commonly published Takeshiba outbound sequence and skips Toshima (13362). Do not assume a direct call pattern without the sailing-date timetable. |
+| 13361→13381→13382 | Oshima → Miyakejima → Mikurashima | **Needs timetable/port validation.** Both island groups appear in Tokai Kisen's network, but the exact sailing and stop order must be checked. |
+| 13401→13402 | Hachijojima → Aogashima | **Supported service candidate.** UMISORA lists Izu Shoto Kaihatsu for Hachijojima–Aogashima. Exact terminal, operating day, and duration still required. |
+| 13402→13421 | Aogashima → Ogasawara Village | **Route-order artifact.** The operator network evidence lists Aogashima service separately from the Ogasawara Kaiun Tokyo–Chichijima service; it does not establish an Aogashima–Ogasawara sailing. |
+| 13421→14203 | Ogasawara Village → Hiratsuka City | **Route-order artifact.** The verified Ogasawara service is Tokyo Takeshiba–Chichijima, not a direct crossing to Hiratsuka. The itinerary must return to the Tokyo terminal before continuing by road. |
+
+The official MLIT code list identifies 13361 as Oshima, 13362 as Toshima, 13363 as Niijima, 13364 as Kozushima, 13381 as Miyake, 13382 as Mikurashima, 13401 as Hachijo, 13402 as Aogashima, and 13421 as Ogasawara. Source: https://nlftp.mlit.go.jp/ksj/jpgis/codelist/AdminAreaCd.html . The code list is used here only to resolve municipality names; operator sources remain the authority for ferry service.
+
+### Hokkaido / northern Honshu sample
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 01516→01517 | Toyotomi Town → Rebun Town | **Not a direct municipality-to-municipality ferry.** Rebun access is via Wakkanai Port; add a road leg to the port and verify the current Wakkanai–Rebun timetable. |
+| 01517→01518 | Rebun Town → Rishiri Town | **Potential island-to-island service, timetable-dependent.** Do not assume every sailing calls both islands or that the route direction matches this order. |
+| 01519→01214 | Rishirifuji Town → Wakkanai City | **Ferry-service candidate.** Rishiri access is via Oshidomari Port and Wakkanai; terminal coordinates and current sailing duration still need verification. |
+| 01361→01367 | Esashi Town → Okushiri Town | **Ferry-service candidate.** This is consistent with the Esashi–Okushiri service corridor; validate the current operator timetable and exact port pair before adding. |
+| 01367→01362 | Okushiri Town → Kaminokuni Town | **Route-order artifact.** The Esashi–Okushiri service does not by itself establish an Okushiri–Kaminokuni direct sailing. Return to the mainland terminal and continue by road unless another current operator source proves otherwise. |
+| 02446→01216→01202→01484 | Hashikami Town → Ashibetsu City → Hakodate City → Haboro Town | **Likely route-order artifact / road graph issue.** These are not a single ferry chain. The direct Hashikami→Ashibetsu and Hakodate→Haboro jumps should be rebuilt as road-connected legs; do not fill them with sea chords. |
+| 01696→01697→01695→01699→03201 | Hokkaido code sequence → Morioka City | **Unresolved identity and geography check required.** The current public code-list page does not return these exact code strings in the same format. Keep all these edges blocked until the 2026 N03 feature records are matched exactly; no ferry assignment is made. |
+
+The Hokkaido code examples above are not all ferry legs. The route-order builder is currently connecting municipality representative points across disconnected road components, which can produce nonsensical direct jumps even where a real ferry exists nearby. The next correction should model **road-to-port → scheduled ship service → port-to-road** as separate legs, rather than connecting municipality centroids directly.
+
+### Decision
+
+- Confirmed from this pass: the Tokyo island chain contains several **route-order errors**, not simply missing ferry geometry.
+- Candidate services to investigate next: Wakkanai–Rebun/Rishiri and Esashi–Okushiri; exact current timetable and terminal evidence still required.
+- Blocked: all unidentified Hokkaido code endpoints and all unverified transfers.
+- No ferry geometry, schematic chord, or production route data was added by this review.

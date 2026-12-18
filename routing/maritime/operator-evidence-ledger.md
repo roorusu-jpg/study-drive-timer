@@ -589,3 +589,107 @@ The Okinawa Prefecture transport-information ferry index currently states:
 - Treat Okinawa main island / Kerama / nearby islands, Miyako, and Yaeyama as separate maritime components in the current candidate graph. Do not create schematic chords across Naha–Miyako or Miyako–Ishigaki; the current prefectural index explicitly says those ferry links do not exist.
 - For each route, the official schedule must be matched to the actual selected date and direction. A route-discovery index or today's operation status does not establish a year-round schedule.
 - These sources strengthen the evidence ledger only. They do not provide licensed port coordinates, road connector geometry, or the missing municipality-order proof. No unresolved transfer is reclassified and no v2 playable manifest is modified.
+
+
+## Twelfth review: complete inventory of 75 unresolved road-transfer edges (2026-12-18)
+
+### Scope
+
+This is the exact unresolvedTransfers array from resumable geometry workflow run 50183768904, artifact 17177186703. It contains 75 consecutive pairs from the current draft order, not 75 proven ferry crossings. The draft still has 1,650 road legs and 75 unresolved edges. Municipality codes are the original N03 identifiers; lookup references are MLIT N03 2026 (as of 2026-01-01), https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html and the municipality code table https://archive.bunka.go.jp/pdf/d24_bunka_city_code.pdf .
+
+### Exact pair inventory and preliminary disposition
+
+| # | From → to | Preliminary disposition |
+|---:|---|---|
+| 1 | 13209 → 13364 | Tokyo mainland → Kozushima; port access / visit-order correction. |
+| 2 | 13364 → 13363 | Kozushima → Niijima; Tokai Kisen service-chain candidate, verify direction/date. |
+| 3 | 13363 → 13361 | Niijima → Oshima; Izu island service-chain candidate, verify sailing. |
+| 4 | 13361 → 13381 | Oshima → Miyakejima; service-chain candidate, verify sailing. |
+| 5 | 13381 → 13382 | Miyakejima → Mikurajima; service-chain candidate, verify call order. |
+| 6 | 13382 → 13401 | Mikurajima → Hachijojima; service-chain candidate, verify sailing. |
+| 7 | 13401 → 13402 | Hachijojima → Aogashima; Aogashima service candidate, verify current schedule. |
+| 8 | 37206 → 37322 | Sanuki → Tonosho; no direct service established; likely order artifact. |
+| 9 | 37324 → 37364 | Shodoshima → Naoshima; no direct service established; likely order artifact. |
+| 10 | 38202 → 38356 | Imabari → Kamijima; ferry candidate; identify exact terminal pair. |
+| 11 | 47353 → 47208 | Tokashiki → Urasoe; use Tokashiki–Tomari Port ship leg plus road connector, not direct chord. |
+| 12 | 47311 → 47315 | Onna → Ie; no direct ferry; possible road-to-Motobu port + Ie ferry. |
+| 13 | 47315 → 47308 | Ie → Motobu; ferry candidate, exact terminal/timetable required. |
+| 14 | 47212 → 47354 | Tomigusuku → Zamami; likely order artifact; use Tomari Port access. |
+| 15 | 47354 → 47355 | Zamami → Aguni; no direct service established. |
+| 16 | 47355 → 47358 | Aguni → Kitadaito; no direct service established. |
+| 17 | 46505 → 46502 | Yakushima → Minamitane; Tanegashima/Yakushima service candidate; verify ports and schedule. |
+| 18 | 46213 → 46220 | Nishinoomote → Minamisatsuma; no direct service established. |
+| 19 | 46201 → 46304 | Kagoshima City → Toshima; Toshima ferry candidate; verify island call/date. |
+| 20 | 46304 → 46303 | Toshima → Mishima; separate routes/operators; no direct link established. |
+| 21 | 46303 → 46529 | Mishima → Kikaijima; no direct service established. |
+| 22 | 46529 → 46222 | Kikaijima → Amami City; operator schedule candidate; verify exact port/direction. |
+| 23 | 46525 → 46531 | Setouchi → Amagi; no direct service established. |
+| 24 | 46532 → 46533 | Isen → Wadomari; use verified Tokunoshima port + China Port only if sailing and both road connectors are confirmed. |
+| 25 | 42208 → 42210 | Matsuura → Iki; no direct service established; likely mainland hub needed. |
+| 26 | 42210 → 42383 | Iki → Ojika; no direct service established. |
+| 27 | 42383 → 42411 | Ojika → Shinkamigoto; ferry-network candidate; verify terminals/direction. |
+| 28 | 42411 → 42211 | Shinkamigoto → Goto City; ferry-network candidate; verify terminal pair/schedule. |
+| 29 | 44209 → 44322 | Bungotakada → Himeshima; ferry candidate via Himeshima Port and road connector. |
+| 30 | 34203 → 34431 | Takehara → Osakikamijima; ferry candidate; verify terminals/road access. |
+| 31 | 32201 → 32527 | Matsue → Chibu; Oki service candidate via Shichirui and Dozen terminal; port nodes required. |
+| 32 | 32527 → 32526 | Chibu → Nishinoshima; Dozen inter-island ferry candidate. |
+| 33 | 32526 → 32525 | Nishinoshima → Ama; Dozen inter-island ferry candidate. |
+| 34 | 32525 → 32206 | Ama → Yasugi; route-order artifact; use Dozen port to Shichirui/Sakaiminato + road. |
+| 35 | 15342 → 15224 | Yahiko → Sado; no direct ferry; Sado Kisen via Niigata or Naoetsu. |
+| 36 | 15224 → 15307 | Sado → Seiro; no direct ferry to Seiro; arrive Niigata City + road. |
+| 37 | 15307 → 15586 | Seiro → Awashimaura; no direct service; Awashima Line departs Iwafune Port, Murakami. |
+| 38 | 15586 → 15212 | Awashimaura → Murakami; Awashima Line candidate via Iwafune Port; verify schedule/access. |
+| 39 | 01516 → 01517 | Hokkaido road-network/order issue; not a sea transfer. |
+| 40 | 01517 → 01518 | Hokkaido road-network/order issue; not a sea transfer. |
+| 41 | 01519 → 01214 | Hokkaido road-network/order issue; verify codes and road graph first. |
+| 42 | 01361 → 01367 | Hokkaido road-network/order issue; not a sea transfer. |
+| 43 | 01367 → 01362 | Hokkaido road-network/order issue; not a sea transfer. |
+| 44 | 13402 → 13421 | Aogashima → Ogasawara; no direct service; order artifact. |
+| 45 | 13421 → 14203 | Ogasawara → Hiratsuka; no direct service; order artifact. |
+| 46 | 37364 → 39205 | Naoshima → Tosa; no direct service; order artifact. |
+| 47 | 38356 → 45208 | Kamijima → Saito; no direct service; order artifact. |
+| 48 | 45431 → 47353 | Misato → Tokashiki; no direct service; order artifact. |
+| 49 | 47358 → 47356 | Kitadaito → Tonaki; no direct service established. |
+| 50 | 47356 → 47361 | Tonaki → Kumejima; Kume Line candidate; confirm selected sailing calls at both ports. |
+| 51 | 47361 → 47360 | Kumejima → Izena; no direct service established. |
+| 52 | 47360 → 47359 | Izena → Iheya; no direct service established. |
+| 53 | 47359 → 47214 | Iheya → Miyakojima; no ferry link identified; separate components. |
+| 54 | 47214 → 47375 | Miyakojima → Tarama; Tarama Kaiun candidate; verify selected sailing/terminal. |
+| 55 | 47375 → 47207 | Tarama → Ishigaki; no direct service identified. |
+| 56 | 47207 → 47357 | Ishigaki → Minamidaito; no direct service established. |
+| 57 | 47357 → 47381 | Minamidaito → Taketomi; no direct service established. |
+| 58 | 47381 → 47382 | Taketomi → Yonaguni; no direct service established. |
+| 59 | 47382 → 46505 | Yonaguni → Yakushima; no direct service established. |
+| 60 | 46534 → 46535 | China (Okinoerabu) → Yoron; no direct service established; verify port-specific services. |
+| 61 | 46535 → 43213 | Yoron → Uki; no direct service; order artifact. |
+| 62 | 42211 → 42209 | Goto City → Tsushima; no direct service established. |
+| 63 | 42209 → 40421 | Tsushima → Keisen; no direct service; order artifact. |
+| 64 | 44322 → 35215 | Himeshima → Shunan; no direct service; order artifact. |
+| 65 | 34431 → 32203 | Osakikamijima → Izumo; no direct service; order artifact. |
+| 66 | 32505 → 32528 | Yoshika → Okinoshima; no direct service; order artifact. |
+| 67 | 32528 → 31203 | Okinoshima → Kurayoshi; Oki Kisen candidate to Shichirui/Sakaiminato + road connector; Kurayoshi is not the terminal. |
+| 68 | 33204 → 33211 | Tamano → Bizen; land-route/API or snap issue; solve with road geometry. |
+| 69 | 33211 → 28220 | Bizen → Kakogawa; land-route/API or snap issue; solve with road geometry. |
+| 70 | 02446 → 01216 | Aomori–Hokkaido; verify municipality names and exact terminals before considering a ferry + road transfer. |
+| 71 | 01202 → 01484 | Hokkaido road-network/order issue; verify municipality identity and road graph. |
+| 72 | 01484 → 01696 | Hokkaido / Northern Territories code review; do not infer access from proximity. |
+| 73 | 01697 → 01695 | Northern Territories-coded municipalities; no current public domestic ferry access established. |
+| 74 | 01695 → 01699 | Northern Territories-coded municipalities; no current public domestic ferry access established. |
+| 75 | 01699 → 03201 | Northern Territories → Iwate; no public domestic route established; order artifact. |
+
+### Audit result
+
+- These are not 75 ferry gaps. They comprise service candidates requiring terminal nodes, route-order artifacts, and land-only routing/snap failures.
+- Ferry-network candidates needing exact evidence include the Tokyo Izu islands, Yakushima/Tanegashima, Kagoshima–Toshima, Iki/Ojika/Goto region, Himeshima, Takehara–Osakikamijima, Oki Dozen/mainland, Awashima, Tonaki–Kumejima and Miyako–Tarama. Candidate status is not approval for a playable ship leg.
+- Previously identified route-order artifacts remain excluded: Sanuki–Tonosho, Shodoshima–Naoshima, Naoshima–Tosa, Kamijima–Saito, Misato–Tokashiki, Yahiko–Sado, Sado–Seiro and Seiro–Awashimaura.
+- Okinawa's disconnected components remain separate. The prefectural index states no ferry route connects Okinawa Island with the Miyako/Ishigaki area.
+- Hokkaido road-only failures and Northern Territories-coded pairs require a separate feasibility/scope decision. A road graph failure must never be converted into an invented sea route.
+- No edge was reclassified in the playable manifest. No port coordinates, ship geometry or durations were invented. The v2 manifest remains research-only.
+
+### Next gate
+
+1. Correct the visit order so island municipalities are reached from verified mainland hubs or actual inter-island sailings, not arbitrary centroid-to-centroid adjacency.
+2. Resolve land-only failures (#39–43, #68–69 and #71) using snap points and road graph coverage.
+3. Review Northern Territories / Hokkaido scope and public access for #70 and #72–75; do not claim physical visitability without lawful public access.
+4. For each ferry candidate, verify date, direction, exact terminals, coordinates and provenance, road connectors, official duration, and geometry/license before adding v2 ship legs.
+5. Keep every unresolved pair in review until it has an evidence-backed disposition.

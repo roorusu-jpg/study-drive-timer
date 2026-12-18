@@ -12,6 +12,9 @@ on:
       - "src/nationalRoute/engine-v2.test.js"
       - "src/nationalRoute/session-v2.js"
       - "src/nationalRoute/session-v2.test.js"
+      - "src/nationalRoute/manifest-loader-v2.js"
+      - "src/nationalRoute/manifest-loader-v2.test.js"
+      - "package.json"
       - "src/nationalRoute/polyline6.js"
       - ".github/workflows/test-national-route-v2.yml"
   workflow_dispatch:
@@ -29,5 +32,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Test v2 validator, playback engine, session lifecycle, and v1 compatibility
-        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js src/nationalRoute/engine-v2.test.js src/nationalRoute/session-v2.test.js
+      - name: Test v2 validator, playback engine, session lifecycle, manifest loader, and v1 compatibility
+        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js src/nationalRoute/engine-v2.test.js src/nationalRoute/session-v2.test.js src/nationalRoute/manifest-loader-v2.test.js

@@ -1,9 +1,6 @@
 name: Build national road geometry with ORS
 
 on:
-  push:
-    branches:
-      - rebuild/national-road-route-resumable
   workflow_dispatch:
     inputs:
       resume_from_run_id:
@@ -44,12 +41,12 @@ jobs:
           path: data/matrices
 
       - name: Restore previous route checkpoint
-        if: ${{ inputs.resume_from_run_id != '' || github.event_name == 'push' }}
+        if: ${{ inputs.resume_from_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
           name: national-road-geometry-checkpoint
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.resume_from_run_id || '50180741809' }}
+          run-id: ${{ inputs.resume_from_run_id }}
           github-token: ${{ github.token }}
           path: data/road-geometry
 

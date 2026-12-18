@@ -35,5 +35,7 @@ jobs:
         run: node --test scripts/terminal-route-pipeline.test.mjs
       - name: Run ferry GTFS importer tests
         run: python scripts/test-import-ferry-gtfs.py
+      - name: Run ODPT fetcher tests
+        run: python scripts/test-fetch-odpt-ferry-gtfs.py
       - name: Run complete project test suite
         run: npm test

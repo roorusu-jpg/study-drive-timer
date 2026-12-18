@@ -135,7 +135,8 @@ test('automatically pauses exactly at the 180-minute limit and discards over-lim
 test('schematic ferry uses official timetable time while the same rest clock advances', () => {
   const route = ferryManifest();
   let session = createDriveSessionV2(route, { driveLimitSeconds: 200 });
-  session = advanceDriveSessionV2(session, route, { elapsedSeconds: 5, travelledMeters: 5000 });
+  const toPortMeters = measurePolyline([start, { lat: 34.7000, lon: 135.3000 }]);
+  session = advanceDriveSessionV2(session, route, { elapsedSeconds: 5, travelledMeters: toPortMeters });
   assert.equal(session.routePlayback.transportMode, 'ship');
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 50, travelledMeters: 0 });
   assert.equal(session.drivingSeconds, 55);

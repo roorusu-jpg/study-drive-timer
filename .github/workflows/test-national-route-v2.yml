@@ -9,7 +9,7 @@ on:
       - "src/nationalRoute/manifest-v2.test.js"
       - "src/nationalRoute/engine.js"
       - "src/nationalRoute/engine-v2.js"
-      - "src/nationalRoute/engine-v2.test.js src/nationalRoute/session-v2.test.js"
+      - "src/nationalRoute/engine-v2.test.js"
       - "src/nationalRoute/session-v2.js"
       - "src/nationalRoute/session-v2.test.js"
       - "src/nationalRoute/polyline6.js"
@@ -30,4 +30,4 @@ jobs:
         with:
           node-version: "20"
       - name: Test v2 validator, playback engine, session lifecycle, and v1 compatibility
-        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js src/nationalRoute/engine-v2.test.js
+        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js src/nationalRoute/engine-v2.test.js src/nationalRoute/session-v2.test.js

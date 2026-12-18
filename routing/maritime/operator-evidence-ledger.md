@@ -1132,3 +1132,41 @@ The same page links the 2026 Isokaze and Ferry Dozen timetables. Its current inf
 - Do not put the player's car aboard a ship; the game switches to ship mode at the port and resumes car mode after arrival.
 
 This is a terminal-based route plan, not a resolved/playable v2 transfer. No route order, geometry, production data, UI, or Render deployment was changed.
+
+
+## Twenty-fourth implementation pass: Awashima winter timetable and port transfer (2026-12-18)
+
+### Official operator schedule located and cross-checked
+
+Awashima Kisen's official timetable page publishes a dedicated schedule for October 2026–February 2027, alongside the March–September 2026 schedule. The page also states that cargo/vehicle acceptance closes 20 minutes before departure. Official source: https://awashimakisen.co.jp/schedule.html .
+
+The winter timetable's date-specific pattern was cross-checked against the December 2026 sailing listing:
+- Iwafune Port → Awashima (Uchiura Port): 15:00–16:35 daily during the late-December pattern.
+- Awashima → Iwafune Port: 08:00–09:35 daily.
+- Additional sailings (for example, 10:15 from Iwafune and 12:45 from Awashima) operate only on specified weekdays in the timetable period; they must not be treated as daily.
+- The crossing duration is 1 hour 35 minutes.
+- The schedule changes by date and weekday. From December 29 through February 28, the listed basic pattern is one round trip per day; the selected game date must be checked against the exact timetable row and same-day operation notice.
+
+The official operator page is the schedule authority. The dated December sailing listing is a secondary cross-check, not a substitute for the operator timetable:
+- https://awashimakisen.co.jp/schedule.html
+- https://funeco.jp/ship/new-awashima/operation/
+
+### Transfer-plan correction for the unresolved Awashima pair
+
+For the road-draft pair 15586→15212 (Awashimaura Village → Murakami City):
+1. End the Awashimaura municipality visit at a verified point reachable by local road from Uchiura Port.
+2. Drive to Uchiura Port and switch from car mode to ship mode.
+3. Use the date-valid Awashima Kisen sailing Uchiura → Iwafune Port. In the December 29–February 28 base timetable, the published departure is 08:00 and arrival 09:35.
+4. Resume car mode at Iwafune Port and follow road-only geometry to the Murakami municipality visit node.
+5. For the reverse transfer, use a date-valid Iwafune → Uchiura sailing; the late-December base timetable lists 15:00–16:35. Do not assume the extra weekday sailings operate every day.
+
+### Acceptance status and blockers
+
+- Operator, route endpoints, winter timetable period, and 1h35 scheduled duration: supported by the official operator timetable and cross-checked against the December sailing listing.
+- Exact selected-date departure availability and same-day operational status: must be checked at runtime; weather and operator notices can cancel sailings.
+- Terminal coordinates with reusable provenance/license: not yet accepted.
+- Road-only geometry between Awashimaura visit point and Uchiura Port, and Iwafune Port and Murakami visit point: not yet generated.
+- Ship geometry or approved schematic two-terminal chord: not yet generated.
+- No municipality order, route geometry, manifest, production data, UI, or Render deployment was changed.
+
+This advances the Awashima transfer from an unverified service candidate to a timetable-supported terminal plan, but it is still not a resolved/playable v2 leg.

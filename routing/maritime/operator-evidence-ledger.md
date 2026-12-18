@@ -1003,3 +1003,38 @@ The winter schedule is displayed as a downloadable timetable image/PDF on the op
 ### Decision
 
 Sado's current timetable durations and terminal choices are now grounded in the operator's official schedule. Awashima's current winter timetable is located, but its exact selected-day time has not been transcribed; keep the crossing as a candidate only. No terminal coordinates, ship geometry, schematic chord, municipality order, playable manifest, or production data was changed.
+
+
+## Twenty-first implementation pass: Sado transfer plan with verified operator terminals (2026-12-18)
+
+### Terminal identities and operator timetable
+
+Sado Kisen's official terminal guides identify the actual terminals and addresses:
+- Niigata Port / Sado Kisen Terminal: 9-1 Bandaijima, Chuo-ku, Niigata City, Niigata 950-0078. https://www.sadokisen.co.jp/en/access-map/terminal-guide-niigata/
+- Ryotsu Port Terminal: 353 Ryotsuminato, Sado City, Niigata 952-0014. https://www.sadokisen.co.jp/en/access-map/terminal-guide-ryoutsu/
+
+For December 1–31, 2026, the official car-ferry timetable publishes:
+- Niigata → Ryotsu: 06:00–08:30, 09:25–11:55, 12:35–15:05, 16:05–18:35, 19:30–22:00.
+- Ryotsu → Niigata: 05:30–08:00, 09:15–11:45, 12:45–15:15, 16:05–18:35, 19:30–22:00.
+Official source: https://www.sadokisen.co.jp/en/reservation/timetables/
+
+### Transfer-plan replacement
+
+The old centroid-to-centroid edge for Yahiko Town (15342) → Sado City (15224) is rejected. The replacement plan is:
+1. Finish the Yahiko municipality visit node.
+2. Follow verified car-road geometry from that visit node to **Niigata Port / Sado Kisen Terminal**.
+3. Change to ship mode and sail **Niigata Port → Ryotsu Port** on a selected date-valid car-ferry departure. Use the official 2h30 scheduled duration; do not infer duration from chord distance.
+4. Resume car mode at **Ryotsu Port** and follow verified car-road geometry to the Sado City municipality visit node.
+5. Keep the ship chord distance approximate if detailed licensed ship geometry is unavailable; only use the two verified terminal coordinates, and record the published 2h30 duration separately.
+
+The next Sado → Seiro edge must not depart from a Sado municipality centroid or arrive at Seiro Town. The ferry returns to Niigata Port; only after arrival should the itinerary use mainland road geometry to reach the next municipality visit. This breaks the incorrect direct island-to-Seiro link.
+
+### Acceptance status and blockers
+
+- Operator, exact terminal names, terminal addresses, route direction, December timetable, and scheduled duration: **verified**.
+- Terminal coordinates suitable for a map node, with reusable coordinate provenance/license: **not yet accepted**. Addresses and terminal guide pages are not themselves a coordinate license.
+- Road-only geometry from Yahiko visit point to Niigata terminal and Ryotsu terminal to Sado visit point: **not yet generated**.
+- Ship geometry or approved schematic two-point chord: **not yet generated**.
+- Therefore this is an implementation-ready transfer plan, not a resolved/playable v2 leg. The route remains research-only until the coordinate, road geometry, and geometry-license gates pass.
+
+No municipality order, route geometry, production data, current UI, or Render deployment was changed in this pass.

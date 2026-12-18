@@ -157,7 +157,6 @@ This review resolves municipality identities against the MLIT administrative-cod
 | 47357→47381 | Minamidaito Village → Taketomi Town | **No direct route established.** Minamidaito and Yaeyama services are separate networks. |
 | 47381→47382 | Taketomi Town → Yonaguni Town | **No direct regular ferry established.** Yaeyama ferry operators serve Taketomi from Ishigaki; Yonaguni is a separate long-distance service. |
 | 47382→46505 | Yonaguni Town → Yakushima Town | **Route-order artifact.** No direct service; these are separate remote-island networks. |
-
 Official route evidence: Okinawa's ferry guide lists Tokashiki/Zamami/Aka, Aguni, Daito, Ie, Iheya, Izena, Tonaki–Kumejima, Miyako–Tarama, and Ishigaki–Yaeyama services, and explicitly notes that there are no ferry routes between Okinawa Island and the Miyako/Ishigaki areas. Source: https://www.kotsu-okinawa.org/en/index_ferry.html . The official Okinawa tourism guide also lists Motobu–Ie, Unten–Iheya/Izena, and Miyako–Tarama: https://visitokinawajapan.com/plan-your-trip/getting-around-okinawa/ferries-between-islands/ .
 
 ### Kagoshima and southern island chain
@@ -318,7 +317,6 @@ The 2026 MLIT administrative code list includes the following legacy municipalit
 The code names are confirmed by the MLIT administrative-code list: https://nlftp.mlit.go.jp/ksj/jpgis/codelist/AdminAreaCd.html . The Ministry of Foreign Affairs describes the Four Northern Islands as currently under Russian occupation, requests Japanese citizens not to enter except under the specified special frameworks, and its 2026 Diplomatic Bluebook states that the exchange/free-visit/grave-visit programs have not been conducted since 2020. Sources: https://www.mofa.go.jp/region/europe/russia/territory/index.html and https://www.mofa.go.jp/policy/other/bluebook/2026/en_html/chapter2/c020602.html .
 
 These six code records must **not** be connected by invented Japanese domestic ferry legs or treated as ordinary accessible stops in a continuous public-road/public-ferry route. Keep them explicitly blocked from normal route playback pending a deliberate product decision on how to represent the unresolved access/territorial status. Do not silently delete their source records or mark them visited.
-
 ### Oki Islands: correct the municipality identity and use the actual terminal sequence
 
 The current MLIT code list identifies:
@@ -477,7 +475,6 @@ Two operator-controlled timetable sources confirm the same broad terminal chain,
 A-Line's live service notices also warn that weather can cause port omission or alternate-port calls, notably Kame toku and Wadomari; a changed terminal may require a separate road transfer and must not be silently treated as the scheduled terminal. Source: https://www.aline-ferry.com/status/status-route/route-kagoshima/ .
 
 ### Amami Kaiun: Kagoshima–Kikai–Naze–Koniya–Hetono
-
 The operator's current schedule effective **2026-11-02** confirms a four-sailings-per-week pattern for the Amami/Kikai service:
 - Downbound island calls: Kikai 04:30 arrival / 05:00 departure; Naze 07:00 / 07:30; Koniya 09:40 / 10:00.
 - Upbound island calls: Hetono 15:10 / 15:30; Koniya 17:50 / 18:20; Naze 20:30 / 21:00.
@@ -637,8 +634,7 @@ This is the exact unresolvedTransfers array from resumable geometry workflow run
 | 34 | 32525 → 32206 | Ama → Yasugi; route-order artifact; use Dozen port to Shichirui/Sakaiminato + road. |
 | 35 | 15342 → 15224 | Yahiko → Sado; no direct ferry; Sado Kisen via Niigata or Naoetsu. |
 | 36 | 15224 → 15307 | Sado → Seiro; no direct ferry to Seiro; arrive Niigata City + road. |
-| 37 | 15307 → 15586 | Seiro → Awashimaura; no direct service; Awashima Line departs Iwafune Port, Murakami. |
-| 38 | 15586 → 15212 | Awashimaura → Murakami; Awashima Line candidate via Iwafune Port; verify schedule/access. |
+| 37 | 15307 → 15586 | Seiro → Awashimaura; no direct service; Awashima Line departs Iwafune Port, Murakami. || 38 | 15586 → 15212 | Awashimaura → Murakami; Awashima Line candidate via Iwafune Port; verify schedule/access. |
 | 39 | 01516 → 01517 | Hokkaido road-network/order issue; not a sea transfer. |
 | 40 | 01517 → 01518 | Hokkaido road-network/order issue; not a sea transfer. |
 | 41 | 01519 → 01214 | Hokkaido road-network/order issue; verify codes and road graph first. |
@@ -797,8 +793,7 @@ The operator's date-bounded timetable was inspected directly. It resolves the no
 - Return ship 2400: Hachijojima 09:40 → Mikurashima 12:35/12:40 → Miyakejima 13:35/13:45 → Tokyo 19:50.
 - The operator lists these services daily in the currently inspected timetable period. Weather/port conditions may still change the actual operation.
 
-**Shimoda alternate chain:**
-- Ferry Azalea has a separate Shimoda-based route. On the Tue/Fri/Sun pattern it calls Toshima → Niijima → Shikinejima → Kozushima; on Mon/Thu/Sat it runs in the reverse island order. This is an alternate mainland hub, not a direct connection from Oshima to Miyakejima.
+**Shimoda alternate chain:**- Ferry Azalea has a separate Shimoda-based route. On the Tue/Fri/Sun pattern it calls Toshima → Niijima → Shikinejima → Kozushima; on Mon/Thu/Sat it runs in the reverse island order. This is an alternate mainland hub, not a direct connection from Oshima to Miyakejima.
 - Source: same Tokai Kisen timetable URL above; operator's page identifies Shimoda service as Shinshin Kisen.
 
 ### Municipality-level visit order proposal
@@ -828,3 +823,55 @@ The Hahajima-maru timetable confirms that Chichijima–Hahajima is a separate sc
 - Exact selected date, vessel/service column, terminal berth coordinates, coordinates' provenance/license, road-to-port connectors, official duration and service-day validation are still required.
 - Keep ship-mode legs independent from car movement; the car does not ride aboard a ship.
 - No route order, road geometry, playable v2 manifest, production data, or Render deployment was changed by this review.
+
+## Sixteenth pair-by-pair review: Himeshima and Osakikamijima terminal access (2026-12-18)
+
+### Himeshima Village: Imi Port ↔ Himeshima Port
+
+Himeshima Village's official access and ferry-operation page was checked on 2026-12-18:
+https://www.himeshima.jp/access/
+
+The page confirms:
+- The public ferry connects **Imi Port (Kunisaki City)** and **Himeshima Port (Himeshima Village)**.
+- Published crossing duration: approximately **20 minutes**.
+- The published daily timetable lists 12 departures in each direction in the standard schedule.
+- The official note states that the 12th service is suspended from **December 1 through March 31**. Therefore, for the current 2026-12-18 date window, use the 11-service winter pattern; do not encode the 19:15 Himeshima / 19:45 Imi final pair.
+- The official page also provides the access path to Imi Port and states the port is in Kunisaki City. It lists vehicle ferry carriage, but the MOTION route model still treats the ship as a separate transport mode and does not carry the player's car aboard.
+
+The official page is authoritative for the service, terminal names, winter exception and 20-minute scheduled duration. It does **not** provide a reusable geospatial coordinate dataset or a license statement for terminal coordinates. No coordinates have been copied from third-party map aggregators.
+
+**Disposition of unresolved pair #29 (44209→44322):**
+- Keep the municipality-centroid edge rejected.
+- Correct shape: road from Bungotakada City to **Imi Port, Kunisaki City** → ship Imi Port to Himeshima Port (20 minutes, selected timetable date) → municipality visit node for Himeshima Village.
+- The reverse crossing is available as a separate scheduled direction if the final itinerary requires a return.
+- Before v2 manifest acceptance, obtain terminal coordinates from a source with documented reuse rights, validate the road connector to Imi Port, and select the timetable calendar/direction.
+- Pair #64 (44322→35215, Himeshima→Shunan) remains a route-order artifact. Return by ship to Imi Port, then continue over verified roads; no direct Himeshima–Shunan sailing is established.
+
+### Osakikamijima Town: Takehara Port ↔ Tarumi / Hakusui Ports
+
+The town's official access page, updated 2026-03-06, identifies the operating companies and confirms two distinct mainland routes:
+- Sanyo Shosen Group: Takehara–Tarumi route.
+- Osaki Kisen: Takehara–Hakusui route.
+- The town page explicitly says both Tarumi and Hakusui schedules are listed by the operators. Source:
+  https://www.town.osakikamijima.hiroshima.jp/soshiki/kikaku/1_1/951.html
+
+The town's official second regional public transport plan includes a marine-transport table based on the 2025-10-01 operating state: **32 round trips per day**, approximately **25 minutes Takehara–Tarumi** and **30 minutes Takehara–Hakusui**. It names Osaki Kisen and Sanyo Shosen as operators. Source:
+https://www.town.osakikamijima.hiroshima.jp/material/files/group/20/koutuukeikaku2.pdf
+
+These sources establish current route families and a recent published operating baseline, but the timetable PDF's marine-transport table is explicitly based on 2025-10-01; it is not a verified 2026-12-18 sailing calendar. Do not treat the 32 round trips or durations as a date-specific live timetable without checking the operator schedule.
+
+**Disposition of unresolved pair #30 (34203→34431):**
+- Keep the municipality-centroid edge rejected.
+- Correct shape: road to Takehara Port → selected scheduled sailing to either Tarumi Port or Hakusui Port → road connector to the municipality visit point.
+- Tarumi and Hakusui are distinct terminals and must remain separate nodes; do not merge their coordinates.
+- The town's official page also identifies other island routes, but they are not substitutes for the Takehara route unless the final route order selects them explicitly.
+- Before manifest acceptance, capture the exact operator timetable for the selected date and direction, verify terminal coordinates and coordinate licensing, and obtain the road connectors from the port to the municipality visit point.
+
+The old Takehara–Osakishimojima high-speed boat must remain excluded: Habu Shosen's operator page identifies the service as suspended from 2025-04-01. Source:
+https://habushosen.jp/timetable/timetable03
+
+### Updated decision
+
+- **Himeshima:** service, terminal pair, winter timetable exception and 20-minute duration confirmed by the village's official page. It is a strong ship-leg candidate, but terminal coordinate provenance and road connector remain open.
+- **Osakikamijima:** official route terminals and a 2025-10-01 operating baseline confirmed. A date-specific current timetable still needs direct operator verification.
+- Neither edge is added to the playable v2 manifest. No coordinates, ship geometry, schematic chord, municipality order, or production data was changed.

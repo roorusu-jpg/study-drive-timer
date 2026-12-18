@@ -65,6 +65,9 @@ function applyDistance(state, manifest, distanceMeters) {
 
 /** Creates a fresh playback at Tokyo Station (or the manifest's declared start). */
 export function createRoutePlaybackV2(manifest) {
+  if (manifest?.status !== 'ready') {
+    throw new Error('全国ルートは未完成のため、再生を開始できません');
+  }
   const summary = validateNationalRouteManifestV2(manifest);
   return {
     routeVersion: manifest.routeVersion,

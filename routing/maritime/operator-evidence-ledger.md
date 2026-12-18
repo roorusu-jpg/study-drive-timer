@@ -70,3 +70,24 @@ The Tokyo Metropolitan Government's UMISORA portal was rechecked on 2026-12-18. 
 Shikoku Kisen's official route page was also checked. It publishes route/timetable/boarding-area information for Uno–Naoshima, Takamatsu–Naoshima, and the Miyanoura (Naoshima)–Ieura (Teshima)–Inujima service. Source: https://shikokukisen.com/en-routes/ . These are service candidates only; verify terminal-to-municipality assignment and current sailing direction before using them in the route manifest.
 
 No ferry geometry or schematic port chord was integrated by this research update. Keep all candidates research-only until terminal coordinates, exact stop order, current operating status, scheduled duration, and geometry licensing are independently validated.
+
+## Road-draft unresolved-transfer inventory (run 50183768904)
+
+The completed road-only Directions build produced 75 unresolved adjacent transfers. The following prefecture-code prefix counts are a triage aid only (prefixes are the first two digits of the municipality code); they are not evidence that every pair is a ferry connection:
+
+| Prefecture code | Unresolved pairs |
+|---|---:|
+| 47 | 17 |
+| 46 | 10 |
+| 01 | 10 |
+| 13 | 9 |
+| 42 | 6 |
+| 32 | 6 |
+| 15 | 4 |
+| 37 | 3 |
+| 38, 44, 34, 33 | 2 each |
+| 45, 02 | 1 each |
+
+The Tokyo sequence in the draft includes 13209→13364→13363→13361→13381→13382→13401→13402→13421. The official Tokyo UMISORA sources above establish operator networks for several of these island municipalities, but the exact ordered sequence must be checked against each day's current sailing pattern and the correct terminal. Do not infer that a direct sailing exists between every adjacent pair merely because both islands appear on an operator network.
+
+The remaining 75 pairs are not all ferry legs. Some may be missing road connections, geographic data/snap problems, islands with no regular public ferry connection, or a route-order artifact. Each pair must be classified independently before it is added to the game. No new sea edge or straight-line chord is approved by this inventory.

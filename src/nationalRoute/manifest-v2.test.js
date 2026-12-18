@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { encodePolyline6 } from './polyline6.js';
+import { measurePolyline } from './engine.js';
+import { validateNationalRouteManifestV2 } from './manifest-v2.js';
+
+const roadA = [
+  { lat: 35.6812, lon: 139.7671 },
+  { lat: 35.6820, lon: 139.7700 }
+];
+const roadB = [
+  { lat: 34.7000, lon: 135.3000 },
+  { lat: 34.7010, lon: 135.3010 }
+];
+const chord = [
+  { lat: 34.7000, lon: 135.3000 },
+  { lat: 34.6000, lon: 135.5000 }
+];
+const portEvidence = {
+  sourceUrl: 'https://operator.example.test/port',
+  accessedOn: '2026-12-18',
+  license: 'Coordinates supplied for synthetic test only'
+};
+
+function fixture() {
+  return {
+    schemaVersion: 2,
+    routeVersion: 'synthetic-v2-test',
+    status: 'research_only',
+    startLocation: { id: 'TOKYO_STATION', name: 'Tokyo Station', lat: 35.6812, lon: 139.7671 },
+    municipalities: [
+      { id: 'A', name: 'A town', visitNodeId: 'visit:A' },
+      { id: 'B', name: 'B town', visitNodeId: 'visit:B' }
+    ],
+    visitOrder: ['A', 'B'],
+    routeNodes: [
+      { id: 'TOKYO_STATION', nodeType: 'start', lat: 35.6812, lon: 139.7671 },
+      { id: 'visit:A', nodeType: 'municipality_visit', municipalityId: 'A', lat: 35.6820, lon: 139.7700 },
+      { id: 'port:A', nodeType: 'port', name: 'Port A', municipalityId: 'A', lat: 34.7000, lon: 135.3000, coordinateEvidence: portEvidence },
+      { id: 'port:B', nodeType: 'port', name: 'Port B', municipalityId: 'B', lat: 34.6000, lon: 135.5000, coordinateEvidence: portEvidence },
+      { id: 'visit:B', nodeType: 'municipality_visit', municipalityId: 'B', lat: 34.7010, lon: 135.3010 }
+    ],
+    legs: [
+      {
+        id: 'road-1', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
+        transport: 'road', geometryPolyline6: encodePolyline6(roadA),
+        distanceMeters: measurePolyline(roadA),
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+      },
+      {
+        id: 'road-2', fromNodeId: 'visit:A', toNodeId: 'port:A',
+        transport: 'road', geometry: roadA, distanceMeters: measurePolyline(roadA),
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+      },
+      {
+        id: 'ship-1', fromNodeId: 'port:A', toNodeId: 'port:B',
+        transport: 'ship', shipRouteId: 'synthetic-service',
+        geometryType: 'schematic_port_chord', geometry: chord,
+        distanceMeters: measurePolyline(chord), scheduledDurationSeconds: 1800,
+        evidence: 'Synthetic fixture; not a real ferry service',
+        sourceUrl: 'https://operator.example.test/timetable',
+        service: {
+          operator: 'Synthetic Operator', direction: 'Port A to Port B',
+          validFrom: '2026-12-01', validThrough: '2027-03-31'
+        },
+        geometrySource: { provider: 'Synthetic test coordinates', license: 'Test-only' }
+      },
+      {
+        id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
+        transport: 'road', geometry: roadB, distanceMeters: measurePolyline(roadB),
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+      },
+      {
+        id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION',
+        transport: 'road', geometry: roadA, distanceMeters: measurePolyline(roadA),
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+      }
+    ]
+  };
+}
+
+test('validates a continuous terminal-based route while counting only municipality visits', () => {
+  const summary = validateNationalRouteManifestV2(fixture());
+  assert.equal(summary.schemaVersion, 2);
+  assert.equal(summary.municipalityCount, 2);
+  assert.equal(summary.portNodeCount, 2);
+  assert.equal(summary.legCount, 5);
+  assert.ok(summary.totalRoadMeters > 0);
+  assert.ok(summary.totalShipMeters > 0);
+  assert.equal(summary.totalScheduledShipSeconds, 1800);
+});
+
+test('rejects a missing municipality in visitOrder', () => {
+  const manifest = fixture();
+  manifest.visitOrder = ['A'];
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /訪問順/);
+});
+
+test('rejects a route leg disconnected from the previous port or road leg', () => {
+  const manifest = fixture();
+  manifest.legs[3] = { ...manifest.legs[3], fromNodeId: 'visit:A' };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /接続していません/);
+});
+
+test('rejects a ship leg whose endpoints are not both verified port nodes', () => {
+  const manifest = fixture();
+  manifest.legs[2] = { ...manifest.legs[2], toNodeId: 'visit:B' };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
+});
+
+test('rejects schematic chords without an official timetable duration', () => {
+  const manifest = fixture();
+  manifest.legs[2] = { ...manifest.legs[2], scheduledDurationSeconds: undefined };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /公式所要時間/);
+});
+
+test('rejects port coordinates without source and license provenance', () => {
+  const manifest = fixture();
+  manifest.routeNodes[2] = { ...manifest.routeNodes[2], coordinateEvidence: undefined };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /港ノード/);
+});
+
+test('rejects road geometry whose recorded distance does not match its shape', () => {
+  const manifest = fixture();
+  manifest.legs[0] = { ...manifest.legs[0], distanceMeters: 1 };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /距離と形状/);
+});
+
+test('rejects a route that does not return to the start node', () => {
+  const manifest = fixture();
+  manifest.legs[4] = { ...manifest.legs[4], toNodeId: 'visit:B' };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /帰着/);
+});
+
+test('rejects a route that visits municipalities in a different order', () => {
+  const manifest = fixture();
+  manifest.visitOrder = ['B', 'A'];
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /訪問順/);
+});

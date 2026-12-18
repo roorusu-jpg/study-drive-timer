@@ -45,11 +45,13 @@ export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_
     requests++;
     if(!res.ok) throw new Error('ORS HTTP '+res.status+': '+c.id);
     const data=await res.json(),coords=data?.features?.[0]?.geometry?.coordinates;
+    const roadDatasetVersion=data?.metadata?.engine?.graph_date;
     if(!Array.isArray(coords)||coords.length<2) throw new Error('道路形状なし: '+c.id);
+    if(typeof roadDatasetVersion!=='string'||!roadDatasetVersion.trim()||roadDatasetVersion.trim().toLowerCase()==='unknown') throw new Error('ORSの道路グラフ版が取得できません: '+c.id);
     const geometry=coords.map(([lon,lat])=>({lat,lon}));
     if(!geometry.every(validPoint)||haversineMeters(from,geometry[0])>1500||haversineMeters(to,geometry.at(-1))>1500) throw new Error('道路端点の座標/吸着距離が不正: '+c.id);
     const distanceMeters=measurePolyline(geometry);
-    results.push({id:c.id,fromNodeId:from.id,toNodeId:to.id,transport:'road',distanceMeters:Math.round(distanceMeters*100)/100,geometryPolyline6:encodePolyline6(geometry),source:{provider:'openrouteservice',roadDatasetVersion:data?.metadata?.engine?.graph_date||'unknown',avoidFeatures:['ferries']}});
+    results.push({id:c.id,fromNodeId:from.id,toNodeId:to.id,transport:'road',distanceMeters:Math.round(distanceMeters*100)/100,geometryPolyline6:encodePolyline6(geometry),source:{provider:'openrouteservice',roadDatasetVersion,avoidFeatures:['ferries']}});
     completed.add(c.id);
     await onCheckpoint({fingerprint,completed:[...completed],results});
     if(pauseMs) await new Promise(r=>setTimeout(r,pauseMs));

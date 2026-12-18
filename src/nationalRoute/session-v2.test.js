@@ -20,7 +20,7 @@ function roadManifest() {
   return {
     schemaVersion: 2,
     routeVersion: 'session-test-road',
-    status: 'research_only',
+    status: 'ready',
     startLocation: { id: 'TOKYO_STATION', name: 'Tokyo Station', ...start },
     municipalities: [{ id: 'A', name: 'A', visitNodeId: 'visit:A' }],
     visitOrder: ['A'],
@@ -51,7 +51,7 @@ function ferryManifest() {
   return {
     schemaVersion: 2,
     routeVersion: 'session-test-ferry',
-    status: 'research_only',
+    status: 'ready',
     startLocation: { id: 'TOKYO_STATION', name: 'Tokyo Station', ...start },
     municipalities: [{ id: 'A', name: 'A', visitNodeId: 'visit:A' }],
     visitOrder: ['A'],

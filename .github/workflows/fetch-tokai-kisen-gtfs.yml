@@ -1,0 +1,36 @@
+name: Fetch Tokai Kisen GTFS research feed
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_path:
+        description: "Artifact path for the current GTFS ZIP"
+        required: true
+        default: "data/feeds/tokai-kisen-current.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require ODPT consumer key
+        env:
+          ODPT_CONSUMER_KEY: ${{ secrets.ODPT_CONSUMER_KEY }}
+        run: test -n "$ODPT_CONSUMER_KEY"
+      - name: Fetch current ferry GTFS
+        env:
+          ODPT_CONSUMER_KEY: ${{ secrets.ODPT_CONSUMER_KEY }}
+        run: python scripts/fetch-odpt-ferry-gtfs.py "${{ inputs.output_path }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tokai-kisen-gtfs-research
+          path: ${{ inputs.output_path }}
+          retention-days: 7

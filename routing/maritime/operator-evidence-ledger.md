@@ -942,3 +942,37 @@ The operator's status page checked on 2026-12-18 reported **all Okushiri route s
 ### Decision
 
 The Hokkaido ferry services are now supported by operator timetables, but route acceptance still requires terminal-coordinate provenance, road-to-terminal geometry, the selected sailing calendar, and a licensed ship geometry or permitted schematic terminal chord. The Okushiri example confirms that live operating status must be represented independently. No route geometry, port coordinates, schematic chord, municipality order, playable manifest, or production data was changed.
+
+
+## Nineteenth pair-by-pair review: Seto Inland Sea terminal routes and current Shikoku Kisen services (2026-12-18)
+
+### Naoshima / Teshima / Inujima: current operator route pages
+
+Shikoku Kisen's official route pages currently publish separate passenger and ferry services:
+- Uno Port ↔ Miyanoura Port (Naoshima): regular ferry, approximately 20 minutes; vehicle carriage is listed.
+- Uno Port ↔ Honmura Port (Naoshima): passenger boat, approximately 20 minutes.
+- Takamatsu Port ↔ Miyanoura Port (Naoshima): regular ferry, approximately 50 minutes outbound and 60 minutes return in the currently displayed schedule.
+- Miyanoura Port (Naoshima) ↔ Ieura Port (Teshima) ↔ Inujima: express passenger service; the 2026-12-18 operation page reported no Inujima call that day because the Inujima Seirensho Museum was closed. Miyanoura–Ieura is approximately 22 minutes.
+- Uno Port ↔ Seto Port (Naoshima) is not available to general passengers; exclude it from a normal passenger route.
+Sources: https://shikokukisen.com/en-routes/ ; https://shikokukisen.com/uno-miyanoura-ferry-unko/ ; https://shikokukisen.com/uno-honmura-passenger-unko/ ; https://shikokukisen.com/takamatsu-miyanoura-ferry-unko/ ; https://shikokukisen.com/miyanoura-ieura-inujima-express-unko/ .
+
+The operator's notices also show that a service may be suspended or an intermediate call omitted on a specific day due to weather or facility closure. Keep the route's scheduled call pattern and same-day operating status separate.
+
+### Kamijima / Imabari access
+
+Kamijima Town's official regional transport material describes an Imabari-side route to Yuge Port via named intermediate ports, including Tomoura (Oshima), Kiura (Hakatajima), Iwagi Port, Sashima Port and other local terminals. It also identifies a separate short ferry between Kamiyuge Port and Karo-to Port on Innoshima, and states that the Yumesima Kaido bridges connect Yuge, Sashima, Ikina and Iwagi for road travel. Source: https://www.town.kamijima.lg.jp/uploaded/life/25530_98046_misc.pdf .
+This supports an operator/port-network candidate for Imabari→Kamijima, but not a single direct centroid-to-centroid crossing. The final route must select the exact port call, current timetable, and road-accessible island chain.
+
+### Pair dispositions
+
+- 37206→37322 (Sanuki→Tonosho): no direct service established. Use the actual Takamatsu or another published Shodoshima terminal and road access; do not use a Sanuki-centroid sea chord.
+- 37324→37364 (Shodoshima→Naoshima): no direct sailing established by the current operator route list. Connect through a published mainland hub/port; do not infer a direct island crossing.
+- 38202→38356 (Imabari→Kamijima): scheduled port-network candidate via the actual intermediate ports to Yuge or another town terminal. Exact sailing and selected terminal sequence still need current operator timetable verification.
+- 37364→39205 (Naoshima→Tosa): route-order artifact; use Uno/Takamatsu and verified mainland roads, not a direct ferry.
+- 38356→45208 (Kamijima→Miyazaki): route-order artifact; no direct sailing established.
+- 45431→47353 (Miyazaki-side municipality→Tokashiki): route-order artifact; Tokashiki access is via Naha Tomari Port, so the national route must use mainland road/port access and a separate Okinawa ferry service.
+- 34431→32203 (Osakikamijima→Hamada): route-order artifact. Use a verified Takehara-side terminal and mainland road network; no direct Osakikamijima–Hamada sailing is established.
+
+### Decision
+
+Current operator evidence now gives exact Naoshima route terminals and sample scheduled durations, and a named multi-port Imabari–Kamijima access chain. It also confirms that some island services are passenger-only or may omit calls on specific dates. No route geometry, terminal coordinates, schematic chord, municipality order, playable manifest, or production data was changed.

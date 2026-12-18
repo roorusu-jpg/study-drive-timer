@@ -1,0 +1,29 @@
+name: Test national route manifest v2
+
+on:
+  push:
+    branches:
+      - rebuild/national-road-route-resumable
+    paths:
+      - "src/nationalRoute/manifest-v2.js"
+      - "src/nationalRoute/manifest-v2.test.js"
+      - "src/nationalRoute/engine.js"
+      - "src/nationalRoute/polyline6.js"
+      - ".github/workflows/test-national-route-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-v2-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Test v2 validator and existing v1 engine compatibility
+        run: node --test src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine.test.js

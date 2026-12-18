@@ -30,7 +30,7 @@ function manifest() {
   return {
     schemaVersion: 2,
     routeVersion: 'playback-v2-test',
-    status: 'research_only',
+    status: 'ready',
     startLocation: { id: 'TOKYO_STATION', name: 'Tokyo Station', ...start },
     municipalities: [
       { id: 'A', name: 'A', visitNodeId: 'visit:A' },
@@ -139,4 +139,11 @@ test('rejects negative movement and mismatched route versions', () => {
   assert.throws(() => advanceRouteDistanceV2(state, route, -1), /0以上/);
   assert.throws(() => advanceSchematicShipTimeV2(state, route, -1), /0以上/);
   assert.throws(() => advanceRouteDistanceV2({ ...state, routeVersion: 'other' }, route, 1), /一致しません/);
+});
+
+
+test('refuses to start playback from a research-only manifest', () => {
+  const draft = manifest();
+  draft.status = 'research_only';
+  assert.throws(() => createRoutePlaybackV2(draft), /未完成/);
 });

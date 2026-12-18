@@ -5,6 +5,21 @@ SPEC=importlib.util.spec_from_file_location("national_route",Path(__file__).with
 m=importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(m)
 
 class NationalRouteTests(unittest.TestCase):
+
+    def test_user_preferred_pacific_then_sea_of_japan_prefecture_order(self):
+        codes=["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+        calculated=list(range(47))
+        ordered=m.apply_preferred_prefecture_order(calculated,codes)
+        actual=[codes[i] for i in ordered]
+        self.assertEqual(actual[:13],["12","08","07","04","03","02","01","05","06","15","16","17","18"])
+        self.assertEqual(len(actual),47)
+        self.assertEqual(set(actual),set(codes))
+
+    def test_preferred_prefecture_order_rejects_missing_prefecture(self):
+        codes=[str(i).zfill(2) for i in range(1,48) if i != 18]
+        with self.assertRaisesRegex(ValueError,"missing from hub matrix"):
+            m.apply_preferred_prefecture_order(list(range(len(codes))),codes)
+
     def test_chunks_overlap_at_last_waypoint(self):
         points=[{"id":str(i),"lat":0,"lon":i} for i in range(61)]
         chunks=m.route_chunks(points)

@@ -496,3 +496,70 @@ The operator's current schedule effective **2026-11-02** confirms a four-sailing
 - Current operator schedules support the Kagoshima–Amami–Okinawa trunk chain and the separate Amami Kaiun Kikai/Naze/Koniya/Hetono network.
 - Service calendars and alternate-terminal warnings are material; do not represent these routes as unconditional daily connections.
 - No port coordinates, ship geometry, municipality visit order, or live manifest entries were added. All remain research candidates pending exact terminal matching and route-order review.
+
+
+## Tenth pair-by-pair review: Okinawa main-island, Miyako and Yaeyama ferry networks (2026-12-18)
+
+### Source hierarchy and current service cautions
+
+The Okinawa Prefecture transport-information ferry index was checked as a current route-discovery index. It lists operator, terminal, route and indicative frequency, and explicitly warns that times and island-side ports can change with sea conditions: https://www.kotsu-okinawa.org/en/index_ferry.html . The official Okinawa travel guide also documents the principal inter-island links and indicative crossing times: https://visitokinawajapan.com/plan-your-trip/getting-around-okinawa/ferries-between-islands/ . These are route-discovery evidence, not substitutes for the operating company's date-specific timetable.
+
+### Okinawa main island and Kerama / nearby islands
+
+Current route candidates listed by the ferry index:
+- Naha Tomari Port ↔ Tokashiki Port (Tokashiki Village): ferry and high-speed boat.
+- Naha Tomari Port ↔ Zamami / Aka (Zamami Village): ferry and high-speed boat, with some services calling at Aka.
+- Zamami ↔ Aka: inter-island ferry / high-speed boat.
+- Naha ↔ Kume Island (Kanegusuku Port): Kume Line ferry and Kumejima Ocean Jet service; the index reports the Motobu–Kumejima jetfoil branch suspended since 2026-10-19. Do not use the suspended Motobu branch.
+- Naha Tomari Port ↔ Tonaki Island and Kume Island: Kume Line, with weekday-specific service frequency.
+- Naha Tomari Port ↔ Aguni Island: Aguni Village-operated ferry.
+- Naha Shinko Port ↔ Minamidaito / Kitadaito: Daito Kaiun cargo-passenger service, roughly 70 sailings per year; date and direction must be confirmed.
+- Motobu Main Port ↔ Ie Island (Ie Port): Ie Village ferry.
+- Motobu Toguchi Port ↔ Minna Island: Minna Kaiun high-speed boat.
+- Unten Port ↔ Iheya (Maedomari Port) and Izena (Nakata Port): village-operated ferries.
+- Heshikiya Port ↔ Tsuken Island: Kamiya Kanko ferry / high-speed boat.
+- Azama Port ↔ Kudaka Island: Kudaka Kaiun ferry / high-speed boat.
+
+Official travel guide crossing-time references include Tokashiki about 40 minutes by high-speed boat, Zamami/Aka about 50–70 / 50 minutes, Kumejima about 3 hours by regular ferry, Ie about 30 minutes, Iheya about 1 hour 20 minutes, Izena about 55 minutes, Tsuken about 30 minutes by express or 1 hour regular, and Kudaka about 15 minutes express or 25 minutes regular. Treat these as indicative only; the chosen sailing's official timetable must supply the manifest duration.
+
+### Miyako network
+
+The current route index lists:
+- Hirara Port ↔ Tarama Port (Tarama Kaiun): daily except Sundays.
+- Shimajiri Port ↔ Ogami Port (Ogami Kaiun): small-boat service.
+
+The official Okinawa travel guide gives indicative crossings of about 2 hours 5 minutes to Tarama and 15 minutes to Ogami. No passenger ferry connection between Naha and Miyako, or between Miyako and Ishigaki, is listed; do not draw a long-distance sea leg across those gaps. Air service is not a ship leg in this driving-route model.
+
+### Yaeyama network from Ishigaki
+
+The route index and operator materials identify Ishigaki Remote Island Terminal as the hub for:
+- Taketomi Island.
+- Kohama Island.
+- Kuroshima Island.
+- Iriomote Island, with two distinct terminals: Ohara and Uehara.
+- Hatoma Island, with services sometimes routed via Uehara.
+- Hateruma Island (Anei Kanko; operator-specific).
+
+Operator sources:
+- Yaeyama Kanko Ferry route/timetable portal: https://yaeyama.co.jp/global/en.html
+- Yaeyama Kanko Ferry timetable PDF (published timetable version surfaced during this review): https://yaeyama.co.jp/news/lib/upload/147-1.pdf
+- Anei Kanko live operation status (checked 2026-12-18): https://aneikankou.co.jp/condition/index
+- Anei Kanko's live page lists Hateruma, Uehara, Hatoma, Ohara, Taketomi, Kohama and Kuroshima as distinct routes. On 2026-12-18 it reported weather-related cancellations / undecided sailings on Hateruma, Uehara and Hatoma while other routes were operating normally. This demonstrates why the timetable calendar and operational status must remain separate fields.
+
+Iriomote's Ohara and Uehara are not interchangeable ports. Uehara / Hatoma services can be cancelled in rough seas while Ohara remains open; a shuttle bus is an operator contingency, not a ship route and must not be fabricated as road geometry without a separately verified road connector.
+
+### Route-design decisions
+
+- Okinawa main island, Miyako and Yaeyama are separate sea-network components for this route model unless a current, scheduled passenger-vessel connection is independently evidenced. Do not bridge the gaps with a schematic chord.
+- Model every port as a distinct terminal node. In particular, Naha Port, Tomari Port and Naha Shinko Port are different; Motobu Main Port and Motobu Toguchi Port are different; Ishigaki Remote Island Terminal is distinct from each destination port; Iriomote Ohara and Uehara are distinct.
+- Keep passenger ferry, high-speed boat, cargo-passenger ship and small-boat services typed separately. Include a municipality visit only where the visit-order plan requires it; ports are intermediate nodes, not municipality visits.
+- Seasonal calendars, weekly no-service days, weather cancellations, and alternate ports must be represented explicitly. A live "operating today" status is not a substitute for the schedule covering the route's simulated date.
+- The current route index reports the Naha–Motobu–Kumejima jetfoil branch suspended since 2026-10-19; it is excluded from candidate legs until the operator confirms resumption.
+- No exact terminal coordinates, coordinate licenses, ship-track geometries, road connectors, or municipality-order matches were imported in this pass. No schematic port chords are approved yet.
+
+### Decisions from this pass
+
+- Official route-discovery sources support the named Okinawa main-island, Kerama, nearby-island, Miyako and Yaeyama service networks.
+- The Naha–Miyako and Miyako–Ishigaki sea gaps remain unresolved; no passenger ferry leg was identified in the checked route index.
+- Yaeyama route candidates and weather-cancellation behavior are supported by operator materials, but exact selected-day sailings and terminal/road evidence remain gates.
+- These are research candidates only. No transfer was reclassified as a verified route leg and no playable v2 manifest was changed.

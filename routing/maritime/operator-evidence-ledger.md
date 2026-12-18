@@ -455,3 +455,44 @@ The official timetable lists:
 - Current-season official call sequences and timetable times are now documented for Hakata–Iki–Izuhara, Hakata–Hitakatsu, and Karatsu East–Indoji.
 - These are verified service candidates, not yet v2 manifest ship legs.
 - No road gap was reclassified automatically, and no coordinates, geometry, or production data were added.
+
+
+## Ninth pair-by-pair review: Kagoshima–Amami–Okinawa trunk and Amami Kaiun islands (2026-12-18)
+
+### A-Line / Marix Line: Kagoshima–Amami–Okinawa trunk
+
+Two operator-controlled timetable sources confirm the same broad terminal chain, with different operating calendars and vessel rotations:
+
+**A-Line (2026-12 to 2027-02 schedule):**
+- Downbound: Kagoshima New Port 18:00 → Naze (Amami Oshima) 05:00 / dep. 05:50 → Kame toku (Tokunoshima) 09:10 / dep. 09:40 → Wadomari (Okinoerabu) 11:30 / dep. 12:00 → Yoron 13:40 / dep. 14:10 → Motobu (Okinawa) 16:40 / dep. 17:10 → Naha 19:00.
+- Upbound: Naha 07:00 → Motobu 09:00 / dep. 09:20 → Yoron 11:50 / dep. 12:10 → Wadomari 14:10 / dep. 14:40 → Kame toku 16:30 / dep. 17:00 → Naze 20:30 / dep. 21:20 → Kagoshima (next morning) 08:30.
+- Source: A-Line official 2026-12–2027-02 timetable PDF: https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/b23c96f1f28576ac057bd5aefa089537.pdf .
+
+**Marix Line (2026-04 to 2027-03 schedule):**
+- Same listed port chain: Kagoshima New Port → Naze → Kame toku → Wadomari → Yoron → Motobu → Naha.
+- The published timetable gives the same representative downbound calls: 18:00 departure, then 05:00 / 05:50 at Naze, 09:10 / 09:40 at Kame toku, 11:30 / 12:00 at Wadomari, 13:40 / 14:10 at Yoron, 16:40 / 17:10 at Motobu, 19:00 Naha arrival.
+- The operator publishes date-specific vessel departure calendars and warns that times/ships can change. Do not model this as a daily sailing without checking the date calendar.
+- Sources: https://marixline.com/news/news5180/ and https://marixline.com/assets/library/caddcf3e6bc7e1f9fb98a00ae274b6bb.pdf .
+
+A-Line's live service notices also warn that weather can cause port omission or alternate-port calls, notably Kame toku and Wadomari; a changed terminal may require a separate road transfer and must not be silently treated as the scheduled terminal. Source: https://www.aline-ferry.com/status/status-route/route-kagoshima/ .
+
+### Amami Kaiun: Kagoshima–Kikai–Naze–Koniya–Hetono
+
+The operator's current schedule effective **2026-11-02** confirms a four-sailings-per-week pattern for the Amami/Kikai service:
+- Downbound island calls: Kikai 04:30 arrival / 05:00 departure; Naze 07:00 / 07:30; Koniya 09:40 / 10:00.
+- Upbound island calls: Hetono 15:10 / 15:30; Koniya 17:50 / 18:20; Naze 20:30 / 21:00.
+- The schedule also publishes different weekday sets for the Kagoshima departure and island calls, plus vessel dock-period exceptions; route playback must store the selected date/calendar and not assume a daily service.
+- Source: https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/1cc453155064886e7f05524bd52ed45e.pdf .
+
+### Route-design implications
+
+- Treat Naze, Kame toku, Wadomari, Yoron, Motobu, Naha, Kikai, Koniya and Hetono as distinct terminal nodes, not municipality centroids.
+- Amami Oshima has multiple municipal areas; Naze and Koniya must not be conflated. The operator's stop sequence is not itself a road connection between municipal visit nodes.
+- Tokunoshima and Okinoerabu may have alternate ports during weather disruption. The normal route manifest should use the scheduled terminal and record the operator's alternate-port warning as an operational caveat; do not invent a same-day road connector unless independently routed.
+- These official schedules establish service and timing candidates, but no ship geometry or port coordinate license was imported in this pass. Schematic port chords remain conditional on verified terminal coordinates and the approved fallback rules.
+
+### Decisions from this pass
+
+- Current operator schedules support the Kagoshima–Amami–Okinawa trunk chain and the separate Amami Kaiun Kikai/Naze/Koniya/Hetono network.
+- Service calendars and alternate-terminal warnings are material; do not represent these routes as unconditional daily connections.
+- No port coordinates, ship geometry, municipality visit order, or live manifest entries were added. All remain research candidates pending exact terminal matching and route-order review.

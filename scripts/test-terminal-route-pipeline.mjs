@@ -84,3 +84,17 @@ test('ready builder never promotes research or unresolved route data', () => {
     status:'ready', unresolvedTransfers:[{id:'gap'}], unresolvedMunicipalities:[]
   }), /未解決/);
 });
+
+
+test('road connector rejects responses without an identifiable graph version', async () => {
+  await assert.rejects(buildTerminalConnectors({
+    nodes: [validPort, validVisit],
+    connectors: [{id:'port-to-visit', fromNodeId:'port-a', toNodeId:'visit-a', transport:'road'}]
+  }, {
+    apiKey:'test-key', pauseMs:0,
+    fetchImpl: async () => ({
+      ok:true,
+      json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}]})
+    })
+  }), /道路グラフ版/);
+});

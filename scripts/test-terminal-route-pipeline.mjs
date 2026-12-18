@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validateTerminalRegistry,
+  buildTerminalConnectors,
+  buildReadyNationalRouteV2
+} from './terminal-route-pipeline.mjs';
+
+const validPort = {
+  id: 'port-a', name: 'Port A', municipalityId: '13101',
+  nodeType: 'port', status: 'verified', lat: 35, lon: 139,
+  coordinateEvidence: {
+    sourceUrl: 'https://ports.example.jp/a',
+    accessedOn: '2026-12-18', license: 'CC BY 4.0',
+    attribution: 'Port authority'
+  }
+};
+const validVisit = {
+  id: 'visit-a', name: 'Visit A', municipalityId: '13101',
+  nodeType: 'municipality_visit', lat: 35.01, lon: 139.01
+};
+
+test('registry rejects duplicate terminal IDs', () => {
+  const item = {
+    id: 'a', name: 'A', municipalityId: '13101',
+    operatorEvidenceUrl: 'https://operator.example.jp',
+    status: 'candidate', coordinate: null, coordinateEvidence: null
+  };
+  assert.throws(() => validateTerminalRegistry({
+    schemaVersion: 1, terminals: [item, {...item}]
+  }), /重複/);
+});
+
+test('strict registry rejects candidate terminals and reports pending count', () => {
+  const item = {
+    id: 'a', name: 'A', municipalityId: '13101',
+    operatorEvidenceUrl: 'https://operator.example.jp',
+    status: 'candidate', coordinate: null, coordinateEvidence: null
+  };
+  const registry = {schemaVersion: 1, terminals: [item]};
+  assert.deepEqual(validateTerminalRegistry(registry), {
+    terminalCount: 1, verifiedCount: 0, pendingCount: 1
+  });
+  assert.throws(() => validateTerminalRegistry(registry, {strict: true}), /未確認/);
+});
+
+test('road connector refuses unverified port before making a network request', async () => {
+  let calls = 0;
+  const candidate = {...validPort, status: 'candidate', coordinateEvidence: null};
+  await assert.rejects(buildTerminalConnectors({
+    nodes: [candidate, validVisit],
+    connectors: [{id:'a-to-port', fromNodeId:'visit-a', toNodeId:'port-a', transport:'road'}]
+  }, {apiKey:'test', fetchImpl: async () => { calls++; }}), /未検証/);
+  assert.equal(calls, 0);
+});
+
+test('road connector requests ferry-avoiding geometry and saves checkpoint', async () => {
+  let requestBody;
+  let saved;
+  const result = await buildTerminalConnectors({
+    nodes: [validPort, validVisit],
+    connectors: [{id:'port-to-visit', fromNodeId:'port-a', toNodeId:'visit-a', transport:'road'}]
+  }, {
+    apiKey:'test-key', pauseMs:0,
+    fetchImpl: async (_url, options) => {
+      requestBody = JSON.parse(options.body);
+      return {
+        ok:true,
+        json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}],metadata:{engine:{graph_date:'2026-12-01'}}})
+      };
+    },
+    onCheckpoint: async checkpoint => { saved = checkpoint; }
+  });
+  assert.deepEqual(requestBody.options.avoid_features, ['ferries']);
+  assert.equal(result.playable, false);
+  assert.equal(result.completedCount, 1);
+  assert.equal(saved.completed[0], 'port-to-visit');
+  assert.equal(result.connectors[0].source.roadDatasetVersion, '2026-12-01');
+});
+
+test('ready builder never promotes research or unresolved route data', () => {
+  assert.throws(() => buildReadyNationalRouteV2({status:'research_only'}), /status=ready/);
+  assert.throws(() => buildReadyNationalRouteV2({
+    status:'ready', unresolvedTransfers:[{id:'gap'}], unresolvedMunicipalities:[]
+  }), /未解決/);
+});

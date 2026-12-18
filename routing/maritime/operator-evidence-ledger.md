@@ -912,3 +912,33 @@ Published route families include:
 - The regional portal's route listings establish service-network candidates and publish day-based timetables; before manifest acceptance, capture the selected sailing's date, direction, actual calls, scheduled duration, terminal coordinates and coordinate/geometry reuse rights.
 - The suspended Nagasaki–Arikawa high-speed route is excluded until the operator confirms resumption.
 - No ferry geometry, port coordinates, schematic chord, municipality order, or playable manifest was added by this review. These findings remain research-only.
+
+
+## Eighteenth pair-by-pair review: Hokkaido ferry timetable and operating-status recheck (2026-12-18)
+
+### Heart Land Ferry: December 2026 schedule
+
+The operator's 2026 timetable confirms the following route durations and current-period times:
+- Wakkanai ↔ Kafuka (Rebun): 1 hour 55 minutes. December 1–31 sailings include Wakkanai 06:35–08:30 and 14:10–16:05; return 09:00–10:55 and 17:05–19:00.
+- Wakkanai ↔ Oshidomari (Rishiri): 1 hour 40 minutes. December 1–31 published sailings include Wakkanai 06:55–08:35 and 14:00–15:40; return 09:05–10:45 and 17:30–19:10.
+- Kafuka (Rebun) → Oshidomari (Rishiri): 45 minutes; the December schedule has a limited daily sailing connection. The route order and transfer must be selected from the actual timetable.
+- Esashi ↔ Okushiri: the December 1–31 timetable is Esashi 13:00–15:20 and Okushiri 07:30–09:50 (2 hours 20 minutes). These are the actual terminals; no direct Okushiri–Kaminokuni sailing is established.
+Operator sources: https://heartlandferry.jp/timetable/ ; https://heartlandferry.jp/timetable/time1/ ; https://heartlandferry.jp/timetable/time3/ .
+
+### Date-specific operational caution
+
+The operator's status page checked on 2026-12-18 reported **all Okushiri route sailings cancelled due to rough seas** for that date, despite the published seasonal timetable. Source: https://heartlandferry.jp/status/ . This is a useful implementation requirement: route schedule availability and same-day operating status must be separate fields. The timetable defines a planned sailing; the operational notice may suspend it. Do not hard-code the 2026-12-18 cancellation as a permanent closure, and do not assume a scheduled route always operates.
+
+### Pair dispositions reaffirmed
+
+- 01516→01517 (Toyotomi→Rebun): road to Wakkanai Port, then a date-valid Wakkanai→Kafuka sailing. Not a direct municipality-centroid ship leg.
+- 01517→01518 (Rebun→Rishiri): Kafuka→Oshidomari service is supported by the operator timetable; retain the date-specific connection check.
+- 01519→01214 (Rishirifuji→Wakkanai): road to Oshidomari Port, then scheduled ship to Wakkanai; not a direct centroid edge.
+- 01361→01367 (Esashi→Okushiri): Esashi Port→Okushiri Port is supported by the operator timetable, with 2h20 scheduled crossing in December; retain terminal and road connector requirements.
+- 01367→01362 (Okushiri→Kaminokuni): no direct sailing established; return to Esashi Port and continue by road.
+- 02446→01216→01202→01484 (Hashikami→Ashibetsu→Hakodate→Haboro): inland/mainland municipality jumps; classify as road graph/order diagnostics, not ferry legs.
+- 01695–01700 Northern Territories legacy codes: keep blocked from ordinary public route playback. Do not create public ferry links or mark them as normally visited. Preserve source records and require a deliberate product policy for territorial/access representation.
+
+### Decision
+
+The Hokkaido ferry services are now supported by operator timetables, but route acceptance still requires terminal-coordinate provenance, road-to-terminal geometry, the selected sailing calendar, and a licensed ship geometry or permitted schematic terminal chord. The Okushiri example confirms that live operating status must be represented independently. No route geometry, port coordinates, schematic chord, municipality order, playable manifest, or production data was changed.

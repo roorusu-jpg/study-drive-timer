@@ -1416,3 +1416,32 @@ This is a municipality representative point only. It is **not** a verified passe
 - Treat these as route-network, terminal-identity, and timetable-source evidence only. Before adding a ship leg, verify the exact effective date and direction against the downloadable 2026 timetable, identify the correct service for the chosen mainland port, and obtain licensed ship-path geometry or explicitly approved terminal-to-terminal schematic data.
 - No Oki or Tokyo Izu ferry geometry, schematic chord, or playable manifest leg was added by this review.
 
+
+
+## Fourth official-source review: northern Hokkaido island services (2026-12-18)
+
+### Wakkanai, Rishiri and Rebun
+
+- Heart Land Ferry's official 2026 timetable page covers 2026-01-01 through 2026-12-31 and publishes all three relevant route groups:
+  - Wakkanai Port ↔ Oshidomari Port (Rishiri).
+  - Wakkanai Port ↔ Kafuka Port (Rebun).
+  - Oshidomari Port (Rishiri) ↔ Kafuka Port (Rebun).
+- Official timetable: https://heartlandferry.jp/english/
+- The official timetable lists the Rishiri–Rebun crossing in both directions. For 2026-11-01 through 2026-12-31, it shows Oshidomari 16:00–16:45 and Kafuka 16:25–17:10. This makes the adjacent Rebun/Rishiri municipality pair a supported scheduled-service candidate for the current winter timetable, subject to exact port and travel-date validation.
+- The same timetable separately supports Wakkanai–Rishiri and Wakkanai–Rebun. The Toyotomi→Rebun draft jump is therefore not a direct ferry: the route must reach Wakkanai Port by road first.
+- Do not treat the three route groups as one continuous vessel movement; model the actual port-to-port legs and timetable separately. Check whether a particular sailing calls at both island ports or is direct before selecting it.
+- No navigated ship track or terminal coordinates were accepted by this review.
+
+### Esashi and Okushiri
+
+- Heart Land Ferry's official English timetable page publishes the 2026 Esashi ↔ Okushiri schedule: https://heartlandferry.jp/english/e-esashi-time/
+- The official timetable shows the service in both directions for 2026-12-01 through 2026-12-31: Esashi 13:00–15:20 and Okushiri 07:30–09:50.
+- Esashi Town's official notice states that from 2026-10-01 through 2027-02-28 (planned), ferry operations use the New North Pier at Esashi Port during construction. The terminal/berth must therefore be matched to the temporary operating location for this date range: https://esashi.town/en/blog/2026/09/11/okushiri-route-notice-regarding-ferry-operations-at-the-new-north-pier-in-esashi-port/
+- This supports Esashi–Okushiri as a current service candidate, but the municipality visit route must first reach the correct Esashi port node by road. A direct Okushiri→Kaminokuni municipality jump remains a route-order artifact; return to the mainland port and continue by road.
+- No ferry geometry, schematic chord, or playable manifest leg was added.
+
+### Review decision
+
+- Supported scheduled-service candidates: Wakkanai–Rishiri, Wakkanai–Rebun, Rishiri–Rebun, and Esashi–Okushiri.
+- Required before manifest approval: exact port-node coordinates, road-to-port connectors, date-specific sailing/direction, scheduled duration, and licensed sea-path geometry (or a separately approved schematic terminal chord with the official duration).
+- These findings do not change the stale status of the previous 75-gap road artifact; regenerate road geometry against the current 47-prefecture order before reviewing current transfer pairs.

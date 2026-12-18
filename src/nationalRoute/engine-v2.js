@@ -94,13 +94,17 @@ export function advanceRouteDistanceV2(state, manifest, travelledMeters) {
   if (state.routeVersion !== manifest.routeVersion) {
     throw new Error('再生状態とルートバージョンが一致しません');
   }
+  const startingLeg = currentLeg(state, manifest);
+  if (startingLeg?.geometryType === 'schematic_port_chord' && travelledMeters > 0) {
+    throw new Error('模式フェリーは公式所要時間で進めてください');
+  }
   let next = copyState(state);
   let remainingMeters = travelledMeters;
   while (remainingMeters > 0 && next.status !== 'completed') {
     const leg = currentLeg(next, manifest);
-    if (leg?.geometryType === 'schematic_port_chord') {
-      throw new Error('模式フェリーは公式所要時間で進めてください');
-    }
+    // Stop at the departure port; the remaining car-frame distance must not
+    // accidentally move the ship before its timetable clock advances.
+    if (leg?.geometryType === 'schematic_port_chord') break;
     const before = next.totalDistanceMeters;
     next = applyDistance(next, manifest, remainingMeters);
     const consumed = next.totalDistanceMeters - before;

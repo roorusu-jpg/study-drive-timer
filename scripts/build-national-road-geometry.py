@@ -15,14 +15,19 @@ MAX_DIRECTIONS_REQUESTS = 250
 DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json"
 API_KEY_HEADER = "Authorization"
 
-# User-approved high-level itinerary: leave Tokyo for Chiba and Ibaraki,
-# traverse Pacific-side Tohoku to Hokkaido, return by a separately verified
-# ferry to Aomori, then continue down the Sea-of-Japan side.
-# These are prefecture codes; inter-prefecture sea transfers are NOT implied
-# by this ordering and must still be evidenced in the v2 terminal manifest.
+# Regional visit-order proposal based on the user's approved opening route.
+# After Fukui, it continues through Kinki, the San'in coast, the Setouchi
+# corridor, Shikoku, Kyushu/Okinawa, then central Japan and Kanto back toward
+# Tokyo. Prefecture order is NOT transport evidence: every leg still needs
+# real road geometry or a separately verified terminal-based ship transfer.
 PREFERRED_PREFECTURE_SEQUENCE = [
     "12", "08", "07", "04", "03", "02", "01",
-    "05", "06", "15", "16", "17", "18"
+    "05", "06", "15", "16", "17", "18",
+    "25", "26", "27", "29", "30", "28",
+    "31", "32", "35", "34", "33",
+    "37", "36", "39", "38",
+    "44", "45", "46", "47", "43", "42", "41", "40",
+    "24", "23", "21", "20", "19", "22", "14", "13", "11", "10", "09"
 ]
 
 

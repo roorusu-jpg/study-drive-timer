@@ -9,6 +9,7 @@ const MIN_LAT = 20;
 const MAX_LAT = 50;
 const MIN_LON = 120;
 const MAX_LON = 155;
+const MAX_ENDPOINT_OFFSET_METERS = 1500;
 
 function validPoint(point) {
   return point && Number.isFinite(point.lat) && Number.isFinite(point.lon) &&
@@ -20,6 +21,14 @@ function geometryFor(leg) {
   const geometry = Array.isArray(leg.geometry) ? leg.geometry : leg.geometryPolyline6;
   if (!geometry) throw new Error(`区間 ${leg.id} に経路形状がありません`);
   return typeof geometry === 'string' ? decodePolyline6(geometry) : geometry;
+}
+
+function assertEndpoints(leg, geometry, from, to) {
+  const startOffset = measurePolyline([from, geometry[0]]);
+  const endOffset = measurePolyline([geometry[geometry.length - 1], to]);
+  if (startOffset > MAX_ENDPOINT_OFFSET_METERS || endOffset > MAX_ENDPOINT_OFFSET_METERS) {
+    throw new Error(`区間 ${leg.id} の経路端点がノードから離れすぎています`);
+  }
 }
 
 function assertDistance(leg, geometry) {
@@ -138,6 +147,7 @@ export function validateNationalRouteManifestV2(manifest) {
 
     const geometry = geometryFor(leg);
     const measured = assertDistance(leg, geometry);
+    assertEndpoints(leg, geometry, from, to);
     if (geometry.length < 2 || !geometry.every(validPoint)) {
       throw new Error(`区間 ${leg.id} の経路座標が不正です`);
     }

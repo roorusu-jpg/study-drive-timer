@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --check routing/valhalla/build-routed-legs.mjs && node --check routing/valhalla/build-visit-point-candidates.mjs && node --check scripts/pack-national-route.js && node --check scripts/extract-osm-ferry-candidates.mjs && node scripts/test-national-route-packer.js && node --test scripts/test-visit-point-candidates-builder.js scripts/test-extract-osm-ferry-candidates.js src/nationalRoute/engine.test.js src/nationalRoute/manifest-v2.test.js",
+    "test": "node --check routing/valhalla/build-routed-legs.mjs && node --check routing/valhalla/build-visit-point-candidates.mjs && node --check scripts/pack-national-route.js && node --check scripts/extract-osm-ferry-candidates.mjs && node scripts/test-national-route-packer.js && node --test scripts/test-visit-point-candidates-builder.js scripts/test-extract-osm-ferry-candidates.js src/nationalRoute/engine.test.js src/nationalRoute/manifest-v2.test.js src/nationalRoute/engine-v2.test.js",
     "build:national-route": "node scripts/build-national-route-manifest.js",
     "pack:national-route": "node scripts/pack-national-route.js",
     "prepare:visit-candidates": "node routing/valhalla/build-visit-point-candidates.mjs"

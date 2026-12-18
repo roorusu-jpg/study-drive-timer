@@ -563,3 +563,29 @@ Iriomote's Ohara and Uehara are not interchangeable ports. Uehara / Hatoma servi
 - The Naha–Miyako and Miyako–Ishigaki sea gaps remain unresolved; no passenger ferry leg was identified in the checked route index.
 - Yaeyama route candidates and weather-cancellation behavior are supported by operator materials, but exact selected-day sailings and terminal/road evidence remain gates.
 - These are research candidates only. No transfer was reclassified as a verified route leg and no playable v2 manifest was changed.
+
+
+## Eleventh review: verify current Okinawa trunk timetable and separate sea-network components (2026-12-18)
+
+### Current operator-day verification: Marix Line
+
+The operator's date-specific service page was checked for 2026-12-18:
+- Downbound Queen Coral Plus: Kagoshima New Port 18:00 (Dec 18) → Naze 05:00 / 05:50 → Kametoku 09:10 / 09:40 → Wadomari 11:30 / 12:00 → Yoron 13:40 / 14:10 → Motobu 16:40 / 17:10 → Naha 19:00 (Dec 19). The operator page reported normal operation for this sailing.
+- Upbound Queen Coral Cross: Naha 07:00 → Motobu 09:00 / 09:20 → Yoron 11:50 / 12:10 → Wadomari 14:10 / 14:40 → Kametoku 16:30 / 17:00 → Naze 20:30 / 21:20 → Kagoshima 08:30 next day. On the same date, the operator reported conditional operation for the southern island calls due to sea/weather conditions.
+- The operator's 2026-11–2027-02 timetable lists specific departure dates and alternating operators/vessels. Therefore, do not reduce this to an unconditional daily ship leg. Store operator, vessel/sailing, direction, date calendar and status separately.
+- Sources: operator date-specific downbound status https://marixline.com/en/service/downstream20261218/ ; operator date-specific upbound status https://marixline.com/en/service/upstream20261218/ ; seasonal timetable https://marixline.com/assets/library/286bb19c976cb5de3c14b193df05034c.pdf .
+
+### Okinawa network index: important current exclusions and corrections
+
+The Okinawa Prefecture transport-information ferry index currently states:
+- No ferry route connects Okinawa with Tokyo, Nagoya or Osaka, and no ferry route connects Okinawa Island with the Miyako/Ishigaki area.
+- Naha–Tomari, Naha Port, and Naha Shinko Port are distinct terminals. The Kagoshima–Amami–Okinawa trunk uses Naha Port and Motobu Main Port; the Kerama/Aguni/Tonaki services use Tomari Port; Daito cargo-passenger service normally uses Naha Shinko Port for hazardous-material operations.
+- Naha–Motobu Toguchi jetfoil route is suspended since 2026-10-19; do not include it as active. The separate Naha–Kume Island jetfoil remains listed.
+- The Ishigaki–Keelung international passenger ferry, which began in May 2026, is listed as suspended since 2026-10-01; exclude it.
+- Source: Okinawa Prefecture ferry index https://www.kotsu-okinawa.org/en/index_ferry.html .
+
+### Route-model decision
+
+- Treat Okinawa main island / Kerama / nearby islands, Miyako, and Yaeyama as separate maritime components in the current candidate graph. Do not create schematic chords across Naha–Miyako or Miyako–Ishigaki; the current prefectural index explicitly says those ferry links do not exist.
+- For each route, the official schedule must be matched to the actual selected date and direction. A route-discovery index or today's operation status does not establish a year-round schedule.
+- These sources strengthen the evidence ledger only. They do not provide licensed port coordinates, road connector geometry, or the missing municipality-order proof. No unresolved transfer is reclassified and no v2 playable manifest is modified.

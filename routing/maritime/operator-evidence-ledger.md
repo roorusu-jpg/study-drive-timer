@@ -281,3 +281,72 @@ This addendum checks the draft's Tokyo island sequence against the Tokyo Metropo
 - Confirmed stop-order evidence: 1220 (Oshima → Toshima → Niijima → Shikinejima → Kozushima); 3400 (Miyakejima → Mikurashima → Hachijojima); and a Hachijojima → Aogashima sailing observed in the dated UMISORA snapshot.
 - Not accepted for the manifest: the current reverse-direction draft edges, Oshima → Miyakejima direct, Aogashima → Ogasawara direct, and all municipality-center-to-port shortcuts.
 - No ferry geometry, schematic chord, or production route data was added. The dated arrival/departure times are evidence for these observed services only; they must not be extrapolated to other dates or directions.
+
+
+## Fifth pair-by-pair review: Northern Hokkaido access and Oki route corrections (2026-12-18)
+
+### Wakkanai / Rebun / Rishiri: service and seasonal direction confirmed
+
+The 2026 Heart Land Ferry timetable (valid January 1–December 31, 2026) publishes the following routes and durations:
+- Wakkanai ↔ Kafuka (Rebun): 1 hour 55 minutes each way in the December timetable period.
+- Wakkanai ↔ Oshidomari (Rishiri): 1 hour 40 minutes each way in the December timetable period.
+- Oshidomari (Rishiri) ↔ Kafuka (Rebun): 45 minutes; the December timetable shows a limited daily sailing pair.
+Official sources: https://heartlandferry.jp/english/ and https://heartlandferry.jp/english/e-esashi-time/ .
+
+The December 1–31 timetable snapshot lists Wakkanai→Kafuka 06:35–08:30 and 14:10–16:05; Kafuka→Oshidomari 16:25–17:10; and Oshidomari→Wakkanai 17:30–19:10. This demonstrates that the draft's Rebun→Rishiri→Wakkanai sequence has a published same-day connection on the dated timetable, subject to the operator's daily operating notice and any disruption. It does **not** make Toyotomi→Rebun a direct ferry: the route must first use a road leg from Toyotomi to Wakkanai Port.
+
+| Draft pair | Municipality identity | Review |
+| --- | --- | --- |
+| 01516→01517 | Toyotomi Town → Rebun Town | **Port-access correction.** Road from Toyotomi to Wakkanai Port, then ship Wakkanai→Kafuka (Rebun). Do not draw a direct municipality-centroid chord. |
+| 01517→01518 | Rebun Town → Rishiri Town | **Scheduled ship candidate.** Kafuka→Oshidomari, 45 minutes in the December 2026 timetable; verify the exact sailing date and port access. |
+| 01519→01214 | Rishirifuji Town → Wakkanai City | **Scheduled ship candidate.** Road to Oshidomari Port, ship to Wakkanai (1 hour 40 minutes in December 2026); do not connect the municipality representative point directly to Wakkanai's center. |
+| 01361→01367 | Esashi Town → Okushiri Town | **Scheduled ship candidate.** Heart Land Ferry publishes the Esashi–Okushiri timetable; December 1–31 sailing is listed 13:00–15:20. Verify exact terminal coordinates and road access. |
+| 01367→01362 | Okushiri Town → Kaminokuni Town | **Not a direct service.** Return from Okushiri to Esashi Port, then use roads to Kaminokuni; do not add a sea chord. |
+
+The exact 2026 timetable is operator-controlled evidence, but all of these remain **candidate** ship legs until port node coordinates, terminal-to-road legs, geometry source/license, and the final visit order are validated.
+
+### Northern Territories code group: blocked from ordinary route playback
+
+The 2026 MLIT administrative code list includes the following legacy municipality codes:
+- 01695 Shikotan Village (色丹村)
+- 01696 Tomari Village (泊村)
+- 01697 Ruyabetsu Village (留夜別村)
+- 01698 Rubetsu Village (留別村)
+- 01699 Shana Village (紗那村)
+- 01700 Shibetoro Village (蘂取村)
+
+The code names are confirmed by the MLIT administrative-code list: https://nlftp.mlit.go.jp/ksj/jpgis/codelist/AdminAreaCd.html . The Ministry of Foreign Affairs describes the Four Northern Islands as currently under Russian occupation, requests Japanese citizens not to enter except under the specified special frameworks, and its 2026 Diplomatic Bluebook states that the exchange/free-visit/grave-visit programs have not been conducted since 2020. Sources: https://www.mofa.go.jp/region/europe/russia/territory/index.html and https://www.mofa.go.jp/policy/other/bluebook/2026/en_html/chapter2/c020602.html .
+
+These six code records must **not** be connected by invented Japanese domestic ferry legs or treated as ordinary accessible stops in a continuous public-road/public-ferry route. Keep them explicitly blocked from normal route playback pending a deliberate product decision on how to represent the unresolved access/territorial status. Do not silently delete their source records or mark them visited.
+
+### Oki Islands: correct the municipality identity and use the actual terminal sequence
+
+The current MLIT code list identifies:
+- 32525 Ama Town (海士町)
+- 32526 Nishinoshima Town (西ノ島町)
+- 32527 Chibu Village (知夫村)
+- 32528 Okinoshima Town (隠岐の島町)
+
+Source: https://nlftp.mlit.go.jp/ksj/gml/codelist/AdminAreaCd.html .
+
+This corrects the earlier shorthand in this ledger that referred to 32527 as an unspecified “Oki municipality”: 32527 is specifically **Chibu Village**, while 32528 is Okinoshima Town.
+
+The Oki Kisen official operating-status/timetable page, checked for 2026-12-18, listed the following scheduled ferry calls:
+- Shichirui Port (Matsue) dep. 09:00 → Saigo Port (Okinoshima Town) arr. 11:25 / dep. 12:00 → Hishiura Port (Ama Town) arr. 13:10 / dep. 13:30 → Beppu Port (Nishinoshima Town) arr. 13:45.
+- Sakaiminato Port dep. 14:10 → Kurii Port (Chibu Village) arr. 16:35 / dep. 16:40 → Beppu Port arr. 17:10 / dep. 17:20 → Saigo Port arr. 18:35.
+The operator also states that an inter-island ferry operates between Beppu, Hishiura and Kurii. Sources: https://www.oki-kisen.co.jp/situation/ and https://www.oki-kisen.co.jp/download/dl-timetable/178 .
+
+| Draft pair | Review |
+| --- | --- |
+| 32201→32527 (Matsue → Chibu) | **Port/route mismatch.** The published 09:00 Shichirui sailing goes first to Saigo, not directly to Chibu. The published Sakaiminato sailing calls at Kurii (Chibu), but the mainland road approach must be to Sakaiminato Port, not Matsue's representative point. |
+| 32527→32526→32525 (Chibu → Nishinoshima → Ama) | **Inter-island service exists, but the exact reverse stop sequence and sailing times are not yet validated.** Use only the published Beppu–Hishiura–Kurii inter-island service after confirming the direction and call times for the selected sailing. |
+| 32525/32526/32527→32528 (Dōzen → Okinoshima) | **Use the official scheduled route via Saigo.** The 2026-12-18 snapshot lists a morning Saigo→Hishiura→Beppu→Kurii sequence and an afternoon Dōzen→Saigo→Shichirui route; choose a direction/date whose call order matches the visit order. |
+
+No Oki port coordinates or ship geometry have been added. Do not use municipality centroids as port coordinates, and do not treat the timetable call sequence as navigable geometry.
+
+### Decisions from this pass
+
+- Rebun–Rishiri and Wakkanai connections, plus Esashi–Okushiri, now have operator timetable durations for 2026; they remain terminal-validation candidates.
+- The six Northern Territories legacy codes are explicitly blocked from ordinary public route playback rather than assigned fictional ferry links.
+- Oki municipality code identities are corrected, and the official timetable reveals that the draft's centroid-to-centroid edges need to be replaced by terminal-based calls.
+- No ferry geometry, schematic chord, or production route data was integrated by this review.

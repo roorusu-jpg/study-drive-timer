@@ -69,7 +69,7 @@ function ferryManifest() {
         distanceMeters: length(chord), scheduledDurationSeconds: 100,
         evidence: 'Synthetic fixture only', sourceUrl: 'https://example.test/timetable',
         service: { operator: 'Synthetic', direction: 'A to B', validFrom: '2026-01-01', validThrough: '2027-01-01' },
-        geometrySource: { provider: 'Synthetic', license: 'Test only' } },
+        geometrySource: { provider: 'Synthetic', accessedOn: '2026-12-18', license: 'Test only' } },
       { id: 'to-visit', fromNodeId: 'port:B', toNodeId: 'visit:A', transport: 'road',
         geometry: fromPort, distanceMeters: length(fromPort), source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
       { id: 'return', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION', transport: 'road',

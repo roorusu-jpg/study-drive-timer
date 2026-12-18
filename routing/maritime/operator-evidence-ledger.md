@@ -247,3 +247,37 @@ The earlier table's shorthand description of 37206→37322 and several other mun
 - The Hokkaido northern-territory code sequence (01696, 01697, 01695, 01699) remains blocked pending exact 2026 N03 code/name validation and current access policy. Do not infer a domestic ferry connection or draw sea chords.
 - Several Okinawa/Kagoshima/Nagasaki pairs in the previous sections remain route-order corrections rather than accepted ship legs.
 - No route duration has been invented, no schematic chord has been integrated, and no production app data has changed.
+
+## Fourth pair-by-pair review: Tokyo Izu Islands timetable snapshot (2026-12-18)
+
+This addendum checks the draft's Tokyo island sequence against the Tokyo Metropolitan Government UMISORA operation-status pages as displayed for 2026-12-18. It is a dated timetable observation, not a permanent service guarantee; seasonal schedules, weather and operating days must be checked again when producing the final route.
+
+### Verified scheduled call chains
+
+1. Tokai Kisen jetship 1220, outbound from Tokyo Takeshiba: the UMISORA snapshot lists the sequence Tokyo Takeshiba → Oshima → Toshima → Niijima → Shikinejima → Kozushima. The same-day operation-status listing gives intermediate calls from Oshima at 10:30, Toshima at 10:59, Niijima at 11:25, Shikinejima at 11:45, and Kozushima at 12:15. Source: https://www.islandaccess.metro.tokyo.lg.jp/traffic/ (2026-12-18 snapshot); route-network overview: https://www.islandaccess.metro.tokyo.lg.jp/en/ .
+2. Tokai Kisen passenger ship 3400: the UMISORA snapshot lists Miyakejima 05:10 → Mikurashima 06:05 → Hachijojima 08:55. This supports the exact stop order Miyakejima → Mikurashima → Hachijojima for this sailing. Source: https://www.islandaccess.metro.tokyo.lg.jp/en/traffic/ (2026-12-18 snapshot).
+3. Hachijojima → Aogashima: the same UMISORA snapshot lists an Izu Shoto Kaihatsu passenger ship departing Hachijojima at 09:30 and arriving Aogashima at 12:30. This is a dated scheduled-service candidate; verify the operating day and current schedule before use. Source: https://www.islandaccess.metro.tokyo.lg.jp/en/traffic/ (2026-12-18 snapshot).
+
+### Reclassification of the current draft sequence
+
+| Draft pair | Review after timetable check |
+| --- | --- |
+| 13209→13364 (Machida → Kozushima) | **Route-order artifact.** The ship terminal is not in Machida. Add a road leg to a verified departure port before any ship leg. |
+| 13364→13363 (Kozushima → Niijima) | **Not validated in this direction by the 2026-12-18 snapshot.** The documented 1220 call order is Niijima before Kozushima after Oshima/Toshima. Reorder the island visits to match an actually published sailing, or verify a separate return sailing. |
+| 13363→13361 (Niijima → Oshima) | **Not validated in this direction by the 2026-12-18 snapshot.** The documented 1220 outbound sequence calls at Oshima before Niijima. Do not assume the reverse order is available on the required day. |
+| 13361→13381 (Oshima → Miyakejima) | **No direct sailing established by the reviewed operator network/timetable.** Oshima/Toshima/Niijima/Shikinejima/Kozushima and the Miyake/Mikurashima/Hachijojima service are separate published route groups. Plan a verified hub transfer, likely via Tokyo Takeshiba, rather than a direct chord. |
+| 13381→13382→13401 (Miyakejima → Mikurashima → Hachijojima) | **Stop order supported** by the 3400 timetable snapshot. Still requires exact port coordinates, terminal-to-road access and a geometry/license decision. |
+| 13401→13402 (Hachijojima → Aogashima) | **Scheduled service observed** on 2026-12-18 (09:30–12:30) via Izu Shoto Kaihatsu. Check service date, terminal coordinates and geometry licensing before manifest acceptance. |
+| 13402→13421 (Aogashima → Ogasawara Village) | **Route-order artifact.** No direct service is established. Ogasawara Kaiun's published network is Tokyo Takeshiba–Chichijima; return to a verified Tokyo terminal before the Ogasawara leg. |
+
+### Missing municipality and required route-order correction
+
+- Municipality 13362 (Toshima Village / 利島村) is one of the three unresolved road-snap municipalities and is absent from the 1,724-ID road visit order. The 1220 scheduled call chain explicitly includes Toshima between Oshima and Niijima. The eventual 1,727-municipality manifest must add Toshima as a municipality-visit node reached through the verified Toshima Port, not silently omit it.
+- The current draft groups the Izu island municipalities into one municipality-centroid chain. Replace this with terminal-based routing: road-to-port → scheduled ship calls → port-to-road. Where an island network requires returning to Tokyo Takeshiba, include that hub as an intermediate port node; do not invent a direct island-to-island sailing.
+- 13421 (Ogasawara Village) remains a separate singleton segment in the road draft. Its ship access must use the published Tokyo Takeshiba–Chichijima service, with a separate return-to-Tokyo connection before continuing the national route.
+
+### Acceptance status
+
+- Confirmed stop-order evidence: 1220 (Oshima → Toshima → Niijima → Shikinejima → Kozushima); 3400 (Miyakejima → Mikurashima → Hachijojima); and a Hachijojima → Aogashima sailing observed in the dated UMISORA snapshot.
+- Not accepted for the manifest: the current reverse-direction draft edges, Oshima → Miyakejima direct, Aogashima → Ogasawara direct, and all municipality-center-to-port shortcuts.
+- No ferry geometry, schematic chord, or production route data was added. The dated arrival/departure times are evidence for these observed services only; they must not be extrapolated to other dates or directions.

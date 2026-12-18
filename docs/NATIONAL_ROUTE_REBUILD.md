@@ -160,3 +160,22 @@ Important: these checks are structural acceptance gates, not a substitute for th
 - Rechecked the official MLIT N03 2026 download catalog. The prefecture-specific GML archives use the `N03-20260101_<two-digit-prefecture-code>_GML.zip` naming pattern, matching the extraction workflow's per-prefecture URL construction.
 - The official catalog also lists a nationwide GML archive (765.94 MB). The current workflow intentionally uses prefecture archives so it can process and validate smaller units independently.
 - This URL-pattern audit does not prove that the extraction workflow completed. The generated catalog, boundary GeoJSON, and visit candidates still require a successful Actions run and artifact inspection before routing work proceeds.
+
+
+## User-approved regional itinerary (2026-12-18)
+
+The preferred high-level visit order is no longer the nearest-neighbour prefecture loop. Use this regional sequence:
+
+1. Start at Tokyo Station and head to Chiba Prefecture.
+2. Continue to Ibaraki.
+3. Traverse Pacific-side Tohoku: Fukushima, Miyagi, Iwate, Aomori.
+4. Visit Hokkaido.
+5. Return from Hokkaido toward Aomori by a separately verified ferry connection.
+6. Continue south along the Sea-of-Japan side, beginning with Akita, Yamagata, Niigata, Toyama, Ishikawa and Fukui.
+7. Append the remaining prefectures in the existing calculated order, then review the complete western Japan / Kyushu / Shikoku / Okinawa itinerary for a sensible continuous finish and return to Tokyo.
+
+The rebuild script encodes the first 13 prefectures as codes:
+`12, 08, 07, 04, 03, 02, 01, 05, 06, 15, 16, 17, 18`.
+This is a **visit-order preference**, not proof of transport connectivity. In particular, the Hokkaido-to-Aomori ferry, all island access, and every disconnected road component must remain unresolved until exact terminals, operator service, direction, effective timetable and geometry/license evidence are approved. Do not invent a sea crossing or use a straight line for a road leg.
+
+Tokyo Station remains the start anchor. The first municipality is now derived from the first Chiba block rather than hard-coded to Chiyoda; the Tokyo 23 wards remain in the national visit set and will be visited later in the itinerary.

@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { encodePolyline6 } from '../src/nationalRoute/polyline6.js';
+import { measurePolyline, haversineMeters } from '../src/nationalRoute/engine.js';
+import { validateNationalRouteManifestV2 } from '../src/nationalRoute/manifest-v2.js';
+
+export function validateTerminalRegistry(registry,{strict=false}={}) {
+  if(!registry||registry.schemaVersion!==1||!Array.isArray(registry.terminals)) throw new Error('港レジストリ形式が不正です');
+  const ids=new Set(); let verified=0;
+  for(const t of registry.terminals){
+    if(!t||typeof t.id!=='string'||!t.id.trim()||ids.has(t.id)) throw new Error('港IDが空または重複しています');
+    ids.add(t.id);
+    if(!t.name||!/^\\d{5}$/.test(t.municipalityId)||!t.operatorEvidenceUrl?.startsWith('https://')) throw new Error('港の名称・自治体コード・事業者URLが不正です: '+t.id);
+    if(t.status==='verified'){
+      const c=t.coordinate,e=t.coordinateEvidence;
+      if(!c||!Number.isFinite(c.lat)||!Number.isFinite(c.lon)||c.lat<20||c.lat>50||c.lon<120||c.lon>155||
+        !e?.sourceUrl?.startsWith('https://')||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.accessedOn||'')||!e.license?.trim()||!e.attribution?.trim())
+        throw new Error('検証済み港の座標・出典・ライセンス・帰属表示が不足: '+t.id);
+      verified++;
+    } else if(!['candidate','needs_coordinate_review'].includes(t.status)) throw new Error('不明な港status: '+t.id);
+  }
+  const pending=ids.size-verified;
+  if(strict&&pending) throw new Error('座標・ライセンス未確認の港が'+pending+'件あります');
+  return {terminalCount:ids.size,verifiedCount:verified,pendingCount:pending};
+}
+const validPoint=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=20&&p.lat<=50&&p.lon>=120&&p.lon<=155;
+
+export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_KEY,fetchImpl=fetch,maxRequests=200,pauseMs=150,checkpoint=null,onCheckpoint=async()=>{}}={}){
+  if(!apiKey) throw new Error('ORS_API_KEYがありません');
+  if(!Array.isArray(input.nodes)||!Array.isArray(input.connectors)) throw new Error('nodes/connectorsが必要です');
+  const nodeById=new Map(input.nodes.map(n=>[n.id,n]));
+  const fingerprint=JSON.stringify(input);
+  const state=checkpoint?.fingerprint===fingerprint?checkpoint:{fingerprint,completed:[],results:[]};
+  const completed=new Set(state.completed||[]),results=[...(state.results||[])]; let requests=0;
+  for(const c of input.connectors){
+    const from=nodeById.get(c.fromNodeId),to=nodeById.get(c.toNodeId);
+    if(!from||!to||!validPoint(from)||!validPoint(to)||c.transport!=='road') throw new Error('道路接続のノード/種別が不正: '+c.id);
+    const port=from.nodeType==='port'?from:to.nodeType==='port'?to:null;
+    if(!port||port.status!=='verified'||!port.coordinateEvidence?.license||!port.coordinateEvidence?.sourceUrl?.startsWith('https://')) throw new Error('港座標・ライセンス未検証: '+c.id);
+    if(completed.has(c.id)) continue;
+    if(requests>=maxRequests) throw new Error('ORSリクエスト上限。checkpointから再開してください');
+    const res=await fetchImpl('https://api.openrouteservice.org/v2/directions/driving-car/geojson',{method:'POST',headers:{Authorization:apiKey,'Content-Type':'application/json'},body:JSON.stringify({coordinates:[[from.lon,from.lat],[to.lon,to.lat]],instructions:false,options:{avoid_features:['ferries']}})});
+    requests++;
+    if(!res.ok) throw new Error('ORS HTTP '+res.status+': '+c.id);
+    const data=await res.json(),coords=data?.features?.[0]?.geometry?.coordinates;
+    if(!Array.isArray(coords)||coords.length<2) throw new Error('道路形状なし: '+c.id);
+    const geometry=coords.map(([lon,lat])=>({lat,lon}));
+    if(!geometry.every(validPoint)||haversineMeters(from,geometry[0])>1500||haversineMeters(to,geometry.at(-1))>1500) throw new Error('道路端点の座標/吸着距離が不正: '+c.id);
+    const distanceMeters=measurePolyline(geometry);
+    results.push({id:c.id,fromNodeId:from.id,toNodeId:to.id,transport:'road',distanceMeters:Math.round(distanceMeters*100)/100,geometryPolyline6:encodePolyline6(geometry),source:{provider:'openrouteservice',roadDatasetVersion:data?.metadata?.engine?.graph_date||'unknown',avoidFeatures:['ferries']}});
+    completed.add(c.id);
+    await onCheckpoint({fingerprint,completed:[...completed],results});
+    if(pauseMs) await new Promise(r=>setTimeout(r,pauseMs));
+  }
+  return {schemaVersion:1,status:'research_only',playable:false,requestCount:requests,completedCount:results.length,connectors:results};
+}
+export function buildReadyNationalRouteV2(manifest,{expectedMunicipalityCount=1727}={}){
+  if(manifest?.status!=='ready') throw new Error('status=readyのマニフェストのみ出力可能です');
+  if(manifest.unresolvedTransfers?.length||manifest.unresolvedMunicipalities?.length) throw new Error('未解決区間/自治体が残っています');
+  const summary=validateNationalRouteManifestV2(manifest);
+  if(summary.municipalityCount!==expectedMunicipalityCount) throw new Error('自治体数不足: '+summary.municipalityCount+'/'+expectedMunicipalityCount);
+  return {manifest,summary};
+}
+
+async function main(){
+  const [command,inputPath,outputPath]=process.argv.slice(2);
+  if(command==='validate-registry'){
+    const registry=JSON.parse(await readFile(inputPath||'routing/maritime/terminal-evidence-registry.json','utf8'));
+    console.log(JSON.stringify(validateTerminalRegistry(registry,{strict:process.argv.includes('--strict')}),null,2)); return;
+  }
+  if(command==='build-connectors'){
+    if(!inputPath||!outputPath) throw new Error('build-connectors input.json output.json');
+    const checkpointPath=outputPath+'.checkpoint.json'; let checkpoint=null;
+    try{checkpoint=JSON.parse(await readFile(checkpointPath,'utf8'));}catch{}
+    const result=await buildTerminalConnectors(JSON.parse(await readFile(inputPath,'utf8')),{checkpoint,maxRequests:Number(process.env.ORS_MAX_REQUESTS||200),pauseMs:Number(process.env.ORS_PAUSE_MS||150),onCheckpoint:async s=>{await mkdir(path.dirname(path.resolve(checkpointPath)),{recursive:true});await writeFile(checkpointPath,JSON.stringify(s));}});
+    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result,null,2)+'\\n'); console.log(JSON.stringify({requests:result.requestCount,connectors:result.completedCount})); return;
+  }
+  if(command==='build-ready'){
+    if(!inputPath||!outputPath) throw new Error('build-ready input.json output.json');
+    const result=buildReadyNationalRouteV2(JSON.parse(await readFile(inputPath,'utf8')));
+    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result.manifest,null,2)+'\\n'); console.log(JSON.stringify(result.summary)); return;
+  }
+  throw new Error('Commands: validate-registry [file] [--strict] | build-connectors input.json output.json | build-ready complete-manifest.json output.json');
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)) main().catch(e=>{console.error(e.message);process.exitCode=1;});

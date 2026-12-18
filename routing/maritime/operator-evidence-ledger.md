@@ -748,3 +748,33 @@ Izu Shoto Kaihatsu's official Hachijojima–Aogashima page confirms:
 3. Keep port nodes separate from municipality visits; each island needs a verified port node and road-access policy. For islands without car roads, the visit node may be associated with a valid accessible terminal, but do not fabricate a road connector.
 4. Add Aogashima only with its date-dependent Hachijojima service and official scheduled duration; do not use a year-round daily default.
 5. This is an evidence-ledger update only. No road geometry, port coordinates, or playable manifest data has been added; no unresolved edge has been silently marked complete.
+
+
+## Fourteenth review: Ogasawara access and route-order correction (2026-12-18)
+
+### Official service evidence
+
+- Ogasawara Kaiun's current service page publishes the Ogasawara-maru timetable and identifies Tokyo (Takeshiba) ↔ Chichijima (Futami Port) as the regular route. The current schedule is date-specific; the operator page currently publishes sailings extending through 2027. Source: https://www.ogasawarakaiun.co.jp/service/
+- The 2026 July–December official timetable PDF gives the normal pattern as Tokyo departure 11:00, Chichijima arrival 11:00 the next day, Chichijima departure 15:00, and Tokyo arrival 15:00 the next day. This supports an approximately 24-hour scheduled crossing in each direction for the standard pattern, but the exact sailing date and any special schedule must be selected before assigning a duration. Source: https://www.mod.go.jp/msdf/cjbf/ogamaru_jikoku_2026_07-12.pdf
+- Ogasawara Kaiun's official Hahajima-maru timetable page confirms the regular Chichijima (Futami Port) ↔ Hahajima (Oki Port) service. Source: https://ogasawarakaiun.co.jp/service/hahajima.html
+- The Ogasawara tourism authority describes the Chichijima–Hahajima crossing as approximately 2 hours and confirms that Hahajima is reached by transferring at Chichijima. Source: https://www.visitogasawara.com/access/
+- Ogasawara-maru's published operational route diagram includes Hachijojima as an intermediate waypoint on the ocean passage, but this alone does not establish a passenger stop or a valid Hachijojima–Chichijima boarding connection. Do not use it as a terminal or route node without explicit operator confirmation. Source: https://www.ogasawarakaiun.co.jp/guide/index.html
+
+### Corrected disposition of the current Tokyo draft edges
+
+- #7 13401→13402 (Hachijojima→Aogashima): remains a date-dependent Izu Shoto Kaihatsu candidate, not an unconditional daily service.
+- #44 13402→13421 (Aogashima→Ogasawara Village): **route-order artifact; no direct service established.** Aogashima and Ogasawara are served by separate route networks.
+- #45 13421→14203 (Ogasawara Village→Hiratsuka): **route-order artifact; no direct service established.** The supported regular Ogasawara connection is Chichijima–Tokyo Takeshiba, after which the route continues by road.
+
+### Required itinerary shape
+
+The route-order proposal must return from Aogashima to Hachijojima using a date-valid Hachijojima–Aogashima sailing, then use a separately verified Tokai Kisen service from Hachijojima to a mainland Tokyo terminal. From the mainland, travel by road to Takeshiba and board the Ogasawara-maru for Chichijima (Futami Port). If Hahajima is included as an intra-municipality island visit, add a separate Chichijima–Hahajima–Chichijima ship excursion using the date-specific Hahajima-maru timetable; do not count Ogasawara Village twice in the 1,727-municipality visit list. Return from Chichijima to Takeshiba on the Ogasawara-maru, then continue the national road route.
+
+The exact Tokai Kisen sailing, port terminal nodes, port coordinates, road connectors, selected sailing dates and official duration records remain to be validated. Do not infer a passenger stop at Hachijojima from the Ogasawara-maru operational diagram.
+
+### Decision
+
+- Confirmed service families: Takeshiba–Chichijima and Chichijima–Hahajima.
+- Confirmed standard timetable durations: approximately 24 hours Takeshiba–Chichijima and approximately 2 hours Chichijima–Hahajima; exact date-specific timetable values govern.
+- Not confirmed: Aogashima–Ogasawara direct, Hachijojima–Chichijima passenger connection on Ogasawara-maru, or Ogasawara–Hiratsuka direct.
+- This update is research-only. No municipality order, geometry, port coordinates, v2 manifest, or production application data was changed.

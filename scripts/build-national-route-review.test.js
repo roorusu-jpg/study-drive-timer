@@ -15,7 +15,7 @@ const source = {
   legs: [
     { fromMunicipalityId: 'TOKYO_STATION', toMunicipalityId: '13101', distanceMeters: 300, geometryPolyline6: encodePolyline6([p0,p1]) },
     { fromMunicipalityId: '13102', toMunicipalityId: '14101', distanceMeters: 300, geometryPolyline6: encodePolyline6([p2,p3]) },
-    { fromMunicipalityId: 'C', toMunicipalityId: 'TOKYO_STATION', distanceMeters: 300, geometryPolyline6: encodePolyline6([p3,p0]) }
+    { fromMunicipalityId: '14101', toMunicipalityId: 'TOKYO_STATION', distanceMeters: 300, geometryPolyline6: encodePolyline6([p3,p0]) }
   ],
   unresolvedTransfers: [
     { fromMunicipalityId: '13101', toMunicipalityId: '13102', reason: 'Ferry evidence required' }
@@ -42,6 +42,11 @@ test('creates a complete ordered audit bundle without inventing missing transfer
 test('classifies cross-prefecture gaps without claiming they are ferry routes', () => {
   const cross = {
     ...source,
+    orderedMunicipalityIds: ['13101', '14101'],
+    legs: [
+      source.legs[0],
+      { fromMunicipalityId: '14101', toMunicipalityId: 'TOKYO_STATION', distanceMeters: 300, geometryPolyline6: encodePolyline6([p3,p0]) }
+    ],
     unresolvedTransfers: [{ fromMunicipalityId: '13101', toMunicipalityId: '14101', reason: 'Review required' }]
   };
   const bundle = buildNationalRouteReviewBundle(cross);

@@ -116,7 +116,12 @@ test('rejects a route leg disconnected from the previous port or road leg', () =
 
 test('rejects a ship leg whose endpoints are not both verified port nodes', () => {
   const manifest = fixture();
-  manifest.legs[2] = { ...manifest.legs[2], toNodeId: 'visit:B' };
+  const wrongDestinationGeometry = [chord[0], { lat: 34.7010, lon: 135.3010 }];
+  manifest.legs[2] = {
+    ...manifest.legs[2], toNodeId: 'visit:B', geometry: wrongDestinationGeometry,
+    distanceMeters: measurePolyline(wrongDestinationGeometry)
+  };
+  manifest.legs.splice(3, 1);
   assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
 });
 
@@ -134,13 +139,17 @@ test('rejects port coordinates without source and license provenance', () => {
 
 test('rejects road geometry whose recorded distance does not match its shape', () => {
   const manifest = fixture();
-  manifest.legs[0] = { ...manifest.legs[0], distanceMeters: 1 };
+  manifest.legs[0] = { ...manifest.legs[0], distanceMeters: 1000000 };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /距離と形状/);
 });
 
 test('rejects a route that does not return to the start node', () => {
   const manifest = fixture();
-  manifest.legs[4] = { ...manifest.legs[4], toNodeId: 'visit:B' };
+  const reversedLastRoad = [...roadPortBToVisitB].reverse();
+  manifest.legs[4] = {
+    ...manifest.legs[4], toNodeId: 'port:B', geometry: reversedLastRoad,
+    distanceMeters: measurePolyline(reversedLastRoad)
+  };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /帰着/);
 });
 
@@ -153,6 +162,9 @@ test('rejects a route that visits municipalities in a different order', () => {
 
 test('rejects route geometry that does not reach its declared graph nodes', () => {
   const manifest = fixture();
-  manifest.legs[1] = { ...manifest.legs[1], geometry: roadA };
+  manifest.legs[1] = {
+    ...manifest.legs[1], geometry: [...roadVisitAToPortA].reverse(),
+    distanceMeters: measurePolyline(roadVisitAToPortA)
+  };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /端点がノードから離れすぎています/);
 });

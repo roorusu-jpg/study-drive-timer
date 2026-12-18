@@ -1170,3 +1170,77 @@ For the road-draft pair 15586→15212 (Awashimaura Village → Murakami City):
 - No municipality order, route geometry, manifest, production data, UI, or Render deployment was changed.
 
 This advances the Awashima transfer from an unverified service candidate to a timetable-supported terminal plan, but it is still not a resolved/playable v2 leg.
+
+
+## Twenty-fifth implementation pass: Kagoshima–Amami–Okinawa and Yakushima/Tanegashima timetable network (2026-12-18)
+
+### Distinct official route systems
+
+Kagoshima Prefecture's official route list distinguishes the following systems; they must not be collapsed into one continuous direct-ferry graph:
+- Mishima route: Kagoshima ⇄ Takeshima ⇄ Iojima ⇄ Kuroshima.
+- Toshima route: Kagoshima ⇄ Kuchinoshima ⇄ Nakanoshima ⇄ Suwanosejima ⇄ Tairajima ⇄ Akusekijima ⇄ Kodakarajima ⇄ Takarajima ⇄ Naze (Amami Oshima).
+- Tanegashima/Yakushima routes: Kagoshima ⇄ Tanegashima; Kagoshima ⇄ Yakushima; Kagoshima ⇄ Tanegashima ⇄ Yakushima; Ibusuki ⇄ Tanegashima ⇄ Yakushima; Kuchinoerabu ⇄ Yakushima ⇄ Tanegashima.
+- Amami/Okinawa main route: Kagoshima ⇄ Naze ⇄ Kametoku ⇄ Wadomari ⇄ Yoron ⇄ Motobu ⇄ Naha.
+- Amami Setouchi routes: Koniya ⇄ Kakeroma (Seso/Ikuma) and Koniya ⇄ Ukejima ⇄ Yorojima.
+Official prefectural route list: https://www.pref.kagoshima.jp/ac08/pr/gaiyou/kotu/ship.html .
+
+### Amami–Okinawa trunk: two operators, dated sailing calendars
+
+Marix Line's official November 2026–February 2027 timetable publishes the Kagoshima New Port → Naze → Kametoku → Wadomari → Yoron → Motobu → Naha call sequence. Its official date-specific page for Friday 2026-12-18 reports Queen Coral Plus operating normally and gives:
+- Kagoshima New Port departure 18:00 (Dec 18)
+- Naze arrival 05:00 / departure 05:50 (Dec 19)
+- Kametoku arrival 09:10 / departure 09:40
+- Wadomari arrival 11:30 / departure 12:00
+- Yoron arrival 13:40 / departure 14:10
+- Motobu arrival 16:40 / departure 17:10
+- Naha arrival 19:00
+Sources: https://marixline.com/assets/library/286bb19c976cb5de3c14b193df05034c.pdf and https://marixline.com/en/service/downstream20261218/ .
+
+A-Line Ferry's official December 2026–February 2027 schedule also publishes the Kagoshima New Port–Naze–Kametoku–Wadomari–Yoron–Motobu–Naha route. The published timetable gives the same trunk port sequence but ship-specific sailing calendars differ; the route builder must choose a date-valid operator sailing and must not merge the two operators into a fictitious daily service. Sources:
+- https://www.aline-ferry.com/kagoshima/time/
+- https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/c621e127d212ef2bed4c5e76704845b4.pdf
+
+The separate Amami Kaiun/Kikai route serves Wan (Kikai), Naze, Koniya, and Hentona/Hirono (Tokunoshima) according to its own operator sailing calendar. The official December 2026 vessel allocation sheet distinguishes Ferry Amami and Ferry Kikai and their individual service dates. Do not infer a daily call at every terminal or a direct China–Yoron service from the trunk timetable:
+- https://www.daiichikaiun.co.jp/wordpress/wp-content/uploads/2026/12/dc7eec52fbca3b6256e479d5c2d4bc7b.pdf
+
+### Yakushima and Tanegashima: current winter timetable
+
+Toppy & Rocket's official winter timetable applies 2026-10-01 through 2027-02-28. It publishes separate port pairs and calls, including:
+- Kagoshima → Tanegashima (Nishinoomote): direct services, plus specific sailings via Yakushima.
+- Kagoshima → Yakushima: arrivals are at either Miyanoura or Anbo; some sailings call at Nishinoomote en route.
+- Tanegashima (Nishinoomote) → Yakushima: winter schedule lists 09:30–10:20 to Miyanoura, 11:45–12:40 to Anbo, 14:40–15:30 to Miyanoura, and 16:25–17:20 to Anbo.
+- Yakushima → Tanegashima: schedule lists 07:00–07:50 from Anbo, 10:05–10:55 from Miyanoura, 12:55–13:50 from Anbo, and 15:45–16:30 from Miyanoura.
+The operator warns that Yakushima departures/arrivals may change between Miyanoura and Anbo due to sea conditions. The date-specific operator status page checked 2026-12-18 reported normal operation at 08:07, with final decisions one hour before departure.
+Sources:
+- https://www.tykousoku.jp/fare_time/
+- https://www.tykousoku.jp/etc/operation.php
+
+Yakushima Town's official access guide separately lists car-ferry services (Ferry Yakushima 2, Ferry Hibiscus, Ferry Taiyo 2) and high-speed passenger jetfoil services. These are distinct modes/operators and must not be interchanged when building a route leg:
+https://www.town.yakushima.kagoshima.jp/soshiki/kanko_machizukuri/kankosushin/kankosite_English/568.html .
+
+### Revised dispositions for the affected draft sequence
+
+| Draft pair / sequence | Finding | Route-model correction |
+| --- | --- | --- |
+| 46505→46502 (Yakushima→Minamitane) | **Scheduled island-to-island service supported.** Toppy & Rocket publishes direct Nishinoomote–Miyanoura/Anbo calls in the winter timetable. | Use the actual departure/arrival ports and the selected date's sailing; add road-to-port connectors on both islands. |
+| 46213→46220 (Nishinoomote→Minamisatsuma) | **Not a direct ferry route.** The official route network does not show this pair. | Use Nishinoomote Port to a verified Kagoshima-side port, then mainland road travel; do not draw a sea chord to Minamisatsuma. |
+| 46201→46304 (Kagoshima City→Toshima Village) | **Toshima route candidate confirmed.** Actual departure is Kagoshima Port; the route has named intermediate island calls. | Select the sailing and exact island terminal matching the visited municipality; don't jump directly from Kagoshima municipality center. |
+| 46304→46303 (Toshima Village→Mishima Village) | **No through service established.** The prefecture lists separate Toshima and Mishima route systems. | Return to a verified Kagoshima terminal and transfer to the Mishima service; no direct island-to-island chord. |
+| 46303→46529 (Mishima Village→Kikai Town) | **No direct route established.** Mishima and Kikai/Amami routes are separate. | Return via the correct Mishima route terminal and connect to a published Amami/Kikai service. |
+| 46529→46222 (Kikai Town→Amami City) | **Kikai route candidate supported.** Wan Port and Naze Port belong to the separate Kikai service network. | Select exact operator sailing date, direction, and call sequence; use Wan and Naze terminal nodes. |
+| 46525→46531 (Setouchi Town→Amagi Town) | **No direct sailing established by the reviewed trunk sources.** | Use Koniya/Setouchi's own local route network to reach Naze or another verified hub, then the scheduled Tokunoshima port call; don't connect municipality centers directly. |
+| 46532→46533 (Isen Town→Wadomari Town) | **Municipality-to-port mismatch.** The trunk route calls at Kametoku Port (Tokunoshima) and Wadomari Port (Okinoerabu); Kametoku is not Isen's municipality center. | Road to Kametoku Port from the relevant Tokunoshima visit point, then use the scheduled Kametoku→Wadomari sailing. Confirm local jurisdiction/road connector before acceptance. |
+| 46533→43213 (Wadomari→Uki City) | **No direct route.** | Continue only via the scheduled Yoron/Motobu/Naha sequence or return on a valid northbound sailing to Kagoshima; then use mainland road geometry. |
+| 46534→46535 (China Town→Yoron Town) | **No direct route established.** The China Port call is not supported as an active regular direct China–Yoron connection in the reviewed sources. | Use the selected Kikai/Amami service to a verified hub and the trunk route's actual Yoron Port call; do not draw a direct edge. |
+| 46535→43213 (Yoron→Uki City) | **No direct route.** | Use Yoron→Motobu/Naha or return to Kagoshima on a date-valid sailing, then road to Uki. |
+
+### Important playback and schedule rules
+
+- A sailing timetable is not a guarantee of operation. The official 2026-12-18 Marix and Toppy status pages demonstrate date-specific operational status; the app must separately model planned timetable, service calendar, and same-day cancellation/conditional operation.
+- The two Amami trunk operators have distinct vessels and sailing calendars. A route cannot switch operator mid-voyage unless the itinerary explicitly disembarks and the selected next service is available.
+- The route should not transport the player's car aboard a ship. Stop car movement at the departure terminal, advance ship mode according to the selected sailing, and resume car mode at the arrival terminal.
+- Jetfoil services are passenger-only; car-ferry routes and passenger jetfoil routes must remain distinct in the data.
+- Exact terminal coordinates with reusable provenance/license, road-only access geometry, and licensed ship geometry remain unaccepted. Timetable information alone does not make a playable leg.
+- The date-specific sailing examples above are evidence samples, not hard-coded permanent service durations.
+
+This pass updates only the research ledger. It does not change municipality order, route geometry, v2 manifest, production app data, UI, or Render deployment.

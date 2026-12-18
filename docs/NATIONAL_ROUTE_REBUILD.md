@@ -172,10 +172,15 @@ The preferred high-level visit order is no longer the nearest-neighbour prefectu
 4. Visit Hokkaido.
 5. Return from Hokkaido toward Aomori by a separately verified ferry connection.
 6. Continue south along the Sea-of-Japan side, beginning with Akita, Yamagata, Niigata, Toyama, Ishikawa and Fukui.
-7. Append the remaining prefectures in the existing calculated order, then review the complete western Japan / Kyushu / Shikoku / Okinawa itinerary for a sensible continuous finish and return to Tokyo.
+7. Continue through Kinki: Shiga, Kyoto, Osaka, Nara, Wakayama and Hyogo.
+8. Follow the San'in side south: Tottori, Shimane and Yamaguchi.
+9. Continue through Hiroshima and Okayama, then visit Shikoku in the order Kagawa, Tokushima, Kochi and Ehime.
+10. Continue through Kyushu: Oita, Miyazaki, Kagoshima, Okinawa, then Kumamoto, Nagasaki, Saga and Fukuoka. Okinawa is a ferry-only regional visit; the return to Kyushu must be represented by a separately verified ship transfer.
+11. Finish the remaining central/Kanto prefectures in the order Mie, Aichi, Gifu, Nagano, Yamanashi, Shizuoka, Kanagawa, Tokyo, Saitama and Gunma, then Tochigi.
 
-The rebuild script encodes the first 13 prefectures as codes:
-`12, 08, 07, 04, 03, 02, 01, 05, 06, 15, 16, 17, 18`.
-This is a **visit-order preference**, not proof of transport connectivity. In particular, the Hokkaido-to-Aomori ferry, all island access, and every disconnected road component must remain unresolved until exact terminals, operator service, direction, effective timetable and geometry/license evidence are approved. Do not invent a sea crossing or use a straight line for a road leg.
+The rebuild script now encodes all 47 prefectures exactly once, using this full proposed sequence:
+`12, 08, 07, 04, 03, 02, 01, 05, 06, 15, 16, 17, 18, 25, 26, 27, 29, 30, 28, 31, 32, 35, 34, 33, 37, 36, 39, 38, 44, 45, 46, 47, 43, 42, 41, 40, 24, 23, 21, 20, 19, 22, 14, 13, 11, 10, 09`.
+
+This is a **regional visit-order proposal**, not proof of transport connectivity or an assertion that the route is geographically optimal. It is encoded as a deterministic itinerary so the route draft no longer falls back to an opaque nearest-neighbour order for western Japan. In particular, Hokkaido-to-Aomori, Okinawa access/return, Shikoku access, and every disconnected road component remain unresolved until exact terminals, operator service, direction, effective timetable and geometry/license evidence are approved. Do not invent a sea crossing or use a straight line for a road leg.
 
 Tokyo Station remains the start anchor. The first municipality is now derived from the first Chiba block rather than hard-coded to Chiyoda; the Tokyo 23 wards remain in the national visit set and will be visited later in the itinerary.

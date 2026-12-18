@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "registryVersion": "japan-national-terminals-research-2026-12-18",
+  "status": "research_only",
+  "coordinatePolicy": "座標は事業者GTFS stops.txtまたは再利用条件が明示された公的港湾資料から取得する。推測・一般地図検索の座標でverifiedにしない。",
+  "terminals": [
+    {
+      "id": "takeshiba-tokyo",
+      "name": "竹芝客船ターミナル",
+      "municipalityId": "13103",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "kozushima-port",
+      "name": "神津島港",
+      "municipalityId": "13364",
+      "operatorEvidenceUrl": "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "niijima-port",
+      "name": "新島港",
+      "municipalityId": "13363",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "shikinejima-port",
+      "name": "式根島港",
+      "municipalityId": "13363",
+      "operatorEvidenceUrl": "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "oshima-motomachi-port",
+      "name": "元町港（大島）",
+      "municipalityId": "13361",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "miyakejima-port",
+      "name": "三宅島港",
+      "municipalityId": "13381",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "mikurashima-port",
+      "name": "御蔵島港",
+      "municipalityId": "13382",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "hachijojima-sokodo-port",
+      "name": "底土港（八丈島）",
+      "municipalityId": "13401",
+      "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "aogashima-sanbo-port",
+      "name": "三宝港（青ヶ島）",
+      "municipalityId": "13402",
+      "operatorEvidenceUrl": "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "shichirui-port",
+      "name": "七類港",
+      "municipalityId": "32201",
+      "operatorEvidenceUrl": "https://www.oki-kisen.co.jp/situation/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "sakaiminato-port",
+      "name": "境港",
+      "municipalityId": "31204",
+      "operatorEvidenceUrl": "https://www.oki-kisen.co.jp/situation/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "saigo-port",
+      "name": "西郷港",
+      "municipalityId": "32528",
+      "operatorEvidenceUrl": "https://www.oki-kisen.co.jp/situation/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "beppu-oki-port",
+      "name": "別府港（西ノ島）",
+      "municipalityId": "32526",
+      "operatorEvidenceUrl": "https://www.okikankou.com/inter-island-ferry/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "hishiura-port",
+      "name": "菱浦港",
+      "municipalityId": "32525",
+      "operatorEvidenceUrl": "https://www.okikankou.com/inter-island-ferry/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "kurii-port",
+      "name": "来居港",
+      "municipalityId": "32527",
+      "operatorEvidenceUrl": "https://www.okikankou.com/inter-island-ferry/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "iwafune-port",
+      "name": "岩船港",
+      "municipalityId": "15212",
+      "operatorEvidenceUrl": "https://awashimakisen.co.jp/schedule.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "uchiura-awashima-port",
+      "name": "内浦港（粟島）",
+      "municipalityId": "15586",
+      "operatorEvidenceUrl": "https://awashimakisen.co.jp/schedule.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "imi-port",
+      "name": "伊美港",
+      "municipalityId": "44214",
+      "operatorEvidenceUrl": "https://www.himeshima.jp/access/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "himeshima-port",
+      "name": "姫島港",
+      "municipalityId": "44322",
+      "operatorEvidenceUrl": "https://www.himeshima.jp/access/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "takedaizu-port",
+      "name": "竹田津港",
+      "municipalityId": "44214",
+      "operatorEvidenceUrl": "https://www.suonada.co.jp/c_searoute.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "tokuyama-port",
+      "name": "徳山港",
+      "municipalityId": "35215",
+      "operatorEvidenceUrl": "https://www.suonada.co.jp/c_searoute.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "takehara-port",
+      "name": "竹原港",
+      "municipalityId": "34203",
+      "operatorEvidenceUrl": "https://sanyo-shosen.jp/time.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "tarumi-osakikamijima-port",
+      "name": "垂水港（大崎上島）",
+      "municipalityId": "34431",
+      "operatorEvidenceUrl": "https://sanyo-shosen.jp/time.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "shiraizu-osakikamijima-port",
+      "name": "白水港（大崎上島）",
+      "municipalityId": "34431",
+      "operatorEvidenceUrl": "https://sanyo-shosen.jp/time.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "nishinoomote-port",
+      "name": "西之表港",
+      "municipalityId": "46213",
+      "operatorEvidenceUrl": "https://www.tykousoku.jp/fare_time/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "miyanoura-port",
+      "name": "宮之浦港",
+      "municipalityId": "46505",
+      "operatorEvidenceUrl": "https://www.tykousoku.jp/fare_time/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "anbo-port",
+      "name": "安房港",
+      "municipalityId": "46505",
+      "operatorEvidenceUrl": "https://www.tykousoku.jp/fare_time/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "kagoshima-new-port",
+      "name": "鹿児島新港",
+      "municipalityId": "46201",
+      "operatorEvidenceUrl": "https://marixline.com/en/price_schedule/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "naze-port",
+      "name": "名瀬港",
+      "municipalityId": "46222",
+      "operatorEvidenceUrl": "https://marixline.com/en/price_schedule/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "kametoku-port",
+      "name": "亀徳港",
+      "municipalityId": "46530",
+      "operatorEvidenceUrl": "https://marixline.com/en/price_schedule/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "wadomari-port",
+      "name": "和泊港",
+      "municipalityId": "46533",
+      "operatorEvidenceUrl": "https://marixline.com/en/price_schedule/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "yoron-port",
+      "name": "与論港",
+      "municipalityId": "46535",
+      "operatorEvidenceUrl": "https://marixline.com/en/price_schedule/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "motobu-port",
+      "name": "本部港",
+      "municipalityId": "47308",
+      "operatorEvidenceUrl": "https://www.kotsu-okinawa.org/en/index_ferry.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "naha-tomari-port",
+      "name": "泊港",
+      "municipalityId": "47201",
+      "operatorEvidenceUrl": "https://www.kotsu-okinawa.org/en/index_ferry.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "hirara-port",
+      "name": "平良港",
+      "municipalityId": "47214",
+      "operatorEvidenceUrl": "https://www.kotsu-okinawa.org/en/index_ferry.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "tarama-port",
+      "name": "多良間港",
+      "municipalityId": "47375",
+      "operatorEvidenceUrl": "https://www.kotsu-okinawa.org/en/index_ferry.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "niigata-port",
+      "name": "新潟港",
+      "municipalityId": "15100",
+      "operatorEvidenceUrl": "https://www.sadokisen.co.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "ryotsu-port",
+      "name": "両津港",
+      "municipalityId": "15224",
+      "operatorEvidenceUrl": "https://www.sadokisen.co.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "naoetsu-port",
+      "name": "直江津港",
+      "municipalityId": "15222",
+      "operatorEvidenceUrl": "https://www.sadokisen.co.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "ogi-port",
+      "name": "小木港",
+      "municipalityId": "15224",
+      "operatorEvidenceUrl": "https://www.sadokisen.co.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "wakkanai-port",
+      "name": "稚内港",
+      "municipalityId": "01214",
+      "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "kafuka-port",
+      "name": "香深港",
+      "municipalityId": "01517",
+      "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "oshidomari-port",
+      "name": "鴛泊港",
+      "municipalityId": "01518",
+      "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "esashi-port",
+      "name": "江差港",
+      "municipalityId": "01361",
+      "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "okushiri-port",
+      "name": "奥尻港",
+      "municipalityId": "01367",
+      "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    }
+  ],
+  "limitations": [
+    "全45件は候補のみ。座標は一切推測していない。",
+    "事業者の航路掲載は座標の再利用許諾を意味しない。",
+    "自治体コードは港の正式住所と照合後に確定する。"
+  ]
+}

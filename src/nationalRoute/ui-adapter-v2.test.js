@@ -44,7 +44,7 @@ test('UI adapter exposes a ready route as map coordinates and timer state', () =
 test('UI adapter reflects progress and preserves route when resting', () => {
   const manifest=readyManifest();
   let session=createDriveSessionV2(manifest,{driveLimitSeconds:60});
-  session=advanceDriveSessionV2(session,manifest,{elapsedSeconds:60,travelledMeters:1000});
+  session=advanceDriveSessionV2(session,manifest,{elapsedSeconds:60,travelledMeters:10});
   let model=getNationalRouteUiModelV2(session,manifest);
   assert.equal(model.restRequired,true);
   assert.equal(model.canRest,true);

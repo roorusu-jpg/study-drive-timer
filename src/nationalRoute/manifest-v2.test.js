@@ -202,3 +202,13 @@ test('rejects a service period whose end date precedes its start date', () => {
   };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
 });
+
+
+test('rejects road legs with an unknown road graph version', () => {
+  const manifest = fixture();
+  manifest.legs[0] = {
+    ...manifest.legs[0],
+    source: { ...manifest.legs[0].source, roadDatasetVersion: 'unknown' }
+  };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /道路データ出典/);
+});

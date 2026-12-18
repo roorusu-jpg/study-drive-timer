@@ -2,6 +2,13 @@
 
 MOTION models the ship as a separate transport leg. The vehicle is not loaded onto a ship: the player changes to ship travel at the departure port, follows the published sea-route geometry, then resumes driving from the arrival port.
 
+## Nationwide route manifest v2 (design only)
+
+The national route now has a terminal-based multimodal manifest contract in [ROUTE-MANIFEST-V2.md](./ROUTE-MANIFEST-V2.md). It separates municipality visit nodes from port nodes, so a crossing can be represented as road-to-port, ship port-to-port, and port-to-road legs without falsely treating a port as a municipality visit.
+
+This is a design contract only. The current `src/nationalRoute/engine.js` validator and `routing/valhalla/build-routed-legs.mjs` generator still use the v1 municipality-to-municipality shape. Do not pass a v2 manifest to those v1 tools. A dedicated v2 validator/playback migration is required before integration. Until all route gaps are verified and that migration is complete, the nationwide route remains disabled.
+
+
 ## Data rules
 
 A routable ship leg must contain all of the following:

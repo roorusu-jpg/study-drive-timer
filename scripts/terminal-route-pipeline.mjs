@@ -12,11 +12,11 @@ export function validateTerminalRegistry(registry,{strict=false}={}) {
   for(const t of registry.terminals){
     if(!t||typeof t.id!=='string'||!t.id.trim()||ids.has(t.id)) throw new Error('港IDが空または重複しています');
     ids.add(t.id);
-    if(!t.name||!/^\\d{5}$/.test(t.municipalityId)||!t.operatorEvidenceUrl?.startsWith('https://')) throw new Error('港の名称・自治体コード・事業者URLが不正です: '+t.id);
+    if(!t.name||!/^[0-9]{5}$/.test(t.municipalityId)||!t.operatorEvidenceUrl?.startsWith('https://')) throw new Error('港の名称・自治体コード・事業者URLが不正です: '+t.id);
     if(t.status==='verified'){
       const c=t.coordinate,e=t.coordinateEvidence;
       if(!c||!Number.isFinite(c.lat)||!Number.isFinite(c.lon)||c.lat<20||c.lat>50||c.lon<120||c.lon>155||
-        !e?.sourceUrl?.startsWith('https://')||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.accessedOn||'')||!e.license?.trim()||!e.attribution?.trim())
+        !e?.sourceUrl?.startsWith('https://')||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.accessedOn||'')||!e.license?.trim()||!e.attribution?.trim())
         throw new Error('検証済み港の座標・出典・ライセンス・帰属表示が不足: '+t.id);
       verified++;
     } else if(!['candidate','needs_coordinate_review'].includes(t.status)) throw new Error('不明な港status: '+t.id);
@@ -75,12 +75,12 @@ async function main(){
     const checkpointPath=outputPath+'.checkpoint.json'; let checkpoint=null;
     try{checkpoint=JSON.parse(await readFile(checkpointPath,'utf8'));}catch{}
     const result=await buildTerminalConnectors(JSON.parse(await readFile(inputPath,'utf8')),{checkpoint,maxRequests:Number(process.env.ORS_MAX_REQUESTS||200),pauseMs:Number(process.env.ORS_PAUSE_MS||150),onCheckpoint:async s=>{await mkdir(path.dirname(path.resolve(checkpointPath)),{recursive:true});await writeFile(checkpointPath,JSON.stringify(s));}});
-    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result,null,2)+'\\n'); console.log(JSON.stringify({requests:result.requestCount,connectors:result.completedCount})); return;
+    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result,null,2)+'\n'); console.log(JSON.stringify({requests:result.requestCount,connectors:result.completedCount})); return;
   }
   if(command==='build-ready'){
     if(!inputPath||!outputPath) throw new Error('build-ready input.json output.json');
     const result=buildReadyNationalRouteV2(JSON.parse(await readFile(inputPath,'utf8')));
-    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result.manifest,null,2)+'\\n'); console.log(JSON.stringify(result.summary)); return;
+    await mkdir(path.dirname(path.resolve(outputPath)),{recursive:true}); await writeFile(outputPath,JSON.stringify(result.manifest,null,2)+'\n'); console.log(JSON.stringify(result.summary)); return;
   }
   throw new Error('Commands: validate-registry [file] [--strict] | build-connectors input.json output.json | build-ready complete-manifest.json output.json');
 }

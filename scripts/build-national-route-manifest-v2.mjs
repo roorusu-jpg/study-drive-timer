@@ -28,7 +28,14 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
   if (input.status !== 'research_only' && input.status !== 'ready') {
     throw new Error('入力statusはresearch_onlyまたはreadyを指定してください');
   }
-  const municipalityById = new Map(input.municipalities.map(m => [m.id, m]));
+  const municipalityById = new Map();
+  for (const municipality of input.municipalities) {
+    if (!municipality || typeof municipality.id !== 'string' || !municipality.id.trim() ||
+        municipalityById.has(municipality.id) || municipality.id === input.startLocation.id) {
+      throw new Error('自治体IDが空・重複、または出発地点IDと競合しています');
+    }
+    municipalityById.set(municipality.id, municipality);
+  }
   if (municipalityById.size !== input.municipalities.length ||
       input.visitOrder.length !== municipalityById.size ||
       new Set(input.visitOrder).size !== municipalityById.size ||
@@ -54,20 +61,29 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
   }
   for (const port of input.ports) {
     if (!port || port.nodeType !== 'port' || typeof port.id !== 'string' ||
-        nodeById.has(port.id)) throw new Error('港ノードの形式またはIDが不正です');
+        !port.id.trim() || nodeById.has(port.id)) {
+      throw new Error('港ノードの形式またはIDが不正・重複しています');
+    }
     nodeById.set(port.id, port);
   }
 
   const roadByPair = new Map();
   for (const leg of input.roadLegs) {
+    if (!leg || typeof leg.fromMunicipalityId !== 'string' ||
+        typeof leg.toMunicipalityId !== 'string' ||
+        !municipalityById.has(leg.fromMunicipalityId) && leg.fromMunicipalityId !== startId ||
+        !municipalityById.has(leg.toMunicipalityId) && leg.toMunicipalityId !== startId) {
+      throw new Error('道路区間の自治体IDが不正です');
+    }
     const key = leg.fromMunicipalityId + '>' + leg.toMunicipalityId;
     if (roadByPair.has(key)) throw new Error('道路区間が重複しています: ' + key);
     roadByPair.set(key, leg);
   }
   const connectorById = new Map();
   for (const connector of input.roadConnectors) {
-    if (connectorById.has(connector.id) || connector.transport !== 'road') {
-      throw new Error('道路コネクタIDまたは移動種別が不正です');
+    if (!connector || typeof connector.id !== 'string' || !connector.id.trim() ||
+        connectorById.has(connector.id) || connector.transport !== 'road') {
+      throw new Error('道路コネクタIDまたは移動種別が不正・重複しています');
     }
     connectorById.set(connector.id, connector);
   }
@@ -84,6 +100,9 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     [input.visitOrder.at(-1), startId]
   ];
   const legs = [];
+  const usedConnectorIds = new Set();
+  const usedTransferPairs = new Set();
+  const usedRoadPairs = new Set();
   const appendRoad = (source, fromNodeId, toNodeId, label) => {
     if (!source || source.transport !== 'road' ||
         !source.geometryPolyline6 || !Number.isFinite(source.distanceMeters) ||
@@ -102,11 +121,15 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     const toNode = toId === startId ? startId : visitNodeId(toId);
     const key = fromId + '>' + toId;
     const direct = roadByPair.get(key);
+    const transfer = transferByPair.get(key);
+    if (direct && transfer) {
+      throw new Error('同じ区間に道路と船便乗継が重複指定されています: ' + key);
+    }
     if (direct) {
       appendRoad(direct, fromNode, toNode, key);
+      usedRoadPairs.add(key);
       continue;
     }
-    const transfer = transferByPair.get(key);
     if (!transfer) throw new Error('道路区間または検証済み船便乗継がありません: ' + key);
     const departurePort = nodeById.get(transfer.departurePortNodeId);
     const arrivalPort = nodeById.get(transfer.arrivalPortNodeId);
@@ -117,13 +140,18 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     const toDeparture = connectorById.get(transfer.toDepartureConnectorId);
     const fromArrival = connectorById.get(transfer.fromArrivalConnectorId);
     if (!toDeparture || toDeparture.fromNodeId !== fromNode ||
-        toDeparture.toNodeId !== departurePort.id) {
+        toDeparture.toNodeId !== departurePort.id ||
+        usedConnectorIds.has(toDeparture.id)) {
       throw new Error('訪問地点から出発港への道路接続が一致しません: ' + key);
     }
     if (!fromArrival || fromArrival.fromNodeId !== arrivalPort.id ||
-        fromArrival.toNodeId !== toNode) {
+        fromArrival.toNodeId !== toNode ||
+        usedConnectorIds.has(fromArrival.id) || fromArrival.id === toDeparture.id) {
       throw new Error('到着港から次の訪問地点への道路接続が一致しません: ' + key);
     }
+    usedConnectorIds.add(toDeparture.id);
+    usedConnectorIds.add(fromArrival.id);
+    usedTransferPairs.add(key);
     appendRoad(toDeparture, fromNode, departurePort.id, key + ':to-port');
     const ship = transfer.shipLeg;
     if (!ship || ship.transport !== 'ship' ||
@@ -132,6 +160,16 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     }
     legs.push({...ship, id:'leg-' + String(legs.length + 1).padStart(5, '0')});
     appendRoad(fromArrival, arrivalPort.id, toNode, key + ':from-port');
+  }
+
+  if (usedRoadPairs.size !== roadByPair.size) {
+    throw new Error('訪問順に含まれない余分な道路区間があります');
+  }
+  if (usedTransferPairs.size !== transferByPair.size) {
+    throw new Error('訪問順に含まれない余分な船便乗継があります');
+  }
+  if (usedConnectorIds.size !== connectorById.size) {
+    throw new Error('船便乗継に使われていない余分な道路コネクタがあります');
   }
 
   const usedPorts = new Set(legs.flatMap(leg => [leg.fromNodeId, leg.toNodeId])

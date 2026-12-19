@@ -9,7 +9,8 @@ function fixture() {
     legs: [],
     unresolvedTransfers: [
       {fromMunicipalityId:'13363',toMunicipalityId:'13362',reason:'island leg one'},
-      {fromMunicipalityId:'13362',toMunicipalityId:'13361',reason:'island leg two'}
+      {fromMunicipalityId:'13362',toMunicipalityId:'13361',reason:'island leg two'},
+      {fromMunicipalityId:'01698',toMunicipalityId:'01700',reason:'excluded northern pair'}
     ],
     unresolvedMunicipalities: [
       {id:'01698',name:'留別村',reason:'excluded'},
@@ -28,7 +29,8 @@ test('excludes all three municipalities and retains the Niijima-Oshima gap as un
   assert.equal(out.unresolvedMunicipalities.length, 0);
   assert.equal(out.unresolvedTransfers.length, 1);
   assert.equal(out.unresolvedTransfers[0].fromMunicipalityId, '13363');
-  assert.equal(out.unresolvedTransfers[0].toMunicipalityId, '13361');\n  assert.equal(out.unresolvedTransfers.some(edge => ['01698','01700','13362'].includes(edge.fromMunicipalityId) || ['01698','01700','13362'].includes(edge.toMunicipalityId)), false);
+  assert.equal(out.unresolvedTransfers[0].toMunicipalityId, '13361');
+  assert.equal(out.unresolvedTransfers.some(edge => ['01698','01700','13362'].includes(edge.fromMunicipalityId) || ['01698','01700','13362'].includes(edge.toMunicipalityId)), false);
   assert.equal(out.routeExclusions.length, 3);
   assert.equal(out.status, 'road_legs_retrieved_transfer_review_pending');
 });

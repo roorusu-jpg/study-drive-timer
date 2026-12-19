@@ -31,6 +31,11 @@ PREFERRED_PREFECTURE_SEQUENCE = [
 ]
 
 
+def is_tokyo_station_start_segment(prefecture_code, municipality_ids):
+    """Only the Chiyoda segment begins at Tokyo Station before its first ward point."""
+    return prefecture_code == "13" and bool(municipality_ids) and municipality_ids[0] == "13101"
+
+
 def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
     """Apply the requested regional itinerary while retaining every prefecture once."""
     codes = list(prefecture_codes)
@@ -517,7 +522,7 @@ def build_geometry(order, by_id, outdir, key):
                 })
                 continue
             points = [by_id[mid] for mid in ids]
-            is_tokyo_start = pref_code == "13" and ids[0] == "13101"
+            is_tokyo_start = is_tokyo_station_start_segment(pref_code, ids)
             if is_tokyo_start:
                 points = [{"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671}] + points
             chunk_results = []

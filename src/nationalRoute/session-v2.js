@@ -1,7 +1,7 @@
 import {
   advanceRouteDistanceV2,
   advanceRoadTimeV2,
-  advanceSchematicShipTimeV2,
+  advanceShipTimeV2,
   createRoutePlaybackV2,
   getRoutePlaybackSnapshotV2
 } from './engine-v2.js';
@@ -55,9 +55,8 @@ export function restDriveSessionV2(session) {
 }
 
 /**
- * Applies one elapsed-time slice. For road/detailed legs, caller supplies the
- * distance travelled during that slice. For schematic ferries, official
- * timetable seconds drive the movement and chord distance is approximate.
+ * Applies one elapsed-time slice. For road legs, caller supplies distance or uses the ORS estimate. All ship
+ * legs use the official scheduled duration; schematic chord distance is approximate.
  */
 export function advanceDriveSessionV2(session, manifest, {
   elapsedSeconds,
@@ -80,8 +79,8 @@ export function advanceDriveSessionV2(session, manifest, {
   const movementRatio = elapsedSeconds > 0 ? allowedSeconds / elapsedSeconds : 0;
   const leg = manifest.legs[next.routePlayback.legIndex];
 
-  if (leg?.geometryType === 'schematic_port_chord') {
-    next.routePlayback = advanceSchematicShipTimeV2(
+  if (leg?.transport === 'ship') {
+    next.routePlayback = advanceShipTimeV2(
       next.routePlayback, manifest, allowedSeconds
     );
   } else if (travelledMeters == null && leg?.transport === 'road') {

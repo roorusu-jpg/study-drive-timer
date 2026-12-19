@@ -46,6 +46,24 @@ class NationalRouteTests(unittest.TestCase):
         self.assertFalse(m.is_tokyo_station_start_segment("12", ["13101", "13102"]))
         self.assertFalse(m.is_tokyo_station_start_segment("13", []))
 
+    def test_known_unsnapped_municipalities_are_preserved_explicitly(self):
+        snapped = [{"id": "12100"}, {"id": "08100"}]
+        unresolved = [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}]
+        ids = m.validate_unresolved_municipalities(snapped, unresolved)
+        self.assertEqual(set(ids), {"01698", "01700", "13362"})
+
+    def test_known_unsnapped_municipality_cannot_be_silently_dropped(self):
+        snapped = [{"id": "12100"}]
+        unresolved = [{"id": "01698"}, {"id": "01700"}]
+        with self.assertRaisesRegex(ValueError, "dropped from unresolved data"):
+            m.validate_unresolved_municipalities(snapped, unresolved)
+
+    def test_known_unsnapped_municipality_cannot_be_marked_as_road_snapped(self):
+        snapped = [{"id": "13362"}]
+        unresolved = [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}]
+        with self.assertRaisesRegex(ValueError, "unexpectedly appear in snapped data"):
+            m.validate_unresolved_municipalities(snapped, unresolved)
+
     def test_closed_loop_prefecture_order_returns_to_start(self):
         matrix=[[0, 10, 30], [10, 0, 12], [30, 12, 0]]
         route, leftovers, cost=m.nearest_neighbor_two_opt(matrix, 0, return_to_start=True)

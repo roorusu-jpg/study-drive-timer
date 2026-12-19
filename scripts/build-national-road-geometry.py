@@ -36,6 +36,32 @@ def is_tokyo_station_start_segment(prefecture_code, municipality_ids):
     return prefecture_code == "13" and bool(municipality_ids) and municipality_ids[0] == "13101"
 
 
+EXPECTED_UNRESOLVED_MUNICIPALITY_IDS = {"01698", "01700", "13362"}
+
+
+def validate_unresolved_municipalities(snapped_municipalities, unresolved_municipalities):
+    """Keep the three known no-road-snap municipalities explicit in every draft."""
+    snapped_ids = {item["id"] for item in snapped_municipalities}
+    unresolved_ids = []
+    for item in unresolved_municipalities:
+        municipality_id = next(
+            (item.get(key) for key in ("id", "municipalityId", "municipalityCode", "code") if item.get(key)),
+            None
+        )
+        if municipality_id is None:
+            raise ValueError("An unresolved municipality record has no recognized municipality ID")
+        unresolved_ids.append(str(municipality_id).zfill(5))
+    if len(unresolved_ids) != len(set(unresolved_ids)):
+        raise ValueError("Duplicate unresolved municipality IDs")
+    overlap = EXPECTED_UNRESOLVED_MUNICIPALITY_IDS & snapped_ids
+    if overlap:
+        raise ValueError(f"Known no-road-snap municipalities unexpectedly appear in snapped data: {sorted(overlap)}")
+    missing = EXPECTED_UNRESOLVED_MUNICIPALITY_IDS - set(unresolved_ids)
+    if missing:
+        raise ValueError(f"Known no-road-snap municipalities were dropped from unresolved data: {sorted(missing)}")
+    return unresolved_ids
+
+
 def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
     """Apply the requested regional itinerary while retaining every prefecture once."""
     codes = list(prefecture_codes)
@@ -124,6 +150,8 @@ def haversine(a, b):
 def build_order(source, matrix_dir):
     municipalities = source["municipalities"]
     by_id = {m["id"]: m for m in municipalities}
+    unresolved_municipalities = source.get("unresolved", [])
+    validate_unresolved_municipalities(municipalities, unresolved_municipalities)
     groups = {}
     for m in municipalities:
         groups.setdefault(m["prefectureCode"], []).append(m)
@@ -205,7 +233,7 @@ def build_order(source, matrix_dir):
             "All sea crossings and road-disconnected components remain unresolved until terminal and service evidence is approved."
         ],
         "prefectureBlocks": blocks,
-        "unresolvedMunicipalities": source.get("unresolved", []),
+        "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
             "Approximate closed-loop prefecture order generated from ORS driving-car distance matrices.",
             "Road-disconnected components are not connected by invented straight lines.",

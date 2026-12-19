@@ -878,7 +878,7 @@
       "sequence": 45,
       "fromMunicipalityId": "01516",
       "toMunicipalityId": "01517",
-      "reviewStatus": "reviewed_research_only",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1409,7 +1409,7 @@
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-19",
     "matchedReviewedPairs": 55,
-    "newlyAnnotatedUnreviewedPairs": 55,
+    "newlyAnnotatedUnreviewedPairs": 54,
     "remainingUnreviewedPairs": 16,
     "preplannedPairs": 5,
     "totalPairsWithoutLedgerAnnotation": 20,

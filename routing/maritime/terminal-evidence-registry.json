@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryVersion": "japan-national-terminals-research-2026-12-19-v2",
+  "registryVersion": "japan-national-terminals-research-2026-12-19-v3",
   "status": "research_only",
   "coordinatePolicy": "座標候補は事業者GTFS stops.txt、再利用条件が明示された公的港湾資料、または正確な港湾・ferry_terminal地物として確認できるOpenStreetMapデータから取得する。OSM由来データはODbL-1.0とOpenStreetMap contributorsの帰属表示を記録する。地名・湾・自治体代表点や一般地図検索の座標は港座標に使わない。港湾ポリゴンの重心は岸壁・乗船口と一致するとは限らないため、道路接続・乗船地点が確認できるまでneeds_coordinate_reviewに留める。",
   "terminals": [
@@ -434,7 +434,10 @@
       "status": "candidate",
       "coordinate": null,
       "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "notes": "公式観光案内に住所、事業者の乗り場案内にターミナル位置と道路アクセスあり。正確な乗船口/岸壁座標と再利用可能な座標データは未確認のためcandidateを維持。",
+      "address": "北海道稚内市開運2丁目7-1",
+      "addressEvidenceUrl": "https://www.north-hokkaido.com/access/detail_1173.html",
+      "operatorLandingUrl": "https://heartlandferry.jp/landing/"
     },
     {
       "id": "kafuka-port",
@@ -444,7 +447,10 @@
       "status": "candidate",
       "coordinate": null,
       "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "notes": "礼文町公式ページにターミナル住所、事業者案内にターミナル位置と道路アクセスあり。正確な乗船口/岸壁座標と再利用可能な座標データは未確認のためcandidateを維持。",
+      "address": "北海道礼文郡礼文町大字香深村字トンナイ558番地5",
+      "addressEvidenceUrl": "https://www.town.rebun.hokkaido.jp/hotnews/category/320.html",
+      "operatorLandingUrl": "https://heartlandferry.jp/landing/"
     },
     {
       "id": "oshidomari-port",
@@ -454,7 +460,10 @@
       "status": "candidate",
       "coordinate": null,
       "coordinateEvidence": null,
-      "notes": "鴛泊港は利尻富士町（01519）側の港。正確な岸壁、座標、再利用条件、道路接続の確認まではcandidateのまま保持する。"
+      "notes": "公式観光案内に住所、事業者案内にターミナル位置と道路アクセスあり。ターミナル新設工事に伴い待合所・乗降岸壁の変更案内があるため、現行乗船地点の座標を別途確認するまでcandidateを維持。",
+      "address": "北海道利尻郡利尻富士町鴛泊港町235",
+      "addressEvidenceUrl": "https://www.north-hokkaido.com/access/detail_1175.html",
+      "operatorLandingUrl": "https://heartlandferry.jp/landing/"
     },
     {
       "id": "esashi-port",
@@ -494,7 +503,10 @@
       "status": "candidate",
       "coordinate": null,
       "coordinateEvidence": null,
-      "notes": "利尻町（01518）側の港候補。Heart Land Ferryの2026年時刻表に沓形—香深の季節便が掲載される。正確な岸壁・座標・再利用条件・道路接続の確認までは未承認。"
+      "notes": "公式観光案内に住所、事業者案内にターミナル位置と道路アクセスあり。正確な乗船口/岸壁座標と再利用可能な座標データは未確認のためcandidateを維持。",
+      "address": "北海道利尻郡利尻町沓形富士見町126",
+      "addressEvidenceUrl": "https://www.visit-hokkaido.jp/ferry/model_course07/",
+      "operatorLandingUrl": "https://heartlandferry.jp/landing/"
     }
   ],
   "limitations": [

@@ -195,3 +195,22 @@ test('Toshima and Futami terminal registry entries stay pending until coordinate
     assert.equal(terminal.coordinateEvidence,null);
   }
 });
+
+test('Hokkaido ferry terminal address evidence does not falsely verify coordinates',()=>{
+  const plan=JSON.parse(fs.readFileSync(new URL('../routing/maritime/island-transfer-plan.json',import.meta.url),'utf8'));
+  const group=plan.regionalTransferGroups.find(item=>item.id==='rebun-rishiri');
+  assert.ok(group);
+  const evidence=group.terminalEvidence;
+  assert.equal(evidence.status,'terminal_names_and_address_references_collected_coordinates_pending');
+  const byId=new Map(evidence.terminals.map(item=>[item.id,item]));
+  for(const id of ['wakkanai-port','kafuka-port','oshidomari-port','kutsugata-port']){
+    const terminal=byId.get(id);
+    assert.ok(terminal,id+' must have terminal evidence');
+    assert.equal(typeof terminal.address,'string');
+    assert.ok(terminal.address.length>0);
+    assert.equal(terminal.coordinate,null);
+    assert.equal(terminal.coordinateStatus,'pending_exact_passenger_terminal_point');
+    assert.ok(terminal.addressEvidenceUrl);
+  }
+  assert.match(evidence.coordinatePolicy,/exact passenger-terminal coordinate/i);
+});

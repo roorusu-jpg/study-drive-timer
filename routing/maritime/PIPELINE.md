@@ -3,7 +3,7 @@
 このパイプラインは安全側に倒す設計。未確認データを自動でプレイ可能にしない。
 
 ## 1. 港座標・出典・ライセンス
-`terminal-evidence-registry.json` に47港を登録した。verifiedは0件。竹芝だけはOSMのferry_terminalエリア重心を座標候補として記録したが、岸壁・乗船口ではないためneeds_coordinate_reviewのまま。残り46港は座標未登録。港名や運航情報だけでは座標の再利用許諾にならない。ODPTの東海汽船GTFSは候補だが、consumerKeyとフィード別利用条件の確認が必要。
+`terminal-evidence-registry.json` に47港を登録した。verifiedは0件。竹芝だけはOSMのferry_terminalエリア重心を座標候補として記録したが、岸壁・乗船口ではないためneeds_coordinate_reviewのまま。残り46港は座標未登録。港名や運航情報だけでは座標の再利用許諾にならない。国土数値情報C02港湾データ（2014年度版）は港湾位置点とフェリー便有無を含むが、利用条件は非商用で、位置点は乗船口・岸壁を示さず、データも古い。該当港の候補座標を絞る補助資料としてのみ扱い、港アクセス点のverified根拠にはしない。ODPTの東海汽船GTFSは候補だが、consumerKeyとフィード別利用条件の確認が必要。
 
 ```sh
 node scripts/terminal-route-pipeline.mjs validate-registry

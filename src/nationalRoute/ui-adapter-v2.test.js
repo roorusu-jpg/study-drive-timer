@@ -15,7 +15,7 @@ function road(from,to,a,b) {
     fromMunicipalityId:from,toMunicipalityId:to,transport:'road',
     distanceMeters:measurePolyline(geometry),
     geometryPolyline6:encodePolyline6(geometry),estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'},
-    source:{provider:'test-router',roadDatasetVersion:'test-2026'}
+    source:{provider:'test-router',roadDatasetVersion:'test-2026',license:'Synthetic test only',licenseUrl:'https://example.test/license',attribution:'Synthetic fixture attribution',sourceUrl:'https://example.test/route',accessedOn:'2026-12-18'}
   };
 }
 function readyManifest() {

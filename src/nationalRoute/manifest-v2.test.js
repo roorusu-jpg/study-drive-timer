@@ -218,6 +218,12 @@ test('rejects road legs without a positive estimated duration', () => {
   assert.throws(() => validateNationalRouteManifestV2(manifest), /推定所要時間/);
 });
 
+test('rejects road legs without API result license and attribution provenance', () => {
+  const manifest = fixture();
+  delete manifest.legs[0].source.license;
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /道路データ出典/);
+});
+
 test('rejects road legs with an unknown road graph version', () => {
   const manifest = fixture();
   manifest.legs[0] = {

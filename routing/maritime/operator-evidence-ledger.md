@@ -1581,3 +1581,20 @@ The Tokyo Metropolitan Government's current accessibility guide identifies the O
 - https://ogasawarakaiun.co.jp/english/service/
 
 The Ogasawara Kaiun operator schedule must still be checked for the exact intended sailing date and direction. These are passenger-ship services; do not assume that the game car is carried aboard. The route should model the vehicle as stopping at the mainland terminal and resuming only after a separately designed island visit/transfer state. No ship geometry, chord, port node, or playable manifest leg is approved by this update.
+
+
+## Eighth official-source review: Toshima vehicle-ferry option (2026-12-19)
+
+### Toshima Village (municipality code 13362)
+
+- The Tokyo Metropolitan Government UMISORA portal's current operator directory lists Tokai Kisen passenger services and Shinshin Kisen service for Toshima. Its FAQ identifies the Shimoda departure option and links to the live operation page: https://www.islandaccess.metro.tokyo.lg.jp/en/ and https://www.islandaccess.metro.tokyo.lg.jp/en/faq/114/
+- Shinshin Kisen's official timetable lists the Shimoda–Toshima–Niijima–Shikinejima–Kozushima circuit on Tuesday/Friday/Sunday in one direction, and the reverse island sequence on Monday/Thursday/Saturday. Wednesday is a non-operating day: https://shinshin-kisen.jp/service/
+- Crucially, Shinshin Kisen publishes a separate vehicle-carriage fare table and a date-specific vehicle transport availability calendar. Vehicle transport is reservation-only; dates marked × are unavailable for vehicle carriage, and tide conditions can prevent vehicle loading even when passengers can travel. Therefore this is a genuine vehicle-ferry candidate, unlike the Tokai Kisen passenger-only services. Sources: https://shinshin-kisen.jp/service/ and https://www.shinshin-kisen.jp/car/car_trans.pdf
+- The December 2026 fare table includes vehicle carriage between Shimoda and Toshima, while the December calendar shows that availability varies by date. The game must not treat vehicle carriage as daily or unconditional. A chosen sailing/date, port coordinates, road connectors, return sequence, and availability check are still required before approval.
+- Route-design implication: Toshima can potentially be visited with the player's car aboard the Shinshin Kisen vessel from Shimoda, but this does not yet approve a playable route leg. Keep municipality 13362 in the required transfer-visit set and keep playableVisitApproved false until the complete terminal-to-terminal transfer and date rule are modeled.
+
+### Review decision
+
+- New supported candidate: Shimoda Port ↔ Toshima Port via Shinshin Kisen, with vehicle carriage on selected dates only and subject to advance reservation/tide limitations.
+- Existing Tokai Kisen Takeshiba–Toshima services remain passenger-only options; do not conflate their timetable with Shinshin Kisen vehicle carriage.
+- No port coordinates, road connectors, schematic chord, or playable manifest leg are approved by this evidence update.

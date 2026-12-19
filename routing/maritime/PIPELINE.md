@@ -17,7 +17,7 @@ node scripts/terminal-route-pipeline.mjs validate-registry --strict
 node scripts/terminal-route-pipeline.mjs build-connectors input.json output.json
 ```
 
-Directionsは現行の https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson を使用し、`avoid_features:["ferries"]` を指定する。旧 api.openrouteservice.org は2026年11月に停止予定として案内されているため、新規処理では使用しない。端点吸着距離を検査し、200リクエストで停止、各成功後にcheckpointを保存する。直線道路フォールバックはない。
+Directionsは現行の https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson を使用し、`avoid_features:["ferries"]` を指定する。旧 api.openrouteservice.org は2026年11月2〜6日に停止予定と公式告知されており、その予定日を過ぎているため使用しない。端点吸着距離を検査し、200リクエストで停止、各成功後にcheckpointを保存する。直線道路フォールバックはない。
 
 ORSの道路区間ごとに、道路グラフ版、結果ライセンス（CC-BY-4.0）、ライセンスURL、APIが返す帰属表示、取得元URL、取得日を保存する。再利用時は「© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors」を表示する。帰属・ライセンス情報が欠ける結果はマニフェスト検証で拒否する。
 

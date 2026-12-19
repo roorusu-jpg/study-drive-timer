@@ -1,0 +1,134 @@
+name: Build national road geometry with ORS
+
+on:
+  workflow_dispatch:
+    inputs:
+      road_snap_run_id:
+        description: "Workflow run ID containing road-snapped-municipalities-merged"
+        required: true
+        default: "50042562395"
+        type: string
+      matrix_run_id:
+        description: "Workflow run ID containing ors-municipality-distance-matrices"
+        required: true
+        default: "50043038091"
+        type: string
+      resume_from_run_id:
+        description: "Schema v2 workflow run ID containing national-road-geometry-checkpoint (old schema v1 runs are rejected; leave blank for a fresh build)"
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  road-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      # The workflow file lives on main so GitHub can expose the manual Run workflow button.
+      # The implementation and scripts are intentionally read from the isolated rebuild branch.
+      - name: Checkout rebuild branch implementation
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/national-road-route-resumable
+
+      - name: Download merged road-snapped municipalities
+        uses: actions/download-artifact@v4
+        with:
+          name: road-snapped-municipalities-merged
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.road_snap_run_id }}
+          github-token: ${{ github.token }}
+          path: data/source
+
+      - name: Download ORS municipality distance matrices
+        uses: actions/download-artifact@v4
+        with:
+          name: ors-municipality-distance-matrices
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.matrix_run_id }}
+          github-token: ${{ github.token }}
+          path: data/matrices
+
+      - name: Restore previous route checkpoint
+        if: ${{ inputs.resume_from_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: national-road-geometry-checkpoint
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ github.token }}
+          path: data/road-geometry
+
+      - name: Run route builder tests
+        run: python scripts/test_build_national_road_geometry.py
+
+      - name: Run Toshima visit-order correction tests
+        run: node --test scripts/test-insert-toshima-visit.mjs
+
+      - name: Verify baseline Directions request estimate
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          src=json.loads(Path("data/source/road-snapped-municipalities-merged.json").read_text())
+          groups={}
+          for m in src["municipalities"]: groups.setdefault(m["prefectureCode"],[]).append(m)
+          hub=json.loads(Path("data/matrices/prefecture-hub-matrix.json").read_text())
+          # Rebuild segment lengths using the same connected-component/order algorithm,
+          # and count requests after excluding singleton components.
+          import importlib.util
+          spec=importlib.util.spec_from_file_location("r", "scripts/build-national-road-geometry.py")
+          mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+          order,_=mod.build_order(src,Path("data/matrices"))
+          count=0
+          segment_count=0
+          for b in order["prefectureBlocks"]:
+            for s in b["segments"]:
+              segment_count += 1
+              n=len(s["municipalityIds"])
+              if n>1:
+                point_count=n+(1 if b["prefectureCode"]=="13" and s["municipalityIds"][0]=="13101" else 0)
+                count += math.ceil((point_count-1)/49)
+          # One road-only connector per segment transition, plus the final return to Tokyo Station.
+          count += segment_count
+          print("Baseline ORS Directions requests (internal + closed-loop connectors):",count)
+          # The live builder may issue additional requests when it recursively isolates no-road pairs.
+          # Its independent hard safety cap remains MAX_DIRECTIONS_REQUESTS=250.
+          if count != 124: raise SystemExit(f"Expected baseline estimate 124 requests, got {count}")
+          PY
+
+      - name: Request road geometries
+        env:
+          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
+        run: |
+          python scripts/build-national-road-geometry.py \
+            data/source/road-snapped-municipalities-merged.json \
+            data/matrices \
+            data/road-geometry
+
+      - name: Insert Toshima as a required ship-transfer visit
+        run: |
+          node scripts/insert-toshima-visit.mjs \
+            data/road-geometry/national-routed-legs-draft.json \
+            data/road-geometry/national-routed-legs-toshima-draft.json
+
+      - name: Upload resumable route checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-road-geometry-checkpoint
+          path: data/road-geometry/checkpoint.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload national road geometry draft
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-road-geometry-draft
+          path: data/road-geometry/
+          if-no-files-found: warn
+          retention-days: 14

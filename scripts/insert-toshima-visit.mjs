@@ -44,6 +44,13 @@ export function insertToshimaVisit(source) {
     orderedMunicipalityIds: ids,
     expectedClosedLoopLegCount: ids.length + 1,
     unresolvedTransfers,
+    islandTransferPlan: {
+      path: 'routing/maritime/island-transfer-plan.json',
+      status: 'research_only',
+      gameVehicleMode: 'ship_mode_not_loaded_aboard',
+      vehicleCarriageUsedByGame: false,
+      requiredTransferVisitMunicipalityIds: ['13362', '13421']
+    },
     routeOrderCorrections: [
       ...(source.routeOrderCorrections || []),
       {

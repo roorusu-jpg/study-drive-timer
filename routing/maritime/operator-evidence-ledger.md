@@ -1598,3 +1598,11 @@ The Ogasawara Kaiun operator schedule must still be checked for the exact intend
 - New supported candidate: Shimoda Port ↔ Toshima Port via Shinshin Kisen, with vehicle carriage on selected dates only and subject to advance reservation/tide limitations.
 - Existing Tokai Kisen Takeshiba–Toshima services remain passenger-only options; do not conflate their timetable with Shinshin Kisen vehicle carriage.
 - No port coordinates, road connectors, schematic chord, or playable manifest leg are approved by this evidence update.
+
+
+## Hokkaido return connection to mainland (2026-12-20)
+
+- Draft edge: `01518` Rishiri Town → `05327` Kamikoani Village.
+- This is **not** a direct ferry. The existing `rebun-rishiri` transfer plan routes Rishiri via Oshidomari Port → Wakkanai Port on Heart Land Ferry (published passage about 100 minutes), then continues from Wakkanai by real road-only geometry through the mainland route to Kamikoani.
+- Official operator evidence: https://heartlandferry.jp/english/ and https://heartlandferry.jp/timetable/time1/ . Use the selected-date timetable and service status.
+- Evidence confirms a service pattern only. Exact terminal coordinates, reusable ship geometry, and mainland road connector remain pending. This edge remains research-only and is not playable.

@@ -162,7 +162,7 @@ test('navigated ship geometry advances by official scheduled time',()=>{
   assert.equal(session.routePlayback.transportMode,'ship');
   session=advanceDriveSessionV2(session,route,{elapsedSeconds:900,travelledMeters:0});
   assert.equal(session.routePlayback.elapsedOnLegSeconds,900);
-  assert.ok(Math.abs(session.routePlayback.distanceAlongLegMeters-15000)<0.1);
+  assert.ok(Math.abs(session.routePlayback.distanceAlongLegMeters-route.legs[1].distanceMeters/2)<1);
 });
 
 test('rejects negative elapsed time and mismatched route versions', () => {

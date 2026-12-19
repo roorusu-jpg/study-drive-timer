@@ -214,5 +214,97 @@
     "playable": false
   },
   "sourcePolicy": "Operator service-network evidence is not route geometry or coordinate reuse permission. Keep all legs unresolved until exact terminal nodes and all required provenance are approved.",
-  "lastUpdated": "2026-12-19"
+  "lastUpdated": "2026-12-19",
+  "regionalTransferGroups": [
+    {
+      "id": "rebun-rishiri",
+      "region": "Hokkaido / Soya",
+      "municipalityIds": [
+        "01517",
+        "01519",
+        "01518"
+      ],
+      "proposedVisitOrder": [
+        "01517",
+        "01519",
+        "01518"
+      ],
+      "status": "service_pattern_verified_geometry_pending",
+      "operator": "Heart Land Ferry",
+      "operatorEvidenceUrl": "https://heartlandferry.jp/english/",
+      "timetablePeriod": "2026-01-01 through 2026-12-31",
+      "servicePattern": "From 01516 Toyotomi, route by verified road geometry to Wakkanai Port; take a passenger ship to Kafuka Port (Rebun, 01517); take the passenger ship Kafuka to Oshidomari (Rishirifuji, 01519); drive by real road geometry from Oshidomari to Kutsugata (Rishiri, 01518) and back to Oshidomari; take the passenger ship Oshidomari to Wakkanai Port, then continue the mainland road route.",
+      "legs": [
+        {
+          "from": "01516",
+          "toTerminal": "wakkanai-port",
+          "mode": "road",
+          "geometryStatus": "pending_real_road_directions",
+          "avoidFerries": true
+        },
+        {
+          "fromTerminal": "wakkanai-port",
+          "toTerminal": "kafuka-port",
+          "mode": "passenger_ship",
+          "scheduledDurationMinutes": 115,
+          "playerVehicleCarried": false,
+          "dateSpecificOperationMustBeChecked": true
+        },
+        {
+          "fromTerminal": "kafuka-port",
+          "toTerminal": "oshidomari-port",
+          "mode": "passenger_ship",
+          "scheduledDurationMinutes": 45,
+          "playerVehicleCarried": false,
+          "dateSpecificOperationMustBeChecked": true
+        },
+        {
+          "fromTerminal": "oshidomari-port",
+          "to": "01518",
+          "viaTerminal": "kutsugata-port",
+          "mode": "road_round_trip",
+          "geometryStatus": "pending_real_road_directions",
+          "avoidFerries": true
+        },
+        {
+          "fromTerminal": "oshidomari-port",
+          "toTerminal": "wakkanai-port",
+          "mode": "passenger_ship",
+          "scheduledDurationMinutes": 100,
+          "playerVehicleCarried": false,
+          "dateSpecificOperationMustBeChecked": true
+        }
+      ],
+      "routeOrderCorrection": {
+        "currentSequence": [
+          "01517",
+          "01518",
+          "01519"
+        ],
+        "proposedSequence": [
+          "01517",
+          "01519",
+          "01518"
+        ],
+        "reason": "The published inter-island service connects Kafuka directly to Oshidomari, which is in Rishirifuji Town (01519). Rishiri Town (01518) is then reached over the island road toward Kutsugata. The route order should reflect the actual port geography."
+      },
+      "publishedTimetableEvidence": {
+        "sourceUrl": "https://heartlandferry.jp/english/",
+        "period": "2026-01-01 through 2026-12-31",
+        "wakkanaiToKafuka": "about 1 hour 55 minutes; seasonal departures",
+        "kafukaToOshidomari": "about 45 minutes; seasonal departures",
+        "oshidomariToWakkanai": "about 1 hour 40 minutes; seasonal departures",
+        "kutsugataToKafuka": "about 40 minutes; seasonal service June 1 through September 30",
+        "usePolicy": "Use the operator's timetable and service status for the selected game date. Schedules vary by season and may be disrupted by weather; never hardcode a date-specific departure as a permanent schedule."
+      },
+      "terminalIds": [
+        "wakkanai-port",
+        "kafuka-port",
+        "oshidomari-port",
+        "kutsugata-port"
+      ],
+      "implementationPolicy": "The player's car is never loaded aboard the ship. Ferry geometry and exact terminal coordinates remain pending. Road connectors must use verified real-road directions with ferry avoidance. Do not create direct municipality-to-municipality sea edges or straight-line substitutes.",
+      "notes": "The published 2026 Heart Land Ferry timetable confirms Wakkanai–Rishiri, Wakkanai–Rebun, and Rishiri–Rebun service patterns. This confirms service availability, not coordinate reuse permission or exact route geometry. The proposed municipality order correction is based on the actual Kafuka–Oshidomari call and must be reflected in the visit-order source before regeneration."
+    }
+  ]
 }

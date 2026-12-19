@@ -205,7 +205,9 @@ class NationalRouteTests(unittest.TestCase):
                     "wayPoints":list(range(len(waypoints))),
                     "distanceMeters":100,
                     "durationSeconds":10,
-                    "waypointCount":len(waypoints)
+                    "waypointCount":len(waypoints),
+                    "roadDatasetVersion":"fixture-graph-2026-12-01",
+                    "attribution":"© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"
                 }
             with patch.object(m,"call_directions",side_effect=interrupted), patch.object(m.time,"sleep",return_value=None):
                 with self.assertRaisesRegex(RuntimeError,"temporary provider failure"):
@@ -226,7 +228,9 @@ class NationalRouteTests(unittest.TestCase):
                     "wayPoints":list(range(len(waypoints))),
                     "distanceMeters":100,
                     "durationSeconds":10,
-                    "waypointCount":len(waypoints)
+                    "waypointCount":len(waypoints),
+                    "roadDatasetVersion":"fixture-graph-2026-12-01",
+                    "attribution":"© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"
                 }
             with patch.object(m,"call_directions",side_effect=resumed), patch.object(m.time,"sleep",return_value=None):
                 chunks,gaps,legs=m.route_road_sequence(points,"test-key",[0],"resume-test",checkpoint,path,"root")

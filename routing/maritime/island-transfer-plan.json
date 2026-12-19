@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "planVersion": "tokyo-islands-transfer-plan-2026-12-19",
+  "planVersion": "tokyo-islands-transfer-plan-2026-12-20-excluding-toshima-visit",
   "status": "research_only",
   "gameVehicleMode": "ship_mode_not_loaded_aboard",
   "vehicleCarriageUsedByGame": false,
@@ -12,11 +12,16 @@
     "finalReturn": "TOKYO_STATION",
     "shipSchedulePolicy": "Use operator timetable and operation status for the selected service date; never hardcode a date-specific departure as a permanent schedule.",
     "roadPolicy": "All terminal access and egress must be real road-only geometry; no straight-line road fallback.",
-    "playableGate": "Do not enable playback until exact terminals, coordinates and coordinate reuse terms, road connectors, ship duration, direction, service period, and full closed-loop continuity are verified."
+    "playableGate": "Do not enable playback until exact terminals, coordinates and coordinate reuse terms, road connectors, ship duration, direction, service period, and full closed-loop continuity are verified.",
+    "excludedMunicipalityIds": [
+      "01698",
+      "01700",
+      "13362"
+    ],
+    "excludedVisitPolicy": "Toshima (13362) is not a required municipality visit. A scheduled ship may call at Toshima as a transit stop, but the player does not disembark and the municipality is not marked visited."
   },
   "orderedIslandMunicipalityIds": [
     "13361",
-    "13362",
     "13363",
     "13364",
     "13381",
@@ -30,17 +35,15 @@
       "id": "izu-north",
       "municipalityIds": [
         "13361",
-        "13362",
         "13363",
         "13364"
       ],
       "proposedVisitOrder": [
         "13361",
-        "13362",
         "13363",
         "13364"
       ],
-      "servicePattern": "Takeshiba → Oshima → Toshima → Niijima/Shikinejima → Kozushima; return toward Takeshiba in reverse island order where the selected operator timetable permits.",
+      "servicePattern": "Takeshiba → Oshima → Toshima (transit call only; no municipality visit) → Niijima/Shikinejima → Kozushima; the required visit order excludes Toshima.",
       "returnToTakeshibaRequired": true,
       "operatorCandidates": [
         "Tokai Kisen",
@@ -88,7 +91,10 @@
           "operatingDays": "Use the operator's date selector/calendar; exact island port calls may change with weather."
         },
         "usePolicy": "Evidence of a published service pattern only. Do not assume operation on a selected game date until the operator's date-specific timetable/operation status is checked."
-      }
+      },
+      "transitOnlyStops": [
+        "利島（13362）：船便の経由停留所のみ。自治体訪問としては記録しない"
+      ]
     },
     {
       "id": "izu-south",
@@ -208,13 +214,11 @@
     "roadConnectorsVerified": 0,
     "reusableShipGeometryVerified": 0,
     "dateSpecificTimetablesLocked": false,
-    "unresolvedRequiredMunicipalities": [
-      "13362"
-    ],
+    "unresolvedRequiredMunicipalities": [],
     "playable": false
   },
   "sourcePolicy": "Operator service-network evidence is not route geometry or coordinate reuse permission. Keep all legs unresolved until exact terminal nodes and all required provenance are approved.",
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-20",
   "regionalTransferGroups": [
     {
       "id": "rebun-rishiri",
@@ -430,5 +434,10 @@
         ]
       }
     }
+  ],
+  "excludedMunicipalityIds": [
+    "01698",
+    "01700",
+    "13362"
   ]
 }

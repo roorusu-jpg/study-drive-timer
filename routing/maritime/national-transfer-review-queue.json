@@ -25,7 +25,7 @@
   },
   "transferCount": 74,
   "plannedInExistingTransferPlanCount": 2,
-  "unreviewedCount": 1,
+  "unreviewedCount": 0,
   "transfers": [
     {
       "sequence": 1,
@@ -191,21 +191,26 @@
       "sequence": 9,
       "fromMunicipalityId": "01517",
       "toMunicipalityId": "01519",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
-        "official_municipality_identity",
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
         "date_or_season_operation",
         "published_duration",
-        "terminal_coordinate_and_reuse_evidence"
+        "terminal_coordinate_and_reuse_evidence",
+        "road_connectors_and_geometry_license"
       ],
       "playable": false,
-      "municipalityIdentity": {
-        "from": "Rebun Town",
-        "to": "Rishirifuji Town"
+      "ledgerReview": {
+        "reviewLabel": "Scheduled island-to-island passenger ferry candidate.",
+        "reviewSummary": "Heart Land Ferry's official Rishiri–Rebun timetable lists Kafuka Port (Rebun)→Oshidomari Port (Rishiri) at 16:25–17:10 during 2026-11-01 through 2026-12-31, a published 45-minute crossing. This matches the Rebun Town→Rishirifuji Town route edge. It remains research-only: verify the selected date's operation, exact berth coordinates, road access connectors, reusable ship geometry and license. The operator's service-status page records weather cancellations, so the timetable alone is not a date-specific guarantee.",
+        "municipalityIdentity": "Rebun Town → Rishirifuji Town (Kafuka Port → Oshidomari Port)",
+        "sourceUrls": [
+          "https://heartlandferry.jp/timetable/time2/",
+          "https://heartlandferry.jp/status/"
+        ]
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 10,
@@ -1692,11 +1697,11 @@
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-20",
-    "matchedReviewedPairs": 73,
+    "matchedReviewedPairs": 74,
     "newlyAnnotatedUnreviewedPairs": 1,
-    "remainingUnreviewedPairs": 1,
+    "remainingUnreviewedPairs": 0,
     "preplannedPairs": 5,
-    "totalPairsWithoutLedgerAnnotation": 1,
-    "interpretation": "This queue is synchronized to the current 1,724-municipality road preview. The two historical Toshima-adjacent municipality edges were removed because Toshima (13362) is excluded; the current Niijima→Oshima edge replaces them and records Toshima only as a ship transit call. Ogasawara return is recorded as a passenger-ship transfer to Takeshiba plus a separate road connector to Tokyo Station. All classifications remain research-only. The one remaining unreviewed pair needs municipality identity and service verification. No route is playable until exact terminals, date-specific service, coordinates, road connectors, geometry and license are verified."
+    "totalPairsWithoutLedgerAnnotation": 0,
+    "interpretation": "This queue is synchronized to the current 1,724-municipality road preview. The two historical Toshima-adjacent municipality edges were removed because Toshima (13362) is excluded; the current Niijima→Oshima edge records Toshima only as a ship transit call. The Rebun→Rishirifuji edge is supported by Heart Land Ferry's published Kafuka→Oshidomari timetable. Ogasawara return is a passenger-ship transfer to Takeshiba plus a separate road connector to Tokyo Station. All 74 gaps now have research classifications or existing plan annotations, but none is playable until exact terminals, date-specific service, coordinates, road connectors, geometry and license are verified."
   }
 }

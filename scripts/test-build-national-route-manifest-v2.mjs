@@ -13,11 +13,11 @@ const pB = {id:'port:b',nodeType:'port',name:'到着港',municipalityId:'13102',
 function road(id, from, to, points) {
   return {id,fromMunicipalityId:from,toMunicipalityId:to,transport:'road',
     distanceMeters:measurePolyline(points),geometryPolyline6:encodePolyline6(points),estimatedDurationSeconds:30,
-    source:{provider:'test-router',roadDatasetVersion:'test-2026'}};
+    source:{provider:'test-router',roadDatasetVersion:'test-2026',license:'Synthetic test only',licenseUrl:'https://example.test/license',attribution:'Synthetic fixture attribution',sourceUrl:'https://example.test/route',accessedOn:'2026-12-18'}};
 }
 function connector(id, fromNodeId, toNodeId, points) {
   return {id,fromNodeId,toNodeId,transport:'road',distanceMeters:measurePolyline(points),estimatedDurationSeconds:30,
-    geometryPolyline6:encodePolyline6(points),source:{provider:'test-router',roadDatasetVersion:'test-2026'}};
+    geometryPolyline6:encodePolyline6(points),source:{provider:'test-router',roadDatasetVersion:'test-2026',license:'Synthetic test only',licenseUrl:'https://example.test/license',attribution:'Synthetic fixture attribution',sourceUrl:'https://example.test/route',accessedOn:'2026-12-18'}};
 }
 function fixture() {
   const shipPoints=[pt(35.684,139.770),pt(35.685,139.771)];

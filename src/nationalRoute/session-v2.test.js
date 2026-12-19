@@ -16,6 +16,10 @@ const back = [visit, start];
 const outward = [start, visit];
 const length = geometry => measurePolyline(geometry);
 
+function startSession(manifest, options) {
+  return resumeDriveSessionV2(createDriveSessionV2(manifest, options));
+}
+
 function roadManifest() {
   return {
     schemaVersion: 2,
@@ -78,9 +82,20 @@ function ferryManifest() {
   };
 }
 
+test('new national route sessions wait at Tokyo Station until the player presses start', () => {
+  const route = roadManifest();
+  const waiting = createDriveSessionV2(route, { driveLimitSeconds: 10 });
+  assert.equal(waiting.status, 'paused');
+  assert.equal(waiting.routePlayback.totalDistanceMeters, 0);
+  const unchanged = advanceDriveSessionV2(waiting, route, { elapsedSeconds: 5, travelledMeters: 500 });
+  assert.equal(unchanged.drivingSeconds, 0);
+  assert.equal(unchanged.routePlayback.totalDistanceMeters, 0);
+  assert.equal(resumeDriveSessionV2(waiting).status, 'running');
+});
+
 test('pause freezes route progress and the continuous-driving timer', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 10 });
+  let session = startSession(route, { driveLimitSeconds: 10 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 4, travelledMeters: 400 });
   const beforePause = session.routePlayback.totalDistanceMeters;
   session = pauseDriveSessionV2(session);
@@ -92,7 +107,7 @@ test('pause freezes route progress and the continuous-driving timer', () => {
 
 test('resume continues from the saved route position and saved timer', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  let session = startSession(route, { driveLimitSeconds: 20 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 5, travelledMeters: 500 });
   const savedMeters = session.routePlayback.totalDistanceMeters;
   session = pauseDriveSessionV2(session);
@@ -105,7 +120,7 @@ test('resume continues from the saved route position and saved timer', () => {
 
 test('rest resets only the 180-minute clock and preserves route position and points', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  let session = startSession(route, { driveLimitSeconds: 20 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 8, travelledMeters: 1200 });
   const routeBeforeRest = session.routePlayback;
   session = restDriveSessionV2(session);
@@ -120,7 +135,7 @@ test('rest resets only the 180-minute clock and preserves route position and poi
 
 test('automatically pauses exactly at the 180-minute limit and discards over-limit movement', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 10 });
+  let session = startSession(route, { driveLimitSeconds: 10 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 15, travelledMeters: 1500 });
   assert.equal(session.status, 'rest_required');
   assert.equal(session.drivingSeconds, 10);
@@ -134,7 +149,7 @@ test('automatically pauses exactly at the 180-minute limit and discards over-lim
 
 test('schematic ferry uses official timetable time while the same rest clock advances', () => {
   const route = ferryManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 200 });
+  let session = startSession(route, { driveLimitSeconds: 200 });
   const toPortMeters = measurePolyline([start, { lat: 34.7000, lon: 135.3000 }]);
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 5, travelledMeters: toPortMeters });
   assert.equal(session.routePlayback.transportMode, 'ship');
@@ -156,7 +171,7 @@ test('navigated ship geometry advances by official scheduled time',()=>{
     geometry:navigatedGeometry,
     distanceMeters:length(navigatedGeometry), scheduledDurationSeconds:1800
   };
-  let session=createDriveSessionV2(route,{driveLimitSeconds:2000});
+  let session=startSession(route,{driveLimitSeconds:2000});
   const toPortMeters=measurePolyline([start,{lat:34.7,lon:135.3}]);
   session=advanceDriveSessionV2(session,route,{elapsedSeconds:5,travelledMeters:toPortMeters});
   assert.equal(session.routePlayback.transportMode,'ship');
@@ -175,7 +190,7 @@ test('rejects negative elapsed time and mismatched route versions', () => {
 
 test('uses ORS-derived road duration to move the car and keeps distance proportional to time', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  let session = startSession(route, { driveLimitSeconds: 20 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 4 });
   assert.equal(session.drivingSeconds, 4);
   assert.ok(Math.abs(session.routePlayback.distanceAlongLegMeters - route.legs[0].distanceMeters * 0.4) < 0.05);
@@ -187,7 +202,7 @@ test('uses ORS-derived road duration to move the car and keeps distance proporti
 
 test('accepts omitted distance for timed road movement', () => {
   const route = roadManifest();
-  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  let session = startSession(route, { driveLimitSeconds: 20 });
   session = advanceDriveSessionV2(session, route, { elapsedSeconds: 4 });
   assert.equal(session.drivingSeconds, 4);
   assert.ok(session.routePlayback.distanceAlongLegMeters > 0);

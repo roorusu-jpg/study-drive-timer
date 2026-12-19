@@ -21,7 +21,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   road-geometry:
@@ -113,6 +113,27 @@ jobs:
           node scripts/exclude-national-route-municipalities.mjs \
             data/road-geometry/national-routed-legs-pre-exclusion-draft.json \
             data/road-geometry/national-routed-legs-draft.json
+
+      - name: Test national road preview builder
+        run: node --test scripts/test-build-national-road-preview.mjs
+
+      - name: Build map-only national road preview
+        run: |
+          node scripts/build-national-road-preview.mjs \
+            data/road-geometry/national-routed-legs-draft.json \
+            public/data/national-route/road-preview-v1.json
+
+      - name: Commit national road preview asset to rebuild branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/national-route/road-preview-v1.json
+          if git diff --cached --quiet; then
+            echo "Road preview asset is unchanged."
+          else
+            git commit -m "Add non-playable nationwide road preview"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload resumable route checkpoint
         if: always()

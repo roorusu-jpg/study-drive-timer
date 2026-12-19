@@ -5,6 +5,7 @@ import L from 'leaflet';
 import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
 import { createDriveSessionV2, getDriveSessionSnapshotV2 } from './nationalRoute/session-v2.js';
 import { getNationalRouteUiModelV2 } from './nationalRoute/ui-adapter-v2.js';
+import { loadDriveSessionV2, saveDriveSessionV2 } from './nationalRoute/session-persistence-v2.js';
 
 
 const GourmetPhoto = ({item}) => {
@@ -1113,8 +1114,12 @@ function App() {
     }
     setNationalRouteSessionV2(previous=>previous?.routeVersion===nationalRouteManifest.routeVersion
       ? previous
-      : createDriveSessionV2(nationalRouteManifest));
+      : (loadDriveSessionV2(window.localStorage,nationalRouteManifest) || createDriveSessionV2(nationalRouteManifest)));
   },[nationalRouteManifestStatus,nationalRouteManifest]);
+  useEffect(()=>{
+    if(!nationalRouteSessionV2||nationalRouteManifestStatus!=='ready')return;
+    saveDriveSessionV2(window.localStorage,nationalRouteSessionV2);
+  },[nationalRouteSessionV2,nationalRouteManifestStatus]);
   useEffect(()=>{
     try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
   },[municipalitySpecialtyData]);

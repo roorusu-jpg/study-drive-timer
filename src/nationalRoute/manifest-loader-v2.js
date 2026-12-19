@@ -8,7 +8,8 @@
  */
 import { validateNationalRouteManifestV2 } from './manifest-v2.js';
 
-export const DEFAULT_NATIONAL_MUNICIPALITY_COUNT = 1727;
+export const DEFAULT_NATIONAL_MUNICIPALITY_COUNT = 1725;
+export const DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS = Object.freeze(['01698', '01700']);
 
 export function createNationalRouteManifestLoaderV2({
   manifestUrl = '/data/national-route/manifest-v2.json',
@@ -33,6 +34,15 @@ export function createNationalRouteManifestLoaderV2({
           throw new Error(
             `全国ルートの市区町村数が不足しています（${summary.municipalityCount}/${expectedMunicipalityCount}）`
           );
+        }
+        if (expectedMunicipalityCount === DEFAULT_NATIONAL_MUNICIPALITY_COUNT) {
+          const excluded = manifest.excludedMunicipalityIds;
+          if (!Array.isArray(excluded) ||
+              DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS.some(id => !excluded.includes(id)) ||
+              new Set(excluded).size !== excluded.length ||
+              excluded.some(id => manifest.municipalities.some(municipality => municipality.id === id))) {
+            throw new Error('一般の道路・旅客船ルート対象外となる北方領土2自治体の除外記録が不足しています');
+          }
         }
         if (manifest.unresolvedTransfers?.length ||
             manifest.unresolvedMunicipalities?.length) {

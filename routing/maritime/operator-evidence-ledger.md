@@ -1445,3 +1445,51 @@ This is a municipality representative point only. It is **not** a verified passe
 - Supported scheduled-service candidates: Wakkanai–Rishiri, Wakkanai–Rebun, Rishiri–Rebun, and Esashi–Okushiri.
 - Required before manifest approval: exact port-node coordinates, road-to-port connectors, date-specific sailing/direction, scheduled duration, and licensed sea-path geometry (or a separately approved schematic terminal chord with the official duration).
 - These findings do not change the stale status of the previous 75-gap road artifact; regenerate road geometry against the current 47-prefecture order before reviewing current transfer pairs.
+
+
+## Fifth official-source review: Nagasaki and Kagoshima island networks (2026-12-19)
+
+### Nagasaki / Goto and Kamigoto
+
+- The Goto Islands' official destination portal provides an operator-by-operator route and service-status directory: https://goto-go.jp/en/operators/
+- Its current listing identifies these distinct services:
+  - Kyushu Shosen: Nagasaki–Goto; Sasebo–Kamigoto (Arikawa, Ojika, Ukuhira); and Sasebo–Ukuhira–Ojika.
+  - Nomo Shosen: Hakata–Goto (Ferry Taiko).
+  - Goto Sangyo Kisen: Nagasaki–Tainoura.
+  - Goto Ryokyaku-sen: Kamigoto–Naru–Fukue.
+  - Kiguchi Kisen: Fukue–Hisaka and Fukue–Kaba.
+  - Kijima Kaiun: Fukue–Aka–Oshima.
+  - Sagajima Ryokyaku-sen: Kaitsu–Sagano Island.
+- Important current disruption: the same portal reports the Kyushu Shosen Nagasaki–Arikawa route suspended since 2025-08-25, with no announced resumption date. It identifies Goto Sangyo Kisen's Nagasaki–Tainoura service as the operating alternative for Nagasaki–Kamigoto. Do not model Nagasaki–Arikawa as active unless the operator later announces resumption.
+- The portal's dated timetable page for 2026-12-18 also lists Nagasaki–Fukue Kyushu Shosen departures and Nagasaki–Tainoura Goto Sangyo Kisen service: https://goto-go.jp/en/timetable/?from=nagasaki-port
+- These sources establish current route-network/service-status candidates, not a single connected island-hopping sequence. Each operator route must be modeled separately with the actual terminal and direction; changing operators or transferring ports must not be represented as one continuous ship leg.
+- Before manifest approval, confirm each exact sailing against the named operator's own timetable/status page, match the terminal to the correct municipality, and obtain licensed route geometry or approved terminal-chord evidence.
+
+### Kagoshima / Yakushima and Tanegashima
+
+- Kasho Kaiun's official Ferry Hibiscus site currently publishes its Kagoshima–Tanegashima–Yakushima service, with the ship calling at Taniyama/Kagoshima, Nishinoomote/Tanegashima and Miyanoura/Yakushima. It states the regular pattern is one round trip over two days and notes weekly non-operating days: https://www.yakushimaferry.com/
+- The operator's current notice area includes December 2026 service updates and a 2027-01-04 fare change. A date-specific service check is required; do not treat a generic daily pattern as proof for every date.
+- The Tane-Yaku high-speed service (Toppy & Rocket) is a separate passenger-only network linking Kagoshima, Nishinoomote, Miyanoura and Anbo. The operator's timetable/status must be checked for the exact date and stop pattern; do not infer vehicle carriage from the ferry service.
+- Orita Kisen's Ferry Yakushima 2 and Cosmo Line's Ferry Princess Wakasa are separate Kagoshima–Yakushima/Tanegashima service candidates. Keep them separate from the Hibiscus and jetfoil services, and validate their current operating calendars and exact terminals before use.
+- No ship track was accepted from timetable pages. Timetable stop sequences and scheduled durations are evidence for service only.
+
+### Koshikishima Islands
+
+- Kagoshima Prefecture's official tourism guide describes two distinct access services:
+  - High Speed Boat Koshikishima: Kawauchi Port ↔ Koshikishima, with two round trips per day.
+  - Ferry New Koshiki: Kushikino Port ↔ Koshikijima, with two round trips per day.
+- Official guide: https://www.kagoshima-kankou.com/for/areaguide/koshikishima
+- This supports two service candidates, not a single interchangeable route. Confirm the precise island terminal/stop sequence, current timetable, operating dates and port coordinates with the operator before adding a manifest leg.
+
+### Amami–Okinawa–Kagoshima date-specific operating caveat
+
+- Marix Line's official December 2026 operation-status page shows service states changing by sailing date, including conditional operation, temporary service and cancellation notices: https://marixline.com/en/service/2026/12/
+- Its official 2026-11 to 2027-02 timetable gives the scheduled Kagoshima New Port → Naze → Kametoku → Wadomari → Yoron → Motobu → Naha sequence and the reverse direction. The operator also says the Amami–Okinawa service alternates between Marix Line and Maruei Ferry: https://marixline.com/en/price_schedule/
+- Consequently, a static route manifest may store the planned route and scheduled duration, but runtime service status must remain date-specific and must not assume every scheduled call will operate. Weather-related skipped ports and cancellations require a clear game-data policy; do not fabricate a completed ship leg when a sailing is cancelled or omits a port.
+
+### Review decision
+
+- Added service-network candidates: Goto/Fukue/Kamigoto operator network, Nagasaki–Tainoura, Kagoshima–Tanegashima–Yakushima, and the two separate Koshikishima access routes.
+- Explicitly blocked: suspended Nagasaki–Arikawa service unless officially resumed.
+- Still not approved: exact port-node coordinates, all road-to-port connectors, date-specific service calendars for each selected leg, licensed sea-path geometry, and final visit-order compatibility.
+- No ferry geometry, schematic chord, or playable manifest leg was added by this review.

@@ -63,7 +63,7 @@ function ferryManifest() {
     ],
     legs: [
       { id: 'to-port', fromNodeId: 'TOKYO_STATION', toNodeId: 'port:A', transport: 'road',
-        geometry: toPort, distanceMeters: length(toPort), source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
+        geometry: toPort, distanceMeters: length(toPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
       { id: 'ferry', fromNodeId: 'port:A', toNodeId: 'port:B', transport: 'ship',
         shipRouteId: 'synthetic-route', geometryType: 'schematic_port_chord', geometry: chord,
         distanceMeters: length(chord), scheduledDurationSeconds: 100,
@@ -71,9 +71,9 @@ function ferryManifest() {
         service: { operator: 'Synthetic', direction: 'A to B', validFrom: '2026-01-01', validThrough: '2027-01-01' },
         geometrySource: { provider: 'Synthetic', accessedOn: '2026-12-18', license: 'Test only' } },
       { id: 'to-visit', fromNodeId: 'port:B', toNodeId: 'visit:A', transport: 'road',
-        geometry: fromPort, distanceMeters: length(fromPort), source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
+        geometry: fromPort, distanceMeters: length(fromPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
       { id: 'return', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION', transport: 'road',
-        geometry: returnLeg, distanceMeters: length(returnLeg), source: { provider: 'synthetic', roadDatasetVersion: 'test' } }
+        geometry: returnLeg, distanceMeters: length(returnLeg), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } }
     ]
   };
 }

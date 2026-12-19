@@ -22,7 +22,7 @@
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 9,
+  "unreviewedCount": 0,
   "transfers": [
     {
       "sequence": 1,
@@ -992,7 +992,7 @@
       "sequence": 49,
       "fromMunicipalityId": "32528",
       "toMunicipalityId": "35215",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1005,13 +1005,30 @@
         "from": "島根県隠岐の島町",
         "to": "山口県周南市"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Oki mainland hub required; no direct route to Shunan",
+        "reviewSummary": "Okinoshima Town (Dogo/Saigo) returns to the mainland through a scheduled Oki Kisen sailing to Shichirui Port (Matsue) or Sakaiminato Port, then continues by real road geometry to Shunan City. The official 2026 timetable includes Saigo and mainland port calls. Do not create a direct sea chord to Yamaguchi.",
+        "municipalityIdentity": "島根県隠岐の島町 → 山口県周南市",
+        "routePattern": [
+          "Saigo Port (Okinoshima)",
+          "Shichirui Port or Sakaiminato Port",
+          "road to Shunan City"
+        ],
+        "evidenceUrls": [
+          "https://www.oki-kisen.co.jp/download/dl-timetable/178",
+          "https://www.oki-kisen.co.jp/files/original/202611111303087864c7b17dc.pdf"
+        ],
+        "evidenceScope": "Official 2026 operator timetable; exact selected sailing, berth coordinates and mainland road connector still pending.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 50,
       "fromMunicipalityId": "34431",
       "toMunicipalityId": "33681",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1024,7 +1041,23 @@
         "from": "広島県大崎上島町",
         "to": "岡山県吉備中央町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Osakikamijima port-to-mainland correction",
+        "reviewSummary": "Osakikamijima must first connect to the mainland through a Sanyo Shosen sailing from Tarumi or Shiraizu Port to Takehara Port. Then continue by real roads to Kibi Chuo Town. No island-to-municipality straight-line road or direct ferry to Kibi Chuo is valid.",
+        "municipalityIdentity": "広島県大崎上島町 → 岡山県吉備中央町",
+        "routePattern": [
+          "Tarumi Port or Shiraizu Port (Osakikamijima)",
+          "Takehara Port",
+          "road to Kibi Chuo Town"
+        ],
+        "evidenceUrls": [
+          "https://sanyo-shosen.jp/time.html"
+        ],
+        "evidenceScope": "Operator timetable reference; choose the island terminal appropriate to the visit point and verify the selected date, berth coordinates and road connector.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 51,
@@ -1050,7 +1083,7 @@
       "sequence": 52,
       "fromMunicipalityId": "33211",
       "toMunicipalityId": "37387",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1063,13 +1096,29 @@
         "from": "岡山県備前市",
         "to": "香川県綾川町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Seto Ohashi road corridor; no ferry edge",
+        "reviewSummary": "Bizen City to Ayagawa Town is a mainland road corridor via the Seto Ohashi bridge network. This is not a ferry transfer. The draft transfer must be replaced by actual road-only directions and must not receive a synthetic sea segment.",
+        "municipalityIdentity": "岡山県備前市 → 香川県綾川町",
+        "routePattern": [
+          "Bizen City",
+          "Seto Ohashi road network",
+          "Ayagawa Town"
+        ],
+        "evidenceUrls": [
+          "https://www.jb-honshi.co.jp/"
+        ],
+        "evidenceScope": "Road corridor identified; exact route geometry must be fetched from the road router with ferry avoidance and attribution.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 53,
       "fromMunicipalityId": "37364",
       "toMunicipalityId": "36342",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1082,13 +1131,30 @@
         "from": "香川県直島町",
         "to": "徳島県神山町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Naoshima-to-mainland hub via Uno Port",
+        "reviewSummary": "Naoshima Miyanoura Port connects to Uno Port by ferry (about 20 minutes); from Uno continue by real road geometry to Kamiyama Town. The official Naoshima access guide also lists passenger-only boat variants; use the regular ferry service pattern and verify the selected date. No direct Naoshima-to-Tokushima municipality chord.",
+        "municipalityIdentity": "香川県直島町 → 徳島県神山町",
+        "routePattern": [
+          "Miyanoura Port (Naoshima)",
+          "Uno Port",
+          "road to Kamiyama Town"
+        ],
+        "evidenceUrls": [
+          "https://naoshima.net/en/access/access_area/",
+          "https://shikokukisen.com/en-routes/"
+        ],
+        "evidenceScope": "Official tourism/operator route references; exact ferry departure, terminal coordinates and road connector pending.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 54,
       "fromMunicipalityId": "38356",
       "toMunicipalityId": "40421",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1101,7 +1167,24 @@
         "from": "愛媛県上島町",
         "to": "福岡県桂川町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Kamijima passenger-boat hub correction",
+        "reviewSummary": "Kamijima Town is served by Geiyo Kisen passenger rapid boats linking Imabari Port and island ports, and by routes via Habu Port (Innoshima). Use the appropriate island terminal to Habu Port or Imabari Port, then mainland roads to Keisen Town. The Geiyo Kisen rapid line is passenger/bicycle service; do not carry the player's car aboard.",
+        "municipalityIdentity": "愛媛県上島町 → 福岡県桂川町",
+        "routePattern": [
+          "Kamijima island port",
+          "Habu Port (Innoshima) or Imabari Port",
+          "road to Keisen Town"
+        ],
+        "evidenceUrls": [
+          "https://kamijima.info/access/",
+          "https://kamijima.info/pdf/kamijima_guidebook_en.pdf"
+        ],
+        "evidenceScope": "Official town tourism access guide; exact island terminal, sailing direction, schedule and terminal coordinates pending.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 55,
@@ -1127,7 +1210,7 @@
       "sequence": 56,
       "fromMunicipalityId": "42209",
       "toMunicipalityId": "43213",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1140,13 +1223,29 @@
         "from": "長崎県対馬市",
         "to": "熊本県宇城市"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Tsushima-to-mainland hub via Hakata",
+        "reviewSummary": "Tsushima City returns to the mainland through Izuhara Port or Hitakatsu Port to Hakata Port on Kyushu Yusen services; from Hakata continue by real road geometry to Uki City. No direct Tsushima-to-Kumamoto sea edge. Use only the sailing that matches the selected port and date.",
+        "municipalityIdentity": "長崎県対馬市 → 熊本県宇城市",
+        "routePattern": [
+          "Izuhara Port or Hitakatsu Port (Tsushima)",
+          "Hakata Port",
+          "road to Uki City"
+        ],
+        "evidenceUrls": [
+          "https://www.kyu-you.co.jp/"
+        ],
+        "evidenceScope": "Operator route landing page identified; exact port pair, selected sailing, published duration, berth coordinates and road connector still require direct timetable verification.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 57,
       "fromMunicipalityId": "44322",
       "toMunicipalityId": "45208",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1159,13 +1258,29 @@
         "from": "大分県姫島村",
         "to": "宮崎県西都市"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Himeshima-to-mainland via Imi Port",
+        "reviewSummary": "Himeshima Village connects to Imi Port (Kunisaki City) on the village-operated ferry, about 20 minutes; from Imi Port continue by real road geometry to Saito City. The ferry timetable has seasonal/day restrictions, including the last service omission from December through March. No direct Himeshima-to-Miyazaki sea route.",
+        "municipalityIdentity": "大分県姫島村 → 宮崎県西都市",
+        "routePattern": [
+          "Himeshima Port",
+          "Imi Port (Kunisaki)",
+          "road to Saito City"
+        ],
+        "evidenceUrls": [
+          "https://www.himeshima.jp/access/"
+        ],
+        "evidenceScope": "Official village access page publishes terminal pair and approximate crossing duration; exact berth coordinates and road connector pending.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 58,
       "fromMunicipalityId": "45431",
       "toMunicipalityId": "46505",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1178,7 +1293,25 @@
         "from": "宮崎県美郷町",
         "to": "鹿児島県屋久島町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Yakushima mainland access via Kagoshima Port",
+        "reviewSummary": "Misato Town (Miyazaki) reaches Kagoshima Port by real road geometry, then Yakushima is reached from Kagoshima by the scheduled Ferry Yakushima 2 (about 4 hours) or the high-speed passenger ship (about 1 hour 45 minutes). The exact operator and selected sailing must be date-checked. No direct Miyazaki-to-Yakushima sea edge.",
+        "municipalityIdentity": "宮崎県美郷町 → 鹿児島県屋久島町",
+        "routePattern": [
+          "Misato Town",
+          "road to Kagoshima Port",
+          "Kagoshima Port",
+          "Miyanoura Port (Yakushima)"
+        ],
+        "evidenceUrls": [
+          "https://www.town.yakushima.kagoshima.jp/kanko/kanrenjoho/2/1902.html",
+          "https://www.town.yakushima.kagoshima.jp/soshiki/kanko_machizukuri/kankosushin/kankosite_English/568.html"
+        ],
+        "evidenceScope": "Yakushima Town official access data as of March 2026; operator timetable and exact port coordinates must be checked for the game date.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 59,
@@ -1445,7 +1578,7 @@
       "sequence": 71,
       "fromMunicipalityId": "47382",
       "toMunicipalityId": "24441",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1458,7 +1591,27 @@
         "from": "沖縄県与那国町",
         "to": "三重県多気町"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "reviewLabel": "Yonaguni-to-mainland requires an air-transfer capability",
+        "reviewSummary": "Yonaguni has a scheduled ferry to Ishigaki (about 4.5 hours, two sailings weekly each direction). However, the verified transport information found does not establish a continuous ferry chain from Ishigaki to mainland Japan. A practical chain requires an air transfer from Ishigaki to Naha, followed by a scheduled Naha-to-Kagoshima passenger ship and then roads to Taki Town. Because the current route system supports road and passenger-ship legs only, this edge is blocked pending explicit air-leg support; do not invent a direct ferry or mark it playable.",
+        "municipalityIdentity": "沖縄県与那国町 → 三重県多気町",
+        "routePattern": [
+          "Kubura Port (Yonaguni)",
+          "Ishigaki Port",
+          "AIR TRANSFER REQUIRED: Ishigaki Airport to Naha Airport",
+          "Naha Port",
+          "Kagoshima Port",
+          "road to Taki Town"
+        ],
+        "evidenceUrls": [
+          "https://www.yonaguni.jp/stay/",
+          "https://marixline.com/en/price_schedule/"
+        ],
+        "evidenceScope": "Official local tourism access and ferry operator timetable support the Yonaguni–Ishigaki and Naha–Kagoshima portions; no Ishigaki–mainland ferry chain established. Air transport is outside current game mode.",
+        "playable": false
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 72,
@@ -1526,11 +1679,11 @@
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-20",
-    "matchedReviewedPairs": 62,
-    "newlyAnnotatedUnreviewedPairs": 61,
-    "remainingUnreviewedPairs": 9,
+    "matchedReviewedPairs": 71,
+    "newlyAnnotatedUnreviewedPairs": 70,
+    "remainingUnreviewedPairs": 0,
     "preplannedPairs": 5,
-    "totalPairsWithoutLedgerAnnotation": 15,
-    "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."
+    "totalPairsWithoutLedgerAnnotation": 5,
+    "interpretation": "All 75 draft transfer edges now have a research classification or existing plan annotation. Research-only classifications do not approve terminal coordinates, timetable-specific sailings, geometry, road connectors, air-transfer support, or playback. All edges remain non-playable until exact infrastructure and route evidence is verified."
   }
 }

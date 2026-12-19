@@ -142,6 +142,10 @@ For the user-approved schematic fallback, use exactly two verified terminal coor
 
 If an operator publishes seasonal or direction-specific schedules, record the selected direction and valid dates. If exact terminals, active service, direction, official duration, or reusable coordinate provenance cannot be verified, keep the transfer unresolved.
 
+A single municipality-to-municipality transfer may contain multiple consecutive ship legs through intermediate verified ports. The generator accepts `shipLegs:[...]` (and retains the single-`shipLeg` form for simple transfers). The first ship leg must start at the declared departure port, each following leg must start at the preceding leg's arrival port, and the final ship leg must end at the declared arrival port. Every intermediate port must be a separately verified port node. This supports transfers such as island → Hachijojima → Takeshiba → Futami without adding duplicate municipality visits.
+
+Every ship leg must explicitly include `gameVehicleMode:"ship_mode_not_loaded_aboard"` and `vehicleCarriageUsedByGame:false`. The v2 generator and validator reject ship legs that omit this declaration or claim that the player's car is carried aboard.
+
 ## Vehicle and ship mode transitions
 
 - The player's car remains at the departure terminal; it is not represented as cargo aboard the vessel.

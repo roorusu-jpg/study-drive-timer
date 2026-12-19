@@ -101,3 +101,9 @@ test('rejects duplicate municipality IDs before building route nodes', () => {
   input.municipalities.push({...input.municipalities[0]});
   assert.throws(() => buildNationalRouteManifestV2(input), /自治体ID/);
 });
+
+test('rejects road connectors without a verified duration estimate', () => {
+  const input=fixture();
+  delete input.roadConnectors[0].estimatedDurationSeconds;
+  assert.throws(()=>buildNationalRouteManifestV2(input),/道路区間の形状・距離・出典が不足/);
+});

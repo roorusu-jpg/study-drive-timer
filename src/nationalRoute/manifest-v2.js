@@ -82,6 +82,14 @@ export function validateNationalRouteManifestV2(manifest) {
     throw new Error('訪問順に市区町村の重複があります');
   }
 
+  const excludedIds = manifest.excludedMunicipalityIds ?? [];
+  if (!Array.isArray(excludedIds) ||
+      excludedIds.some(id => typeof id !== 'string' || !id.trim()) ||
+      new Set(excludedIds).size !== excludedIds.length ||
+      excludedIds.some(id => municipalityById.has(id))) {
+    throw new Error('対象外自治体IDの記録が不正、重複、または訪問対象と重複しています');
+  }
+
   const nodeById = new Map();
   for (const node of manifest.routeNodes) {
     if (!node || typeof node.id !== 'string' || !node.id.trim() ||
@@ -246,6 +254,7 @@ export function validateNationalRouteManifestV2(manifest) {
   return {
     schemaVersion: 2,
     municipalityCount: municipalityById.size,
+    excludedMunicipalityCount: excludedIds.length,
     portNodeCount: manifest.routeNodes.filter(node => node.nodeType === 'port').length,
     routeNodeCount: manifest.routeNodes.length,
     legCount: manifest.legs.length,

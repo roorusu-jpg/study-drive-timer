@@ -1632,3 +1632,23 @@ All nine edges below are now classified for route research. This closes the unre
 - **71 Yonaguni Town → Taki Town:** Yonaguni–Ishigaki ferry is published at about 4.5 hours, twice weekly each direction. No continuous Ishigaki-to-mainland ferry chain is established; an Ishigaki → Naha air transfer is required before the Naha–Kagoshima ship and road leg. Air mode is not implemented, so this transfer is explicitly blocked pending product decision. Official access: https://www.yonaguni.jp/stay/ and https://marixline.com/en/price_schedule/ .
 
 No terminal coordinates, reusable maritime geometry, or playable flags were promoted by this review.
+
+
+## Fourth review: current Tokyo island return-direction edge (2026-12-20)
+
+The current 1,724-municipality route excludes Toshima (13362) as a required visit. Its remaining Izu-north order is Kozushima (13364) → Niijima Village (13363) → Oshima Town (13361). The old Toshima-adjacent visit edges 13363→13362 and 13362→13361 are therefore removed from the current review queue and replaced by the required visit edge 13363→13361.
+
+Tokai Kisen's official timetable for 2026-10-29 through 2027-01-31 lists the return-direction sequence from the islands toward Tokyo. The published 2000 service pattern includes Kozushima departure 10:30, Shikinejima 11:25, Niijima 11:55, Toshima 12:50, and Oshima 14:10 or 14:30 depending on the timetable column/service pattern. The official special-fare timetable separately shows Niijima 11:55 → Toshima 12:50 → Oshima 14:30. This supports a scheduled passenger-ship candidate from Niijima to Oshima with Toshima as a transit call only; it does not require disembarking at or marking Toshima visited.
+
+Sources:
+- Tokai Kisen official timetable and operating-day selector: https://www.tokaikisen.co.jp/boarding/timetable/
+- Tokai Kisen official timetable PDF, setting period 2026-11-06 through 2027-01-31: https://www.tokaikisen.co.jp/wordpress/wp-content/uploads/2026/11/36c7825cd19a353330968a4bfd083814-1.pdf
+
+Research decision:
+- Classify 13363→13361 as a scheduled ship candidate, research-only.
+- For the documented 11:55→14:30 timetable pattern, the scheduled elapsed time is 2 hours 35 minutes. Other timetable columns may show a different Oshima arrival; the selected service and travel date must be checked against the operator's date selector and operating notices.
+- The published timetable establishes the port-call sequence, but this review does not yet establish the exact reusable berth coordinates, port-road connectors, ship-track geometry, or redistribution license. Do not create a schematic chord or enable playback from timetable evidence alone.
+- Toshima (13362) is a transit-only call in this pattern. It remains excluded from the municipality visit count and must not be recorded as visited.
+- Ogasawara's final return remains a separate passenger-ship leg from Futami Port to Takeshiba followed by real road geometry to Tokyo Station; it is not a direct road leg from municipality 13421 to Tokyo Station.
+
+The synchronized current queue contains 74 transfer gaps. Seventy-three have research classifications or existing plan annotations; one pair remains unreviewed pending exact municipality identity and service validation. All 74 remain non-playable until terminal coordinates, road connectors, timetable/date validity, ship geometry and license are independently verified.

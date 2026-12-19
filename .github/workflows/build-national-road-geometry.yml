@@ -16,7 +16,7 @@ on:
       resume_from_run_id:
         description: "Schema v2 workflow run ID containing national-road-geometry-checkpoint (update to the latest failed run when resuming; clear only for a fresh build)"
         required: false
-        default: "50498214571"
+        default: "50499217515"
         type: string
 
 permissions:

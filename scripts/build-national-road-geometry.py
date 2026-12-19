@@ -636,14 +636,17 @@ def build_geometry(order, by_id, outdir, key):
                 })
                 continue
             points = [by_id[mid] for mid in ids]
-            is_tokyo_start = is_tokyo_station_start_segment(pref_code, ids)
-            if is_tokyo_start:
-                points = [{"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671}] + points
+            # Tokyo is the final prefecture block in the approved itinerary.
+            # Keep its ward geometry municipality-only; Tokyo Station is connected
+            # to the first (Chiba) municipality by a separate start connector below.
             chunk_results = []
             for chunk_index, chunk in enumerate(route_chunks(points)):
                 if len(chunk) > DIRECTIONS_MAX_WAYPOINTS:
                     raise ValueError("Directions waypoint limit exceeded")
                 task_id = f"segment:{pref_code}:{segment_index}:chunk:{chunk_index}"
+                if pref_code == "13":
+                    # Do not reuse the old cached Tokyo chunk that included Tokyo Station.
+                    task_id += ":ward-only-v2"
                 result = run_task(
                     task_id, chunk,
                     f"prefecture:{pref_code}:segment:{segment_index}:chunk:{chunk_index}"
@@ -664,6 +667,22 @@ def build_geometry(order, by_id, outdir, key):
     ordered_ids = [mid for segment in ordered_segments for mid in segment["municipalityIds"]]
     if len(ordered_ids) != len(set(ordered_ids)):
         raise ValueError("The global segment order contains duplicate municipality IDs")
+
+    if not ordered_ids:
+        raise ValueError("The national visit order is empty; cannot connect Tokyo Station")
+
+    # Tokyo Station is the actual route origin, while Tokyo wards are visited
+    # at the end. Connect the origin to the first municipality in the itinerary
+    # (currently Chiba), not to Chiyoda's ward record.
+    first_id = ordered_ids[0]
+    tokyo_station = {"id": "TOKYO_STATION", "name": "東京駅", "lat": 35.6812, "lon": 139.7671}
+    start_task_id = f"connector:start:TOKYO_STATION->{first_id}"
+    start_result = run_task(
+        start_task_id, [tokyo_station, by_id[first_id]],
+        f"route-start:TOKYO_STATION->{first_id}"
+    )
+    road_legs.extend(start_result["legs"])
+    unresolved_transfers.extend(start_result["gaps"])
 
     connector_count = len(ordered_segments)
     for i in range(connector_count):

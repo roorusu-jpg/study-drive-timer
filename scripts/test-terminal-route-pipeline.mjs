@@ -67,16 +67,20 @@ test('road connector requests ferry-avoiding geometry and saves checkpoint', asy
       requestBody = JSON.parse(options.body);
       return {
         ok:true,
-        json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}],metadata:{engine:{graph_date:'2026-12-01'}}})
+        json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}],metadata:{engine:{graph_date:'2026-12-01'},attribution:'© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'}}})
       };
     },
     onCheckpoint: async checkpoint => { saved = checkpoint; }
   });
   assert.deepEqual(requestBody.options.avoid_features, ['ferries']);
+  assert.equal(result.connectors[0].source.license, 'CC-BY-4.0');
+  assert.match(result.connectors[0].source.sourceUrl, /^https:\/\/api\.heigit\.org\/openrouteservice/);
+  assert.match(result.connectors[0].source.attribution, /OpenStreetMap contributors/);
   assert.equal(result.playable, false);
   assert.equal(result.completedCount, 1);
   assert.equal(saved.completed[0], 'port-to-visit');
   assert.equal(result.connectors[0].source.roadDatasetVersion, '2026-12-01');
+  assert.equal(result.connectors[0].source.licenseUrl, 'https://staging.openrouteservice.org/terms-of-service/');
 });
 
 test('ready builder never promotes research or unresolved route data', () => {

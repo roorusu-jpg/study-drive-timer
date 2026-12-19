@@ -148,10 +148,13 @@ test('schematic ferry uses official timetable time while the same rest clock adv
 
 test('navigated ship geometry advances by official scheduled time',()=>{
   const route = ferryManifest();
+  const portA = route.legs[1].geometry[0];
+  const portB = route.legs[1].geometry[1];
+  const navigatedGeometry = [portA, {lat:34.65,lon:135.4}, portB];
   route.legs[1] = {
     ...route.legs[1], geometryType:'navigated_route',
-    geometry:[{lat:34.7,lon:135.3},{lat:34.8,lon:135.4},{lat:34.9,lon:135.5}],
-    distanceMeters:30000, scheduledDurationSeconds:1800
+    geometry:navigatedGeometry,
+    distanceMeters:length(navigatedGeometry), scheduledDurationSeconds:1800
   };
   let session=createDriveSessionV2(route,{driveLimitSeconds:2000});
   const toPortMeters=measurePolyline([start,{lat:34.7,lon:135.3}]);

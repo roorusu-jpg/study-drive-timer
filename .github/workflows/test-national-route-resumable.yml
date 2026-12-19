@@ -11,6 +11,7 @@ on:
       - "routing/maritime/**"
       - "package.json"
       - ".github/workflows/test-national-route-resumable.yml"
+      - ".github/workflows/build-national-road-geometry.yml"
   workflow_dispatch:
 
 permissions:

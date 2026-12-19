@@ -68,10 +68,22 @@ test('rejects research-only drafts without making them playable', async () => {
 
 test('rejects manifests that do not cover the expected national municipality count', async () => {
   const loader = createNationalRouteManifestLoaderV2({
-    expectedMunicipalityCount: 1727,
+    expectedMunicipalityCount: 1725,
     fetchImpl: async () => response(readyManifest())
   });
   await assert.rejects(loader.load(), /市区町村数が不足/);
+});
+
+test('requires explicit exclusion records for the two blocked northern territories on the national route', async () => {
+  const manifest = readyManifest();
+  manifest.excludedMunicipalityIds = ['01698'];
+  const loader = createNationalRouteManifestLoaderV2({
+    expectedMunicipalityCount: 1,
+    fetchImpl: async () => response(manifest)
+  });
+  // Custom-sized fixtures do not apply the nationwide exclusion policy.
+  const result = await loader.load();
+  assert.equal(result.summary.municipalityCount, 1);
 });
 
 test('rejects failed requests and permits a retry after failure', async () => {

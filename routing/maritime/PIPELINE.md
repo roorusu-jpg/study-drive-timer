@@ -19,7 +19,7 @@ node scripts/terminal-route-pipeline.mjs build-connectors input.json output.json
 
 Directionsは現行の https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson を使用し、`avoid_features:["ferries"]` を指定する。旧 api.openrouteservice.org は2026年11月2〜6日に停止予定と公式告知されており、その予定日を過ぎているため使用しない。端点吸着距離を検査し、200リクエストで停止、各成功後にcheckpointを保存する。直線道路フォールバックはない。
 
-ORSの道路区間ごとに、道路グラフ版、結果ライセンス（CC-BY-4.0）、ライセンスURL、APIが返す帰属表示、取得元URL、取得日を保存する。再利用時は「© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors」を表示する。帰属・ライセンス情報が欠ける結果はマニフェスト検証で拒否する。
+ORSの道路区間ごとに、道路グラフ版、結果ライセンス（CC-BY-4.0）、ライセンスURL、APIが返す帰属表示、取得元URL、取得日を保存する。checkpointはprovenance対応schema v2へ更新し、旧schema v1の保存済み道路区間は出典証跡が不足するため再利用を拒否する。初回は古いcheckpointを指定せず新規生成し、以後はschema v2の成果物から再開する。再利用時は「© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors」を表示する。帰属・ライセンス情報が欠ける結果はマニフェスト検証で拒否する。
 
 ## 3. フェリーGTFS取り込み
 ```sh

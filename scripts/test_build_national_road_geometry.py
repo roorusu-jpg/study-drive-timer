@@ -77,6 +77,14 @@ class NationalRouteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Ogasawara Village"):
             m.build_island_transfer_review([], {}, [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}])
 
+    def test_excluded_toshima_cannot_reappear_in_road_visit_order(self):
+        blocks = [{"segments": [{"municipalityIds": ["13362"]}]}]
+        by_id = {"13421": {"id": "13421", "name": "小笠原村"}}
+        with self.assertRaisesRegex(ValueError, "Excluded municipality 13362"):
+            m.build_island_transfer_review(blocks, by_id, [
+                {"id": "01698"}, {"id": "01700"}, {"id": "13362", "name": "利島村"}
+            ])
+
     def test_known_unsnapped_municipalities_are_preserved_explicitly(self):
         snapped = [{"id": "12100"}, {"id": "08100"}]
         unresolved = [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}]

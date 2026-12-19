@@ -95,6 +95,32 @@ class NationalRouteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpectedly appear in snapped data"):
             m.validate_unresolved_municipalities(snapped, unresolved)
 
+    def test_hokkaido_visit_order_ends_mainland_at_toyotomi_then_rebun_and_rishiri(self):
+        records = [
+            {"startMunicipalityId":"01001","municipalityIds":["01001","01516","01002"]},
+            {"startMunicipalityId":"01517","municipalityIds":["01517"]},
+            {"startMunicipalityId":"01518","municipalityIds":["01518","01520","01519"]},
+            {"startMunicipalityId":"01003","municipalityIds":["01003"]}
+        ]
+        ordered = m.apply_hokkaido_visit_order(records)
+        self.assertEqual(
+            [r["municipalityIds"] for r in ordered],
+            [["01001","01002","01516"], ["01003"], ["01517"], ["01520","01519","01518"]]
+        )
+        self.assertEqual(ordered[-3]["municipalityIds"][-1], "01516")
+        self.assertEqual(ordered[-2]["municipalityIds"], ["01517"])
+        self.assertEqual(ordered[-1]["municipalityIds"][-2:], ["01519","01518"])
+
+    def test_hokkaido_order_rejects_missing_or_wrong_component_layout(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            m.apply_hokkaido_visit_order([{"municipalityIds":["01516"]}])
+        records = [
+            {"municipalityIds":["01516","01517"]},
+            {"municipalityIds":["01519","01518"]}
+        ]
+        with self.assertRaisesRegex(ValueError, "separate road components"):
+            m.apply_hokkaido_visit_order(records)
+
     def test_closed_loop_prefecture_order_returns_to_start(self):
         matrix=[[0, 10, 30], [10, 0, 12], [30, 12, 0]]
         route, leftovers, cost=m.nearest_neighbor_two_opt(matrix, 0, return_to_start=True)

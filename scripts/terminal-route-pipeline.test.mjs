@@ -38,3 +38,17 @@ test('Toshima and Futami ports are registered as candidates without guessed coor
     assert.match(terminal.notes,/ship_mode_not_loaded_aboard/);
   }
 });
+
+test('Tokyo island transfer plan covers each required island municipality once and remains research-only',()=>{
+  const plan=JSON.parse(fs.readFileSync(new URL('../routing/maritime/island-transfer-plan.json',import.meta.url),'utf8'));
+  assert.equal(plan.status,'research_only');
+  assert.equal(plan.gameVehicleMode,'ship_mode_not_loaded_aboard');
+  assert.equal(plan.vehicleCarriageUsedByGame,false);
+  assert.equal(new Set(plan.orderedIslandMunicipalityIds).size,plan.orderedIslandMunicipalityIds.length);
+  const grouped=plan.serviceGroups.flatMap(group=>group.municipalityIds);
+  assert.deepEqual([...new Set(grouped)].sort(),[...plan.orderedIslandMunicipalityIds].sort());
+  assert.ok(plan.serviceGroups.every(group=>group.returnToTakeshibaRequired===true));
+  assert.equal(plan.terminalAndGeometryStatus.playable,false);
+  assert.equal(plan.terminalAndGeometryStatus.dateSpecificTimetablesLocked,false);
+  assert.equal(plan.terminalAndGeometryStatus.portCoordinatesVerified,0);
+});

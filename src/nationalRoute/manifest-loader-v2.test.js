@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNationalRouteManifestLoaderV2 } from './manifest-loader-v2.js';
+import { createNationalRouteManifestLoaderV2, DEFAULT_NATIONAL_MUNICIPALITY_COUNT, DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS } from './manifest-loader-v2.js';
 import { encodePolyline6 } from './polyline6.js';
 import { measurePolyline } from './engine.js';
 
@@ -74,7 +74,7 @@ test('rejects manifests that do not cover the expected national municipality cou
   await assert.rejects(loader.load(), /市区町村数が不足/);
 });
 
-test('requires explicit exclusion records for the two blocked northern territories on the national route', async () => {
+test('custom-size fixtures do not apply the full nationwide exclusion gate', async () => {
   const manifest = readyManifest();
   manifest.excludedMunicipalityIds = ['01698'];
   const loader = createNationalRouteManifestLoaderV2({
@@ -111,4 +111,9 @@ test('clearCache forces a fresh manifest fetch', async () => {
   loader.clearCache();
   await loader.load();
   assert.equal(calls, 2);
+});
+
+test('nationwide loader policy expects 1,724 visits and exactly the three excluded municipality IDs', () => {
+  assert.equal(DEFAULT_NATIONAL_MUNICIPALITY_COUNT, 1724);
+  assert.deepEqual(DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS, ['01698','01700','13362']);
 });

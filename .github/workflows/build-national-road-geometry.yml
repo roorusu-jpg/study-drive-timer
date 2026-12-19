@@ -106,11 +106,13 @@ jobs:
             data/matrices \
             data/road-geometry
 
-      - name: Exclude the three non-visited municipalities
+      - name: Preserve raw draft and exclude the three non-visited municipalities
         run: |
+          cp data/road-geometry/national-routed-legs-draft.json \
+            data/road-geometry/national-routed-legs-pre-exclusion-draft.json
           node scripts/exclude-national-route-municipalities.mjs \
-            data/road-geometry/national-routed-legs-draft.json \
-            data/road-geometry/national-routed-legs-excluded-draft.json
+            data/road-geometry/national-routed-legs-pre-exclusion-draft.json \
+            data/road-geometry/national-routed-legs-draft.json
 
       - name: Upload resumable route checkpoint
         if: always()

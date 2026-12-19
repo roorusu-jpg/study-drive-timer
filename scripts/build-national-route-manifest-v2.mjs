@@ -106,6 +106,7 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
   const appendRoad = (source, fromNodeId, toNodeId, label) => {
     if (!source || source.transport !== 'road' ||
         !source.geometryPolyline6 || !Number.isFinite(source.distanceMeters) ||
+        !Number.isFinite(source.estimatedDurationSeconds) || source.estimatedDurationSeconds <= 0 ||
         !source.source?.provider || !source.source?.roadDatasetVersion) {
       throw new Error('道路区間の形状・距離・出典が不足しています: ' + label);
     }

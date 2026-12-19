@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+export const EXCLUDED_NATIONAL_MUNICIPALITY_IDS = Object.freeze(['01698', '01700', '13362']);
+
+/**
+ * Remove Toshima from the required visit order while retaining the Niijima↔Oshima
+ * connection as an unresolved transfer. No road or ferry geometry is invented.
+ */
+export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCount = 1724 } = {}) {
+  if (!source || !Array.isArray(source.orderedMunicipalityIds) ||
+      !Array.isArray(source.legs) || !Array.isArray(source.unresolvedTransfers) ||
+      !Array.isArray(source.unresolvedMunicipalities)) {
+    throw new Error('道路ルートレビュー入力の形式が不正です');
+  }
+  const ids = source.orderedMunicipalityIds.filter(id => id !== '13362');
+  if (new Set(ids).size !== ids.length) throw new Error('訪問順に重複IDがあります');
+  if (ids.includes('01698') || ids.includes('01700')) {
+    throw new Error('北方領土の対象外自治体が訪問順に含まれています');
+  }
+
+  const excludedMunicipalityIds = [...new Set([
+    ...(source.excludedMunicipalityIds || []),
+    ...EXCLUDED_NATIONAL_MUNICIPALITY_IDS
+  ])];
+  const excludedEdgePairs = new Set(['13363>13362', '13362>13361']);
+  const unresolvedTransfers = source.unresolvedTransfers.filter(edge =>
+    !excludedEdgePairs.has(edge.fromMunicipalityId + '>' + edge.toMunicipalityId));
+  const hasNiijimaOshimaGap = unresolvedTransfers.some(edge =>
+    edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
+  const hasNiijimaOshimaRoad = source.legs.some(edge =>
+    edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
+
+  if (ids.includes('13363') && ids.includes('13361') && !hasNiijimaOshimaRoad && !hasNiijimaOshimaGap) {
+    unresolvedTransfers.push({
+      fromMunicipalityId: '13363',
+      toMunicipalityId: '13361',
+      status: 'unresolved_requires_verified_transfer',
+      reason: 'Toshima (13362) is excluded from required visits. The remaining Niijima-to-Oshima connection still needs a verified route; no direct ferry or road is assumed.'
+    });
+  } else if (hasNiijimaOshimaGap) {
+    const edge = unresolvedTransfers.find(item =>
+      item.fromMunicipalityId === '13363' && item.toMunicipalityId === '13361');
+    edge.reason = [edge.reason, 'Toshima (13362) is excluded from required municipality visits; this connection remains unresolved.'].filter(Boolean).join(' ');
+  }
+
+  const result = {
+    ...source,
+    routeVersion: (source.routeVersion || 'national-road-draft') + '-three-municipality-exclusion',
+    orderedMunicipalityIds: ids,
+    expectedClosedLoopLegCount: ids.length + 1,
+    unresolvedTransfers,
+    unresolvedMunicipalities: source.unresolvedMunicipalities.filter(item => item.id !== '13362'),
+    excludedMunicipalityIds,
+    routeOrderCorrections: (source.routeOrderCorrections || []).filter(item => item.municipalityId !== '13362'),
+    routeExclusions: [
+      ...(source.routeExclusions || []).filter(item => item.municipalityId !== '13362'),
+      {
+        municipalityId: '13362',
+        municipalityName: '利島村',
+        reason: 'User decision: exclude Toshima from the required nationwide route visit list.'
+      }
+    ],
+    status: 'road_legs_retrieved_transfer_review_pending',
+    limitations: [
+      ...(source.limitations || []),
+      'Municipalities 01698, 01700, and 13362 are explicitly excluded from required nationwide visits.',
+      'The Niijima-to-Oshima route remains unresolved; excluding Toshima does not imply a direct road or ferry connection.'
+    ]
+  };
+
+  if (result.orderedMunicipalityIds.includes('13362') ||
+      result.unresolvedMunicipalities.some(item => item.id === '13362')) {
+    throw new Error('利島村が訪問対象または未解決自治体に残っています');
+  }
+  if (result.excludedMunicipalityIds.length !== 3 ||
+      EXCLUDED_NATIONAL_MUNICIPALITY_IDS.some(id => !result.excludedMunicipalityIds.includes(id))) {
+    throw new Error('対象外自治体3件の明示記録が不正です');
+  }
+  if (result.orderedMunicipalityIds.length !== expectedMunicipalityCount) {
+    throw new Error('補正後の訪問自治体数が想定外です: ' +
+      result.orderedMunicipalityIds.length + '/' + expectedMunicipalityCount);
+  }
+  return result;
+}
+
+async function main() {
+  const [inputPath, outputPath] = process.argv.slice(2);
+  if (!inputPath || !outputPath) {
+    throw new Error('Usage: node scripts/exclude-national-route-municipalities.mjs input.json output.json');
+  }
+  const source = JSON.parse(await fs.readFile(inputPath, 'utf8'));
+  const result = excludeToshimaFromNationalRoute(source);
+  await fs.mkdir(path.dirname(path.resolve(outputPath)), {recursive:true});
+  await fs.writeFile(outputPath, JSON.stringify(result, null, 2) + '\\n');
+  console.log(JSON.stringify({
+    municipalities: result.orderedMunicipalityIds.length,
+    excludedMunicipalityIds: result.excludedMunicipalityIds,
+    expectedClosedLoopLegCount: result.expectedClosedLoopLegCount,
+    roadLegs: result.legs.length,
+    unresolvedTransfers: result.unresolvedTransfers.length,
+    unresolvedMunicipalities: result.unresolvedMunicipalities.length,
+    playable: false
+  }));
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

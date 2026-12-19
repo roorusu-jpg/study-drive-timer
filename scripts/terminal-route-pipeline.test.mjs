@@ -14,7 +14,7 @@ test('connector builder requests road-only geometry and checkpoints',async()=>{
   let checkpoint;
   const result=await buildTerminalConnectors(input,{apiKey:'test',pauseMs:0,fetchImpl:async(_u,o)=>{
     assert.deepEqual(JSON.parse(o.body).options.avoid_features,['ferries']);
-    return {ok:true,json:async()=>({metadata:{engine:{graph_date:'test-date'}},features:[{geometry:{coordinates:[[139.76,35.65],[139.761,35.651]]}}]})};
+    return {ok:true,json:async()=>({metadata:{engine:{graph_date:'test-date'},attribution:'© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'},features:[{geometry:{coordinates:[[139.76,35.65],[139.761,35.651]]}}]})};
   },onCheckpoint:s=>{checkpoint=s;}});
   assert.equal(result.completedCount,1); assert.equal(checkpoint.completed[0],'v-p');
 });

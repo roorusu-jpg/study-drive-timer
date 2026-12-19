@@ -24,7 +24,7 @@
     "exclusionPolicyNote": "The route review queue is a historical research artifact from the Toshima-included draft; its two Toshima-adjacent edges are not required municipality visits under the current three-municipality exclusion policy. The replacement Niijima-to-Oshima connection remains unresolved until a valid road or passenger-ship transfer is evidenced."
   },
   "transferCount": 74,
-  "plannedInExistingTransferPlanCount": 5,
+  "plannedInExistingTransferPlanCount": 2,
   "unreviewedCount": 1,
   "transfers": [
     {
@@ -191,15 +191,21 @@
       "sequence": 9,
       "fromMunicipalityId": "01517",
       "toMunicipalityId": "01519",
-      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "reviewStatus": "unreviewed",
       "evidenceRequired": [
+        "official_municipality_identity",
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
         "date_or_season_operation",
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "Rebun Town",
+        "to": "Rishirifuji Town"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 10,

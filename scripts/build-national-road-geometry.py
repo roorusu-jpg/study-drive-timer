@@ -37,6 +37,8 @@ def is_tokyo_station_start_segment(prefecture_code, municipality_ids):
 
 
 EXPECTED_UNRESOLVED_MUNICIPALITY_IDS = {"01698", "01700", "13362"}
+REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS = ("13362", "13421")
+BLOCKED_ORDINARY_PUBLIC_ROUTE_MUNICIPALITY_IDS = ("01698", "01700")
 
 
 def validate_unresolved_municipalities(snapped_municipalities, unresolved_municipalities):
@@ -288,8 +290,8 @@ def build_order(source, matrix_dir):
         ],
         "prefectureBlocks": blocks,
         "islandTransferReview": build_island_transfer_review(blocks, by_id, unresolved_municipalities),
-        "requiredTransferVisitMunicipalityIds": ["13362", "13421"],
-        "blockedOrdinaryPublicRouteMunicipalityIds": ["01698", "01700"],
+        "requiredTransferVisitMunicipalityIds": list(REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS),
+        "blockedOrdinaryPublicRouteMunicipalityIds": list(BLOCKED_ORDINARY_PUBLIC_ROUTE_MUNICIPALITY_IDS),
         "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
             "Closed-loop itinerary starts at Tokyo Station, visits all 47 prefectures exactly once, places Tokyo last, and requires a final verified return to Tokyo Station.",

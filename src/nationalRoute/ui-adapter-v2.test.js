@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encodePolyline6 } from './polyline6.js';
 import { measurePolyline } from './engine.js';
-import { createDriveSessionV2, advanceDriveSessionV2, restDriveSessionV2 } from './session-v2.js';
+import { createDriveSessionV2, advanceDriveSessionV2, restDriveSessionV2, resumeDriveSessionV2 } from './session-v2.js';
 import { buildNationalRouteManifestV2 } from '../../scripts/build-national-route-manifest-v2.mjs';
 import { getNationalRouteUiModelV2, isNationalRouteTimingReadyV2 } from './ui-adapter-v2.js';
 
@@ -38,12 +38,13 @@ test('UI adapter exposes a ready route as map coordinates and timer state', () =
   assert.equal(model.routeCoordinates.length,3);
   assert.equal(model.completedMunicipalityCount,0);
   assert.equal(model.remainingDrivingSeconds,10800);
+  assert.equal(model.canStart,true);
   assert.equal(model.canResume,false);
 });
 
 test('UI adapter reflects progress and preserves route when resting', () => {
   const manifest=readyManifest();
-  let session=createDriveSessionV2(manifest,{driveLimitSeconds:60});
+  let session=resumeDriveSessionV2(createDriveSessionV2(manifest,{driveLimitSeconds:60}));
   session=advanceDriveSessionV2(session,manifest,{elapsedSeconds:60,travelledMeters:10});
   let model=getNationalRouteUiModelV2(session,manifest);
   assert.equal(model.restRequired,true);

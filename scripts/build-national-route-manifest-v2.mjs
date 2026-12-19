@@ -15,7 +15,7 @@ import { validateNationalRouteManifestV2 } from '../src/nationalRoute/manifest-v
  * - roadLegs [{fromMunicipalityId,toMunicipalityId,...}]
  * - roadConnectors [{id,fromNodeId,toNodeId,transport:'road',...}]
  * - transfers [{fromMunicipalityId,toMunicipalityId,departurePortNodeId,
- *               arrivalPortNodeId,toDepartureConnectorId,shipLeg,
+ *               arrivalPortNodeId,toDepartureConnectorId,shipLeg|shipLegs,
  *               fromArrivalConnectorId}]
  */
 export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount = 1727 } = {}) {

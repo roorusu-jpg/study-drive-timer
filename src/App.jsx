@@ -1038,6 +1038,9 @@ function App() {
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
   const nationalRouteTickRef = useRef(null);
+  const nationalRouteV2TimingReady = useMemo(()=>nationalRouteManifestStatus==='ready'&&Array.isArray(nationalRouteManifest?.legs)&&nationalRouteManifest.legs.length>0&&nationalRouteManifest.legs.every(leg=>leg.transport==='road'
+    ? Number.isFinite(leg.estimatedDurationSeconds)&&leg.estimatedDurationSeconds>0
+    : leg.transport==='ship'&&leg.geometryType==='schematic_port_chord'&&Number.isFinite(leg.scheduledDurationSeconds)&&leg.scheduledDurationSeconds>0),[nationalRouteManifestStatus,nationalRouteManifest]);
   const nationalRouteUiModelV2 = useMemo(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
     try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}
@@ -2291,12 +2294,13 @@ function App() {
               <span>休憩回数：{nationalRouteSessionV2.restCount} 回</span>
             </div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-              {nationalRouteSessionV2.status==='paused' && <button type="button" className="start-btn" onClick={()=>setNationalRouteSessionV2(current=>resumeDriveSessionV2(current))}>▶ 全国ルートを再開</button>}
+              {nationalRouteSessionV2.status==='paused' && <button type="button" className="start-btn" disabled={!nationalRouteV2TimingReady} onClick={()=>setNationalRouteSessionV2(current=>resumeDriveSessionV2(current))}>▶ 全国ルートを再開</button>}
               {nationalRouteSessionV2.status==='running' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>pauseDriveSessionV2(current))}>⏸ 一時停止</button>}
               {nationalRouteSessionV2.status==='rest_required' && <button type="button" className="start-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩してタイマーをリセット</button>}
               {nationalRouteSessionV2.status==='paused' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩（180分タイマーをリセット）</button>}
               {nationalRouteSessionV2.status==='completed' && <span style={{fontSize:13,color:'#86efac',fontWeight:700}}>全国ルート完走！</span>}
             </div>
+            {!nationalRouteV2TimingReady && <small style={{fontSize:11,color:'#fbbf24'}}>一部区間の所要時間データが不足しているため、全国走行はまだ開始できません。</small>}
             <small style={{fontSize:11,color:'#93a9bd'}}>道路は取得したルート所要時間、模式フェリーは公式時刻表の所要時間で進みます。ページ再読み込み後は安全のため一時停止状態になります。</small>
           </div>}
         </section>

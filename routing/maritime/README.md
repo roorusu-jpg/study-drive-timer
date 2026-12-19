@@ -2,11 +2,11 @@
 
 MOTION models the ship as a separate transport leg. The vehicle is not loaded onto a ship: the player changes to ship travel at the departure port, follows the published sea-route geometry, then resumes driving from the arrival port.
 
-## Nationwide route manifest v2 (design only)
+## Nationwide route manifest v2 (playback integrated; route data pending)
 
 The national route now has a terminal-based multimodal manifest contract in [ROUTE-MANIFEST-V2.md](./ROUTE-MANIFEST-V2.md). It separates municipality visit nodes from port nodes, so a crossing can be represented as road-to-port, ship port-to-port, and port-to-road legs without falsely treating a port as a municipality visit.
 
-This is a design contract only. The current `src/nationalRoute/engine.js` validator and `routing/valhalla/build-routed-legs.mjs` generator still use the v1 municipality-to-municipality shape. Do not pass a v2 manifest to those v1 tools. A dedicated v2 validator/playback migration is required before integration. Until all route gaps are verified and that migration is complete, the nationwide route remains disabled.
+The v2 validator, playback engine, session/timer layer, manifest loader, UI adapter, and MOTION screen integration are implemented in `src/nationalRoute/*-v2.js` and `src/App.jsx`. The older `src/nationalRoute/engine.js` and `routing/valhalla/build-routed-legs.mjs` remain v1-shaped; never pass a v2 manifest to those v1 tools. The UI accepts only a `status: ready` manifest with all 1,727 municipality visits, continuous road/ship legs, and zero unresolved transfers. No such complete manifest exists yet, so nationwide playback remains safely disabled.
 
 
 ## Data rules
@@ -26,7 +26,7 @@ The route engine validates the ship polyline and distance in the same way as a r
 
 For schematic legs, store the official published crossing duration separately as `scheduledDurationSeconds`. Playback/arrival timing must use that duration, not infer time from the straight-line length or a road speed. If the official source gives a range or seasonal timetable, record the selected timetable and its effective dates. If no reliable duration is published, leave the leg unresolved rather than inventing one. Keep `distanceMeters` equal to the measured schematic segment length and disclose that it is approximate; do not present it as the actual nautical distance.
 
-The isolated engine exposes `getSchematicFerryProgress(leg, elapsedSeconds)` for this timing rule. It advances linearly along the schematic chord by `elapsedSeconds / scheduledDurationSeconds`, clamps at arrival, and returns the distance-along-leg separately. The ordinary distance award remains based on the measured chord distance (1 km = 1 point), which is approximate for a schematic segment. This helper is covered by engine tests. It is not yet connected to the existing MOTION screen: the app currently keeps the national itinerary disabled until a validated route manifest exists, and no production UI timing behavior should be inferred from this helper alone.
+The v2 playback engine exposes `advanceShipTimeV2(state, manifest, elapsedSeconds)` for this timing rule. It advances linearly along the schematic chord by `elapsedSeconds / scheduledDurationSeconds`, clamps at arrival, and keeps the ship separate from the player's car. The ordinary distance award remains based on the measured chord distance (1 km = 1 point), which is approximate for a schematic segment. The v2 engine/session/UI integration is covered by tests; actual playback still remains disabled until the complete validated nationwide manifest exists.
 
 For a route input, use `explicitShipLegs` keyed by the exact ordered pair `FROM_ID->TO_ID`. Each entry must contain `shipRouteId`, `geometry` (an array of {lat,lon} points), `evidence`, and `sourceUrl`. For a verified operator/authoritative line, the builder encodes the reviewed geometry and measures its length. For the approved schematic exception, the geometry consists only of the verified departure and arrival port coordinates, with `geometryType: "schematic_port_chord"` and `scheduledDurationSeconds` recorded separately. A reported operator distance, if provided, is a cross-check only; it does not replace route geometry.
 

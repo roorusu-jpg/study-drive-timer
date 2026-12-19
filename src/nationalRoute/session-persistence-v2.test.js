@@ -16,8 +16,8 @@ function fixture() {
       {id:'visit:A',nodeType:'municipality_visit',municipalityId:'A',...visit}
     ],
     legs:[
-      {id:'out',fromNodeId:'TOKYO_STATION',toNodeId:'visit:A',transport:'road',geometry,distanceMeters:measurePolyline(geometry),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test'}},
-      {id:'back',fromNodeId:'visit:A',toNodeId:'TOKYO_STATION',transport:'road',geometry:back,distanceMeters:measurePolyline(back),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test'}}
+      {id:'out',fromNodeId:'TOKYO_STATION',toNodeId:'visit:A',transport:'road',geometry,distanceMeters:measurePolyline(geometry),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test',license:'test-license',licenseUrl:'https://example.test/license',attribution:'Test fixture',sourceUrl:'https://example.test/router',accessedOn:'2026-12-19'}},
+      {id:'back',fromNodeId:'visit:A',toNodeId:'TOKYO_STATION',transport:'road',geometry:back,distanceMeters:measurePolyline(back),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test',license:'test-license',licenseUrl:'https://example.test/license',attribution:'Test fixture',sourceUrl:'https://example.test/router',accessedOn:'2026-12-19'}}
     ]
   };
   const values=new Map();

@@ -165,3 +165,11 @@ test('uses ORS-derived road duration to move the car and keeps distance proporti
   assert.equal(session.routePlayback.legIndex, 1);
   assert.equal(session.routePlayback.elapsedOnLegSeconds, 0);
 });
+
+test('accepts omitted distance for timed road movement', () => {
+  const route = roadManifest();
+  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  session = advanceDriveSessionV2(session, route, { elapsedSeconds: 4 });
+  assert.equal(session.drivingSeconds, 4);
+  assert.ok(session.routePlayback.distanceAlongLegMeters > 0);
+});

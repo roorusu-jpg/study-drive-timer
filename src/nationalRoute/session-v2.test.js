@@ -146,6 +146,22 @@ test('schematic ferry uses official timetable time while the same rest clock adv
   assert.equal(snapshot.remainingDrivingSeconds, 145);
 });
 
+test('navigated ship geometry advances by official scheduled time',()=>{
+  const route = ferryManifest();
+  route.legs[1] = {
+    ...route.legs[1], geometryType:'navigated_route',
+    geometry:[{lat:34.7,lon:135.3},{lat:34.8,lon:135.4},{lat:34.9,lon:135.5}],
+    distanceMeters:30000, scheduledDurationSeconds:1800
+  };
+  let session=createDriveSessionV2(route,{driveLimitSeconds:2000});
+  const toPortMeters=measurePolyline([start,{lat:34.7,lon:135.3}]);
+  session=advanceDriveSessionV2(session,route,{elapsedSeconds:5,travelledMeters:toPortMeters});
+  assert.equal(session.routePlayback.transportMode,'ship');
+  session=advanceDriveSessionV2(session,route,{elapsedSeconds:900,travelledMeters:0});
+  assert.equal(session.routePlayback.elapsedOnLegSeconds,900);
+  assert.ok(Math.abs(session.routePlayback.distanceAlongLegMeters-15000)<0.1);
+});
+
 test('rejects negative elapsed time and mismatched route versions', () => {
   const route = roadManifest();
   const session = createDriveSessionV2(route);

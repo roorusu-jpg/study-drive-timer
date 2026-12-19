@@ -1536,3 +1536,38 @@ This is a municipality representative point only. It is **not** a verified passe
 - Explicit exclusions/caveats: Uno–Seto Port is not open to general passengers; Linear Jet is passenger-only; Shodoshima/Teshima passenger-ship sailings are distinct from vehicle-ferry sailings; Nankai Ferry is operating a reduced schedule and has published a possible 2028 withdrawal policy.
 - Still not approved: exact terminal coordinates, road-to-port connectors, chosen sailing/direction/date, official scheduled duration for every selected leg, and licensed sea-path geometry (or a separately approved schematic port chord with the official duration).
 - No ferry geometry, schematic chord, or playable manifest leg was added by this review.
+
+
+## Seventh official-source review: Tokyo island municipality and Ogasawara (2026-12-19)
+
+### Toshima Village (municipality code 13362)
+
+- Tokyo Metropolitan Government's UMISORA portal lists Tokai Kisen passenger ship/jetship services from Tokyo Takeshiba to Toshima, and also lists Shinshin Kisen services from Shimoda to Toshima. The portal is a current operator-directory source; select and verify the exact operator, direction, terminal, and sailing date before creating a manifest leg: https://www.islandaccess.metro.tokyo.lg.jp/en/
+- The Tokyo Metropolitan Government Toshima access page reports a shortest travel time of about 2 hours 25 minutes by high-speed jetship and 7 hours 35 minutes by large overnight passenger ship from Tokyo Takeshiba: https://www.islandaccess.metro.tokyo.lg.jp/en/island/toshima/
+- These are passenger services. Do not imply that the player's car is carried aboard. For the game, the user-approved schematic port-to-port ship leg may be considered only after exact terminal coordinates and an official scheduled duration for the selected sailing are captured. The generic shortest-time summary is not a date-specific sailing record.
+- Toshima must remain an explicit municipality visit even though it has no road snap. It must not be silently omitted or falsely assigned a road leg.
+- No ship geometry, schematic chord, port node, or playable manifest leg was approved by this review.
+
+### Ogasawara Village (municipality code 13421)
+
+- Ogasawara Kaiun's official FAQ describes the Tokyo–Chichijima voyage as approximately 1,000 km and about 25.5 hours, with possible longer duration in poor ocean conditions: https://www.ogasawarakaiun.co.jp/english/faq/
+- The operator's sailing schedule publishes date-specific Tokyo–Chichijima departures and returns; the exact operating date must be selected rather than assuming a daily service: https://www.ogasawarakaiun.co.jp/english/service/index.html
+- The operator and Ogasawara Village Tourism Association identify Takeshiba/Tokyo and Futami/Chichijima as the public ship connection. The islands have no airport and are reached by ship: https://www.ogasawaramura.com/en/go/
+- Chichijima–Hahajima is a separate service operated by Izu Shoto Kaihatsu Corporation, with a published sailing time of about two hours and a date-specific timetable: https://www.izu-syotou.jp/route02/index_e.html
+- Keep Tokyo–Chichijima and Chichijima–Hahajima as distinct ship legs. Do not treat the Ogasawara Maru's route-map waypoints as intermediate port calls unless the operator's selected sailing explicitly confirms a stop.
+- The long-distance Tokyo–Chichijima route is a scheduled passenger liner, not evidence that the player's car is transported. A game-mode schematic chord may be considered only with exact terminals, date-specific scheduled duration, and the already-approved approximate-distance labeling.
+- No ship geometry, schematic chord, port node, or playable manifest leg was approved by this review.
+
+### Etorofu Island: Rubetsu Village (01698) and Shibetoro Village (01700)
+
+- The two historical municipality codes refer to Rubetsu and Shibetoro on Etorofu Island. The Northern Territories Issue Association describes the former municipal divisions on Etorofu and notes that regular travel by ship or plane is not available; its page on exchange programs says visits have required chartered vessels rather than scheduled public services: https://www.hoppou.go.jp/problem-info/kyozai/about-exchange-business.html
+- Japan's Ministry of Foreign Affairs describes the Northern Territories as under Russian occupation and states the Japanese government's request that Japanese nationals refrain from entering until the territorial issue is resolved: https://www.mofa.go.jp/mofaj/area/hoppo/hoppo.html
+- These two records must remain in the national source/unresolved municipality data for completeness, but must not be assigned invented road or scheduled ferry legs, or treated as ordinary public-route destinations. Keep them explicitly blocked from playable routing pending a lawful, officially supported transport and policy basis.
+- This is a route-data limitation, not a deletion of the municipalities from the historical/statistical source.
+
+### Review decision
+
+- Supported public-service candidates for further evidence capture: Takeshiba–Toshima (Tokai Kisen) and Takeshiba–Chichijima (Ogasawara Kaiun); Chichijima–Hahajima is a separate optional island-to-island service.
+- Explicitly blocked from ordinary public-route routing: Rubetsu (01698) and Shibetoro (01700), because no regular public transport service is established and government travel guidance applies.
+- Still not approved: exact terminal coordinates, road-to-port connectors, selected sailing/date, date-specific official scheduled durations, licensed sea-path geometry, or a final transfer manifest.
+- No ferry geometry, schematic chord, or playable manifest leg was added by this review.

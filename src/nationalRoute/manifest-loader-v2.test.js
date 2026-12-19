@@ -68,7 +68,7 @@ test('rejects research-only drafts without making them playable', async () => {
 
 test('rejects manifests that do not cover the expected national municipality count', async () => {
   const loader = createNationalRouteManifestLoaderV2({
-    expectedMunicipalityCount: 1725,
+    expectedMunicipalityCount: 1724,
     fetchImpl: async () => response(readyManifest())
   });
   await assert.rejects(loader.load(), /市区町村数が不足/);

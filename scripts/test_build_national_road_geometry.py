@@ -115,6 +115,7 @@ class NationalRouteTests(unittest.TestCase):
         records = [{
             "componentSize": 5,
             "startMunicipalityId": "01001",
+            "matrixRoadDistanceMeters": 12345.0,
             "municipalityIds": ["01001", "01516", "01517", "01519", "01518"]
         }]
         ordered = m.apply_hokkaido_visit_order(records)
@@ -123,6 +124,7 @@ class NationalRouteTests(unittest.TestCase):
             [["01001", "01516"], ["01517"], ["01519", "01518"]]
         )
         self.assertEqual([r["componentSize"] for r in ordered], [2, 1, 2])
+        self.assertIsNone(ordered[0]["matrixRoadDistanceMeters"])
 
     def test_hokkaido_order_rejects_missing_or_duplicate_itinerary_municipalities(self):
         with self.assertRaisesRegex(ValueError, "missing"):

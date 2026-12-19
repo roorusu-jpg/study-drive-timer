@@ -55,13 +55,13 @@ function fixture() {
     legs: [
       {
         id: 'road-1', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
-        transport: 'road', geometryPolyline6: encodePolyline6(roadA),
+        transport: 'road', geometryPolyline6: encodePolyline6(roadA), estimatedDurationSeconds: 10,
         distanceMeters: measurePolyline(roadA),
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       },
       {
         id: 'road-2', fromNodeId: 'visit:A', toNodeId: 'port:A',
-        transport: 'road', geometry: roadVisitAToPortA, distanceMeters: measurePolyline(roadVisitAToPortA),
+        transport: 'road', geometry: roadVisitAToPortA, distanceMeters: measurePolyline(roadVisitAToPortA), estimatedDurationSeconds: 10,
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       },
       {
@@ -79,12 +79,12 @@ function fixture() {
       },
       {
         id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
-        transport: 'road', geometry: roadPortBToVisitB, distanceMeters: measurePolyline(roadPortBToVisitB),
+        transport: 'road', geometry: roadPortBToVisitB, distanceMeters: measurePolyline(roadPortBToVisitB), estimatedDurationSeconds: 10,
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       },
       {
         id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION',
-        transport: 'road', geometry: roadVisitBToStart, distanceMeters: measurePolyline(roadVisitBToStart),
+        transport: 'road', geometry: roadVisitBToStart, distanceMeters: measurePolyline(roadVisitBToStart), estimatedDurationSeconds: 10,
         source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
       }
     ]
@@ -203,6 +203,12 @@ test('rejects a service period whose end date precedes its start date', () => {
   assert.throws(() => validateNationalRouteManifestV2(manifest), /港・運航・出典情報/);
 });
 
+
+test('rejects road legs without a positive estimated duration', () => {
+  const manifest = fixture();
+  delete manifest.legs[0].estimatedDurationSeconds;
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /推定所要時間/);
+});
 
 test('rejects road legs with an unknown road graph version', () => {
   const manifest = fixture();

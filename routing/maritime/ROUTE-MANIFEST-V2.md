@@ -164,7 +164,7 @@ Every ship leg must explicitly include `gameVehicleMode:"ship_mode_not_loaded_ab
 - Each encoded geometry must begin and end within 1,500 m of its declared graph nodes; tighter limits can be applied to ship terminals after source-specific review.
 - Every road leg must pass the road-only geometry and endpoint checks.
 - Every ship leg must pass the operator/terminal/timetable/geometry/license checks above.
-- A disconnected edge is an unresolved transfer, not a guessed ferry. The route remains disabled until there are no unresolved transfers and all 1,727 municipalities are visited.
+- A disconnected edge is an unresolved transfer, not a guessed ferry. The route remains disabled until there are no unresolved transfers and all 1,725 included municipalities (01698 and 01700 explicitly excluded) are visited.
 - The final route must return to Tokyo Station.
 - The manifest must retain source versions, build date, attribution, and a validation report.
 

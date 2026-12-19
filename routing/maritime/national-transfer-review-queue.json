@@ -22,7 +22,7 @@
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 11,
+  "unreviewedCount": 10,
   "transfers": [
     {
       "sequence": 1,
@@ -942,7 +942,7 @@
       "sequence": 47,
       "fromMunicipalityId": "01518",
       "toMunicipalityId": "05327",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -955,7 +955,18 @@
         "from": "北海道利尻町",
         "to": "秋田県上小阿仁村"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "municipalityIdentity": "利尻町 → 秋田県上小阿仁村",
+        "reviewSummary": "Not a direct ferry. The Hokkaido island transfer plan already documents the return leg Oshidomari Port (Rishiri) → Wakkanai Port by Heart Land Ferry (about 100 minutes, date-specific timetable required). From Wakkanai, continue by real road-only geometry through the mainland route to Kamikoani Village. The sea leg is supported as a service pattern only; terminal coordinates, reusable geometry, and mainland road connector remain pending.",
+        "evidenceUrls": [
+          "https://heartlandferry.jp/english/",
+          "https://heartlandferry.jp/timetable/time1/"
+        ],
+        "evidenceScope": "official 2026 operator timetable/service pattern; no ship geometry or coordinate reuse permission",
+        "routePlanRef": "routing/maritime/island-transfer-plan.json#rebun-rishiri",
+        "playable": false
+      }
     },
     {
       "sequence": 48,
@@ -1493,9 +1504,9 @@
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-20",
-    "matchedReviewedPairs": 60,
-    "newlyAnnotatedUnreviewedPairs": 59,
-    "remainingUnreviewedPairs": 11,
+    "matchedReviewedPairs": 61,
+    "newlyAnnotatedUnreviewedPairs": 60,
+    "remainingUnreviewedPairs": 10,
     "preplannedPairs": 5,
     "totalPairsWithoutLedgerAnnotation": 15,
     "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."

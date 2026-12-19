@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryVersion": "japan-national-terminals-research-2026-12-19",
+  "registryVersion": "japan-national-terminals-research-2026-12-19-v2",
   "status": "research_only",
   "coordinatePolicy": "座標候補は事業者GTFS stops.txt、再利用条件が明示された公的港湾資料、または正確な港湾・ferry_terminal地物として確認できるOpenStreetMapデータから取得する。OSM由来データはODbL-1.0とOpenStreetMap contributorsの帰属表示を記録する。地名・湾・自治体代表点や一般地図検索の座標は港座標に使わない。港湾ポリゴンの重心は岸壁・乗船口と一致するとは限らないため、道路接続・乗船地点が確認できるまでneeds_coordinate_reviewに留める。",
   "terminals": [
@@ -449,12 +449,12 @@
     {
       "id": "oshidomari-port",
       "name": "鴛泊港",
-      "municipalityId": "01518",
+      "municipalityId": "01519",
       "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
       "status": "candidate",
       "coordinate": null,
       "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "notes": "鴛泊港は利尻富士町（01519）側の港。正確な岸壁、座標、再利用条件、道路接続の確認まではcandidateのまま保持する。"
     },
     {
       "id": "esashi-port",
@@ -485,6 +485,16 @@
       "coordinate": null,
       "coordinateEvidence": null,
       "notes": "小笠原海運の小笠原丸の旅客船到着港候補。ゲーム内はship_mode_not_loaded_aboardとし、車両積載を前提にしない。正確な岸壁・座標・再利用ライセンス・選択便の運航期間を確認するまで未承認。"
+    },
+    {
+      "id": "kutsugata-port",
+      "name": "沓形港",
+      "municipalityId": "01518",
+      "operatorEvidenceUrl": "https://heartlandferry.jp/english/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "利尻町（01518）側の港候補。Heart Land Ferryの2026年時刻表に沓形—香深の季節便が掲載される。正確な岸壁・座標・再利用条件・道路接続の確認までは未承認。"
     }
   ],
   "limitations": [

@@ -376,7 +376,59 @@
           "license": "operator timetable facts; no geometry reuse",
           "notes": "Japanese official timetable; includes route-specific seasonal timetable and inter-island route."
         }
-      ]
+      ],
+      "terminalEvidence": {
+        "status": "terminal_names_and_address_references_collected_coordinates_pending",
+        "coordinatePolicy": "Do not treat an address, locality, map pin, municipality centroid, or cruise berth diagram as an exact passenger-terminal coordinate. Obtain and verify the actual Heart Land Ferry passenger terminal entrance/boarding point before routing.",
+        "terminals": [
+          {
+            "id": "wakkanai-port",
+            "name": "稚内フェリーターミナル",
+            "address": "北海道稚内市開運2丁目7-1",
+            "addressEvidenceUrl": "https://willer-travel.com/en/ferry/terminal/69/t48/",
+            "operatorEvidenceUrl": "https://heartlandferry.jp/english/",
+            "coordinate": null,
+            "coordinateStatus": "pending_exact_passenger_terminal_point"
+          },
+          {
+            "id": "kafuka-port",
+            "name": "香深港フェリーターミナル",
+            "address": "北海道礼文郡礼文町香深",
+            "addressEvidenceUrl": "https://willer-travel.com/en/ferry/terminal/69/t50/",
+            "operatorMapEvidenceUrl": "https://inspection.heartlandferry.jp/files/rebun_book_english.pdf",
+            "coordinate": null,
+            "coordinateStatus": "pending_exact_passenger_terminal_point"
+          },
+          {
+            "id": "oshidomari-port",
+            "name": "鴛泊港フェリーターミナル",
+            "address": "北海道利尻郡利尻富士町鴛泊字港町235",
+            "addressEvidenceUrl": "https://willer-travel.com/en/ferry/terminal/69/t49/",
+            "operatorEvidenceUrl": "https://heartlandferry.jp/english/",
+            "coordinate": null,
+            "coordinateStatus": "pending_exact_passenger_terminal_point"
+          },
+          {
+            "id": "kutsugata-port",
+            "name": "沓形港",
+            "address": "北海道利尻郡利尻町沓形字緑町14番地1",
+            "addressEvidenceUrl": "https://www.mlit.go.jp/kankocho/cruise/jp/jp/pfs/pfs/area/area-pdf/01/01_11_01_kutsugata.pdf",
+            "coordinate": null,
+            "coordinateStatus": "pending_exact_passenger_terminal_point",
+            "note": "国土交通省の港湾施設資料は港名・住所・岸壁情報を示すが、旅客フェリー乗降地点の正確な座標を確定するものではない。"
+          }
+        ],
+        "additionalEvidence": [
+          {
+            "url": "https://www.mlit.go.jp/kankocho/cruise/detail/003/index.html",
+            "supports": "稚内港の港湾区域・所在地情報。フェリーターミナル入口の座標ではない。"
+          },
+          {
+            "url": "https://www.mlit.go.jp/kankocho/cruise/jp/jp/pfs/pfs/area/area-pdf/01/01_11_01_kutsugata.pdf",
+            "supports": "沓形港の住所と新港第4岸壁の施設情報。旅客ターミナルの正確な座標ではない。"
+          }
+        ]
+      }
     }
   ]
 }

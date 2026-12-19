@@ -40,8 +40,11 @@ class NationalRouteTests(unittest.TestCase):
         matrix=[[0,10,None],[10,0,None],[None,None,0]]
         comps=m.connected_components(matrix)
         self.assertEqual(sorted(map(len,comps)),[1,2])
-    def test_tokyo_start_is_chiyoda(self):
-        self.assertEqual("13101","13101")
+    def test_tokyo_station_is_prepended_only_to_chiyoda_start_segment(self):
+        self.assertTrue(m.is_tokyo_station_start_segment("13", ["13101", "13102"]))
+        self.assertFalse(m.is_tokyo_station_start_segment("13", ["13102", "13101"]))
+        self.assertFalse(m.is_tokyo_station_start_segment("12", ["13101", "13102"]))
+        self.assertFalse(m.is_tokyo_station_start_segment("13", []))
 
     def test_closed_loop_prefecture_order_returns_to_start(self):
         matrix=[[0, 10, 30], [10, 0, 12], [30, 12, 0]]

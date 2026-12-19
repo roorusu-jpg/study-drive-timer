@@ -4,7 +4,7 @@ import { encodePolyline6 } from './polyline6.js';
 import { measurePolyline } from './engine.js';
 import { createDriveSessionV2, advanceDriveSessionV2, restDriveSessionV2 } from './session-v2.js';
 import { buildNationalRouteManifestV2 } from '../../scripts/build-national-route-manifest-v2.mjs';
-import { getNationalRouteUiModelV2 } from './ui-adapter-v2.js';
+import { getNationalRouteUiModelV2, isNationalRouteTimingReadyV2 } from './ui-adapter-v2.js';
 
 const start = {id:'TOKYO_STATION',name:'東京駅',lat:35.6812,lon:139.7671};
 const visit = {id:'13101',name:'千代田区',lat:35.682,lon:139.768};
@@ -62,4 +62,15 @@ test('UI adapter refuses research-only manifests', () => {
   manifest.status='research_only';
   const session={routeVersion:manifest.routeVersion,routePlayback:{completedMunicipalityIds:[]}};
   assert.throws(()=>getNationalRouteUiModelV2(session,manifest),/未完成/);
+});
+
+
+test('timing readiness accepts road legs and both verified ferry geometry types', () => {
+  const manifest=readyManifest();
+  assert.equal(isNationalRouteTimingReadyV2(manifest),true);
+  const ferry={transport:'ship',geometryType:'navigated_route',scheduledDurationSeconds:3600};
+  assert.equal(isNationalRouteTimingReadyV2({...manifest,legs:[...manifest.legs,ferry]}),true);
+  assert.equal(isNationalRouteTimingReadyV2({...manifest,legs:[...manifest.legs,{...ferry,geometryType:'schematic_port_chord'}]}),true);
+  assert.equal(isNationalRouteTimingReadyV2({...manifest,legs:[...manifest.legs,{...ferry,scheduledDurationSeconds:0}]}),false);
+  assert.equal(isNationalRouteTimingReadyV2({...manifest,legs:[...manifest.legs,{...ferry,geometryType:'invented_line'}]}),false);
 });

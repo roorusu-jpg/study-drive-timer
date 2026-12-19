@@ -28,7 +28,7 @@
       "sequence": 1,
       "fromMunicipalityId": "01361",
       "toMunicipalityId": "01367",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -36,13 +36,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Scheduled ship candidate.",
+        "reviewSummary": "Scheduled ship candidate. Heart Land Ferry publishes the Esashi–Okushiri timetable; December 1–31 sailing is listed 13:00–15:20. Verify exact terminal coordinates and road access.",
+        "municipalityIdentity": "Esashi Town → Okushiri Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 2,
       "fromMunicipalityId": "01367",
       "toMunicipalityId": "01362",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -50,13 +56,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Not a direct service.",
+        "reviewSummary": "Not a direct service. Return from Okushiri to Esashi Port, then use roads to Kaminokuni; do not add a sea chord.",
+        "municipalityIdentity": "Okushiri Town → Kaminokuni Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 3,
       "fromMunicipalityId": "15342",
       "toMunicipalityId": "15224",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -64,13 +76,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. Sado Kisen uses Niigata Port or Naoetsu Port; no Yahiko–Sado direct ferry is established.",
+        "municipalityIdentity": "Yahiko Village → Sado City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 4,
       "fromMunicipalityId": "15224",
       "toMunicipalityId": "15307",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -78,13 +96,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Port-jurisdiction mismatch.",
+        "reviewSummary": "Port-jurisdiction mismatch. The Sado ferry arrives at Niigata Port in Niigata City, not Seiro Town. Replace the municipality-center edge with the verified Niigata terminal and a road leg.",
+        "municipalityIdentity": "Sado City → Seiro Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 5,
       "fromMunicipalityId": "15307",
       "toMunicipalityId": "15586",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -92,13 +116,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. Awashima Line departs Iwafune Port in Murakami City; Seiro is not the ferry terminal.",
+        "municipalityIdentity": "Seiro Town → Awashimaura Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 6,
       "fromMunicipalityId": "15586",
       "toMunicipalityId": "15212",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -106,13 +136,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. Awashima Line connects Awashima and Iwafune Port (Murakami). Verify current operating dates, exact berth coordinates and timetable duration.",
+        "municipalityIdentity": "Awashimaura Village → Murakami City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 7,
       "fromMunicipalityId": "32201",
       "toMunicipalityId": "32527",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -120,13 +156,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Port-access correction and scheduled-service candidate.",
+        "reviewSummary": "Port-access correction and scheduled-service candidate. Drive to a verified mainland terminal, then use the Oki Kisen sailing that actually calls at Kurii Port. The 2026-12-18 Sakaiminato sailing lists Kurii as a call; do not use a Matsue-centroid-to-Chibu-centroid chord.",
+        "municipalityIdentity": "Matsue City → Chibu Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 8,
       "fromMunicipalityId": "32527",
       "toMunicipalityId": "32526",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -134,13 +176,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported inter-island service candidate.",
+        "reviewSummary": "Supported inter-island service candidate. Use Kurii Port → Beppu Port via the current Isokaze/Ferry Dozen schedule or a selected Oki Kisen sailing that serves both terminals. Confirm the chosen date, direction, and exact departure/arrival times.",
+        "municipalityIdentity": "Chibu Village → Nishinoshima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 9,
       "fromMunicipalityId": "32526",
       "toMunicipalityId": "32525",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -148,13 +196,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported inter-island service candidate.",
+        "reviewSummary": "Supported inter-island service candidate. Use Beppu Port → Hishiura Port on the current inter-island service; do not assume a direct municipal-center connection.",
+        "municipalityIdentity": "Nishinoshima Town → Ama Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 10,
       "fromMunicipalityId": "32525",
       "toMunicipalityId": "32206",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -162,13 +216,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Mainland-return correction.",
+        "reviewSummary": "Mainland-return correction. Return from Hishiura via a published Oki Kisen port call (or a verified connection through Beppu/Kurii) to Shichirui or Sakaiminato, then continue by road. There is no direct Hishiura–Yasugi sailing.",
+        "municipalityIdentity": "Ama Town → Yasugi City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 11,
       "fromMunicipalityId": "34203",
       "toMunicipalityId": "34431",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -176,13 +236,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Scheduled ferry connection supported.",
+        "reviewSummary": "Scheduled ferry connection supported. Sanyo Shosen's official timetable connects Takehara Port with Tarumi Port and Shiraizu Port on Osakikamijima, with frequent daily sailings and crossing times of approximately 20–25 minutes. Choose the correct island terminal for the municipality visit and road connector. Source: https://sanyo-shosen.jp/time.html .",
+        "municipalityIdentity": "Takehara City → Osakikamijima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 12,
       "fromMunicipalityId": "37206",
       "toMunicipalityId": "37322",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -190,13 +256,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Hub/road transfer required.",
+        "reviewSummary": "Hub/road transfer required. Tonosho is served from Takamatsu and several Honshu ports; no direct Sanuki–Tonosho sailing is established by the reviewed official route list. Reach the actual departure port by road.",
+        "municipalityIdentity": "Sanuki City → Tonosho Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 13,
       "fromMunicipalityId": "37324",
       "toMunicipalityId": "37364",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -204,13 +276,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct service established in reviewed sources.",
+        "reviewSummary": "No direct service established in reviewed sources. Shodoshima's official access guide lists Takamatsu, Himeji, Shin-Okayama, Uno and Kobe routes; Naoshima's official guide lists Uno/Takamatsu routes. The itinerary should connect through a verified common mainland hub, not draw an island-to-island chord.",
+        "municipalityIdentity": "Shodoshima Town → Naoshima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 14,
       "fromMunicipalityId": "38202",
       "toMunicipalityId": "38356",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -218,13 +296,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Ferry candidate; exact port pair unresolved.",
+        "reviewSummary": "Ferry candidate; exact port pair unresolved. The municipality pair is geographically plausible, but Kamijima has multiple island terminals. Need the operator's current Imabari–Kamijima port sequence and terminal coordinates before accepting.",
+        "municipalityIdentity": "Imabari City → Kamijima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 15,
       "fromMunicipalityId": "42208",
       "toMunicipalityId": "42210",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -232,13 +316,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct service established.",
+        "reviewSummary": "No direct service established. Iki's published access routes are via Hakata/Karatsu; the route builder must not draw a Matsuura–Iki chord.",
+        "municipalityIdentity": "Matsuura City → Iki City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 16,
       "fromMunicipalityId": "42210",
       "toMunicipalityId": "42383",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -246,13 +336,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct service established.",
+        "reviewSummary": "No direct service established. Iki and Ojika are served by different port networks; no direct scheduled sailing appears in the reviewed route lists.",
+        "municipalityIdentity": "Iki City → Ojika Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 17,
       "fromMunicipalityId": "42383",
       "toMunicipalityId": "42411",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -260,13 +356,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Potential service candidate, exact route not yet validated.",
+        "reviewSummary": "Potential service candidate, exact route not yet validated. Sasebo–Kamigoto schedules include Ojika and Kamigoto-area ports, but the exact direction, call sequence and terminal pair need operator timetable confirmation.",
+        "municipalityIdentity": "Ojika Town → Shinkamigoto Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 18,
       "fromMunicipalityId": "42411",
       "toMunicipalityId": "42211",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -274,13 +376,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Service-network candidate.",
+        "reviewSummary": "Service-network candidate. Official Goto timetable information lists Kamigoto–Naru–Fukue routes; exact port-to-port sequence and current sailing day still need confirmation.",
+        "municipalityIdentity": "Shinkamigoto Town → Goto City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 19,
       "fromMunicipalityId": "44209",
       "toMunicipalityId": "44322",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -288,13 +396,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Port-access correction.",
+        "reviewSummary": "Port-access correction. This is not a direct ferry from Bungotakada. Use road geometry to Imi Port (Kunisaki), then the Himeshima Village ferry to Himeshima Port.",
+        "municipalityIdentity": "Bungotakada City → Himeshima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 20,
       "fromMunicipalityId": "46505",
       "toMunicipalityId": "46502",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -302,13 +416,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. Yakushima–Tanegashima service is listed by Yakushima Town and the Kagoshima travel guide. The exact sailing may call at different ports; use the current timetable.",
+        "municipalityIdentity": "Yakushima Town → Minamitane Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 21,
       "fromMunicipalityId": "46213",
       "toMunicipalityId": "46220",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -316,13 +436,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. No direct ferry service between these municipalities is established.",
+        "municipalityIdentity": "Nishinoomote City → Minamisatsuma City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 22,
       "fromMunicipalityId": "46201",
       "toMunicipalityId": "46304",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -330,13 +456,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. The official Kagoshima route list gives the Toshima route from Kagoshima via Kuchinoshima, Nakanoshima, Suwanosejima, Tairajima, Akusekijima, Kodakarajima and Takarajima. The actual terminal is Kagoshima Main Port South Pier, not the city representative point.",
+        "municipalityIdentity": "Kagoshima City → Toshima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 23,
       "fromMunicipalityId": "46304",
       "toMunicipalityId": "46303",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -344,13 +476,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Separate route systems / no direct leg established.",
+        "reviewSummary": "Separate route systems / no direct leg established. Kagoshima Prefecture lists the Mishima route (Takeshima–Iojima–Kuroshima) separately from the Toshima route. Return to Kagoshima and use the correct route unless an operator confirms a through sailing.",
+        "municipalityIdentity": "Toshima Village → Mishima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 24,
       "fromMunicipalityId": "46303",
       "toMunicipalityId": "46529",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -358,13 +496,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. No direct service established in the reviewed operator/official route list.",
+        "municipalityIdentity": "Mishima Village → Kikai Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 25,
       "fromMunicipalityId": "46529",
       "toMunicipalityId": "46222",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -372,13 +516,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. Amami Kaiun's Kikai route includes Kikaijima (Wan Port) and Naze Port on Amami Oshima. Verify current sailing days and direction.",
+        "municipalityIdentity": "Kikai Town → Amami City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 26,
       "fromMunicipalityId": "46525",
       "toMunicipalityId": "46531",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -386,13 +536,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct service established.",
+        "reviewSummary": "No direct service established. These are different Amami islands; do not assume a direct crossing.",
+        "municipalityIdentity": "Setouchi Town → Amagi Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 27,
       "fromMunicipalityId": "46532",
       "toMunicipalityId": "46533",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -400,13 +556,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Potential route-order/port issue.",
+        "reviewSummary": "Potential route-order/port issue. The Kagoshima route's scheduled ports include Tokunoshima (Kametoku) and Okinoerabu (Wadomari), but Isen is not the named terminal municipality for Kametoku Port. This pair must be rebuilt using exact port jurisdictions rather than municipality centers.",
+        "municipalityIdentity": "Isen Town → Wadomari Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 28,
       "fromMunicipalityId": "47353",
       "toMunicipalityId": "47208",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -414,13 +576,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Not a direct ferry leg.",
+        "reviewSummary": "Not a direct ferry leg. Tokashiki ferries use Tomari Port in Naha; the road-side endpoint should be the correct Naha terminal, not Urasoe's municipal representative point.",
+        "municipalityIdentity": "Tokashiki Village → Urasoe City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 29,
       "fromMunicipalityId": "47311",
       "toMunicipalityId": "47315",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -428,13 +596,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. Ie Island service departs Motobu Port; Onna is not the mainland terminal.",
+        "municipalityIdentity": "Onna Village → Ie Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 30,
       "fromMunicipalityId": "47315",
       "toMunicipalityId": "47308",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -442,13 +616,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. Ie Village's ferry connects Ie Port and Motobu Port. Validate the correct port endpoints and current timetable.",
+        "municipalityIdentity": "Ie Village → Motobu Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 31,
       "fromMunicipalityId": "47212",
       "toMunicipalityId": "47354",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -456,13 +636,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Port-access correction required.",
+        "reviewSummary": "Port-access correction required. Zamami service departs Tomari Port in Naha; this is not a direct sailing from Tomigusuku.",
+        "municipalityIdentity": "Tomigusuku City → Zamami Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 32,
       "fromMunicipalityId": "47354",
       "toMunicipalityId": "47355",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -470,13 +656,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. Both have Naha-area services, but the sources do not show a regular direct island-to-island sailing; return to the appropriate Naha terminal before continuing.",
+        "municipalityIdentity": "Zamami Village → Aguni Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 33,
       "fromMunicipalityId": "47355",
       "toMunicipalityId": "47358",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -484,13 +676,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. These are separate Naha-area and Daito routes; do not draw a chord between them.",
+        "municipalityIdentity": "Aguni Village → Kitadaito Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 34,
       "fromMunicipalityId": "13209",
       "toMunicipalityId": "13364",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -498,13 +696,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Mainland port access plus scheduled passenger ship.",
+        "reviewSummary": "Mainland port access plus scheduled passenger ship. Road-only route from the Machida visit point to Takeshiba Passenger Ship Terminal; then use a date-valid Tokai Kisen or Shinshin Kisen service calling at Kozushima. The road route does not end at the Kozushima centroid; the ship terminates at the operator's actual Kozushima berth.",
+        "municipalityIdentity": "Machida City → Kozushima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 35,
       "fromMunicipalityId": "13364",
       "toMunicipalityId": "13363",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -512,13 +716,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Scheduled island-chain service supported.",
+        "reviewSummary": "Scheduled island-chain service supported. Tokai Kisen's winter timetable includes Kozushima → Shikinejima → Niijima on the applicable day-code service. The published sample is Kozushima 12:50, Shikinejima 13:15/13:20, Niijima 13:30/13:35. Validate the service-day calendar and terminal berth before use.",
+        "municipalityIdentity": "Kozushima Village → Niijima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 36,
       "fromMunicipalityId": "13361",
       "toMunicipalityId": "13381",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -526,13 +736,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct scheduled Tokai Kisen island-to-island service established in the reviewed winter timetable.",
+        "reviewSummary": "No direct scheduled Tokai Kisen island-to-island service established in the reviewed winter timetable. Return from Oshima to Takeshiba or another verified mainland terminal on a date-valid service, use road geometry across the mainland to the Takeshiba departure terminal, then board the Tokyo–Miyakejima large passenger ship. Do not draw a direct Oshima–Miyake sea chord.",
+        "municipalityIdentity": "Oshima Town → Miyake Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 37,
       "fromMunicipalityId": "13381",
       "toMunicipalityId": "13382",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -540,13 +756,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Daily through-route call supported.",
+        "reviewSummary": "Daily through-route call supported. The winter large passenger ship calls Miyakejima 05:00/05:10 then Mikurashima 06:00/06:05. Use the actual ports and daily service calendar.",
+        "municipalityIdentity": "Miyake Village → Mikurajima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 38,
       "fromMunicipalityId": "13382",
       "toMunicipalityId": "13401",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -554,13 +776,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Daily through-route call supported.",
+        "reviewSummary": "Daily through-route call supported. The same winter service calls Mikurashima 06:00/06:05 and Hachijojima 08:55. Reverse service calls Hachijojima 09:40 and Mikurashima 12:35/12:40.",
+        "municipalityIdentity": "Mikurajima Village → Hachijo Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 39,
       "fromMunicipalityId": "13401",
       "toMunicipalityId": "13402",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -568,7 +796,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Separate small passenger-ship operator.",
+        "reviewSummary": "Separate small passenger-ship operator. UMISORA identifies Izu Shoto Kaihatsu as the operator for Hachijojima–Aogashima. Tokai Kisen explicitly directs passengers to contact Izu Shoto Kaihatsu for its schedule; no fixed daily sailing time is inferred here. Select a date-valid service directly from the operator before adding the leg.",
+        "municipalityIdentity": "Hachijo Town → Aogashima Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 40,
@@ -644,7 +878,7 @@
       "sequence": 45,
       "fromMunicipalityId": "01516",
       "toMunicipalityId": "01517",
-      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -652,7 +886,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Port-access correction.",
+        "reviewSummary": "Port-access correction. Road from Toyotomi to Wakkanai Port, then ship Wakkanai→Kafuka (Rebun). Do not draw a direct municipality-centroid chord.",
+        "municipalityIdentity": "Toyotomi Town → Rebun Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 46,
@@ -686,7 +926,7 @@
       "sequence": 48,
       "fromMunicipalityId": "32505",
       "toMunicipalityId": "32528",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -694,7 +934,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Mainland-to-Oki port access.",
+        "reviewSummary": "Mainland-to-Oki port access. Drive from Yoshika to Shichirui Port or Sakaiminato Port, then use the date-valid Oki Kisen sailing to Saigo Port. Do not draw a direct Yoshika-centroid-to-island chord.",
+        "municipalityIdentity": "Yoshika Town → Okinoshima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 49,
@@ -728,7 +974,7 @@
       "sequence": 51,
       "fromMunicipalityId": "33204",
       "toMunicipalityId": "33211",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -736,7 +982,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Road-only routing failure, not a ferry.",
+        "reviewSummary": "Road-only routing failure, not a ferry. Both are mainland municipalities. The failed ORS edge must be retried with road-only geometry/waypoints; do not create a sea link.",
+        "municipalityIdentity": "Tamano City → Bizen City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 52,
@@ -784,7 +1036,7 @@
       "sequence": 55,
       "fromMunicipalityId": "42211",
       "toMunicipalityId": "42209",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -792,7 +1044,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct service established.",
+        "reviewSummary": "No direct service established. Tsushima access is via Hakata and Iki; Goto services are separate. Return to the mainland/verified hub before continuing.",
+        "municipalityIdentity": "Goto City → Tsushima City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 56,
@@ -840,7 +1098,7 @@
       "sequence": 59,
       "fromMunicipalityId": "46534",
       "toMunicipalityId": "46535",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -848,7 +1106,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. The official route information marks the China Port call on the Kikai route as suspended; the regular Kagoshima route calls at Yoron separately. Do not connect these towns directly.",
+        "municipalityIdentity": "China Town → Yoron Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 60,
@@ -868,7 +1132,7 @@
       "sequence": 61,
       "fromMunicipalityId": "47358",
       "toMunicipalityId": "47356",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -876,13 +1140,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. No direct service found in the reviewed official route list.",
+        "municipalityIdentity": "Kitadaito Village → Tonaki Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 62,
       "fromMunicipalityId": "47356",
       "toMunicipalityId": "47361",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -890,13 +1160,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. The Kume Line lists Tonaki–Kumejima service. Confirm direction, timetable and the two terminal coordinates.",
+        "municipalityIdentity": "Tonaki Village → Kumejima Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 63,
       "fromMunicipalityId": "47361",
       "toMunicipalityId": "47360",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -904,13 +1180,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. Izena service uses Unten Port; Kumejima service uses its own island port. No direct crossing was found in the reviewed source.",
+        "municipalityIdentity": "Kumejima Town → Izena Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 64,
       "fromMunicipalityId": "47360",
       "toMunicipalityId": "47359",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -918,13 +1200,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. Both services use Unten Port on Okinawa's main island, so a mainland port transfer/road leg is required unless an operator publishes a direct sailing.",
+        "municipalityIdentity": "Izena Village → Iheya Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 65,
       "fromMunicipalityId": "47359",
       "toMunicipalityId": "47214",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -932,13 +1220,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. No regular direct ferry route established.",
+        "municipalityIdentity": "Iheya Village → Miyakojima City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 66,
       "fromMunicipalityId": "47214",
       "toMunicipalityId": "47375",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -946,13 +1240,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Supported service candidate.",
+        "reviewSummary": "Supported service candidate. The official Okinawa ferry guide lists Hirara Port–Tarama Port service.",
+        "municipalityIdentity": "Miyakojima City → Tarama Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 67,
       "fromMunicipalityId": "47375",
       "toMunicipalityId": "47207",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -960,13 +1260,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No regular direct ferry established",
+        "reviewSummary": "No regular direct ferry established in the reviewed source. Do not infer a direct link from geographic proximity.",
+        "municipalityIdentity": "Tarama Village → Ishigaki City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 68,
       "fromMunicipalityId": "47207",
       "toMunicipalityId": "47357",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -974,13 +1280,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. The reviewed route information does not show a direct service; Minamidaito's scheduled ship service is via Naha.",
+        "municipalityIdentity": "Ishigaki City → Minamidaito Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 69,
       "fromMunicipalityId": "47357",
       "toMunicipalityId": "47381",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -988,13 +1300,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct route established.",
+        "reviewSummary": "No direct route established. Minamidaito and Yaeyama services are separate networks.",
+        "municipalityIdentity": "Minamidaito Village → Taketomi Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 70,
       "fromMunicipalityId": "47381",
       "toMunicipalityId": "47382",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1002,7 +1320,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "No direct regular ferry established.",
+        "reviewSummary": "No direct regular ferry established. Yaeyama ferry operators serve Taketomi from Ishigaki; Yonaguni is a separate long-distance service.",
+        "municipalityIdentity": "Taketomi Town → Yonaguni Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 71,
@@ -1022,7 +1346,7 @@
       "sequence": 72,
       "fromMunicipalityId": "13402",
       "toMunicipalityId": "13421",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1030,7 +1354,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Route-order artifact.",
+        "reviewSummary": "Route-order artifact. The operator network evidence lists Aogashima service separately from the Ogasawara Kaiun Tokyo–Chichijima service; it does not establish an Aogashima–Ogasawara sailing.",
+        "municipalityIdentity": "Aogashima → Ogasawara Village"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 73,
@@ -1074,5 +1404,13 @@
       ],
       "playable": false
     }
-  ]
+  ],
+  "reviewMetadata": {
+    "source": "routing/maritime/operator-evidence-ledger.md",
+    "reviewedOn": "2026-12-19",
+    "matchedReviewedPairs": 55,
+    "queuePairs": 75,
+    "unmatchedPairs": 20,
+    "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."
+  }
 }

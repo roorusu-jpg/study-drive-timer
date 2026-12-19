@@ -22,7 +22,7 @@
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 10,
+  "unreviewedCount": 9,
   "transfers": [
     {
       "sequence": 1,
@@ -1204,7 +1204,7 @@
       "sequence": 60,
       "fromMunicipalityId": "46535",
       "toMunicipalityId": "47353",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -1217,7 +1217,29 @@
         "from": "鹿児島県与論町",
         "to": "沖縄県渡嘉敷村"
       },
-      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list",
+      "ledgerReview": {
+        "municipalityIdentity": "鹿児島県与論町 → 沖縄県渡嘉敷村",
+        "reviewSummary": "No direct Yoron–Tokashiki ferry is established. A supported multi-leg passenger route pattern is Yoron Port → Naha Port (Tomari) on the Kagoshima–Amami–Okinawa route operated alternately by Marix Line and A-Line Ferry, then Naha Tomari Port → Tokashiki Port on Ferry Tokashiki. Ferry Tokashiki is listed as a passenger, cargo and vehicle service; the game route must use passenger-only travel and must not imply the player's car is carried. Schedules are date-specific and weather-dependent. Exact berth coordinates, reusable sea geometry, and terminal connector geometry remain pending.",
+        "evidenceUrls": [
+          "https://marixline.com/en/price_schedule/",
+          "https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/c621e127d212ef2bed4c5e76704845b4.pdf",
+          "https://www.vill.tokashiki.okinawa.jp/sempakujoho/unchin/2781.html",
+          "https://www.vill.tokashiki.okinawa.jp/sempakujoho/3027.html"
+        ],
+        "evidenceScope": "official operator timetable and Tokashiki Village ferry information; service pattern only, no geometry or coordinate reuse permission",
+        "routePattern": [
+          "Yoron Port",
+          "Naha Port (Tomari)",
+          "Tokashiki Port"
+        ],
+        "scheduledDurationsMinutes": {
+          "yoronToNaha": "date-specific, route calendar must be checked",
+          "nahaToTokashiki": 70
+        },
+        "vehiclePolicy": "player vehicle not carried; represent as passenger ship transfer only",
+        "playable": false
+      }
     },
     {
       "sequence": 61,
@@ -1504,9 +1526,9 @@
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-20",
-    "matchedReviewedPairs": 61,
-    "newlyAnnotatedUnreviewedPairs": 60,
-    "remainingUnreviewedPairs": 10,
+    "matchedReviewedPairs": 62,
+    "newlyAnnotatedUnreviewedPairs": 61,
+    "remainingUnreviewedPairs": 9,
     "preplannedPairs": 5,
     "totalPairsWithoutLedgerAnnotation": 15,
     "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."

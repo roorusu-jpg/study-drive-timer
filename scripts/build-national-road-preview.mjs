@@ -15,7 +15,7 @@ export function buildNationalRoadPreview(draft, {
   const visitOrder = draft.orderedMunicipalityIds;
   if (visitOrder.length !== expectedMunicipalityCount ||
       new Set(visitOrder).size !== visitOrder.length ||
-      visitOrder.some(id => typeof id !== 'string' || !/^\\d{5}$/.test(id))) {
+      visitOrder.some(id => typeof id !== 'string' || !/^\d{5}$/.test(id))) {
     throw new Error('訪問対象自治体の件数またはIDが不正です');
   }
   const excluded = draft.excludedMunicipalityIds;
@@ -156,7 +156,7 @@ async function main() {
   const preview = buildNationalRoadPreview(draft);
   const destination = path.resolve(outputPath);
   await fs.mkdir(path.dirname(destination), { recursive: true });
-  await fs.writeFile(destination, JSON.stringify(preview) + '\\n');
+  await fs.writeFile(destination, JSON.stringify(preview) + '\n');
   process.stdout.write(JSON.stringify({
     municipalityCount: preview.municipalityCount,
     roadLegCount: preview.roadLegCount,

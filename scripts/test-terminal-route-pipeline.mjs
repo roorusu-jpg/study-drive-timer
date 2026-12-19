@@ -134,6 +134,13 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
 });
 
+test('review-only terminal coordinates still require valid bounds and license evidence',()=>{
+  const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const takeshiba=registry.terminals.find(item=>item.id==='takeshiba-tokyo');
+  takeshiba.coordinate={lat:99,lon:139};
+  assert.throws(()=>validateTerminalRegistry(registry),/座標候補にも出典/);
+});
+
 test('Takeshiba OSM terminal-area centroid stays review-only and is not promoted to a verified berth',()=>{
   const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
   const terminal=registry.terminals.find(item=>item.id==='takeshiba-tokyo');

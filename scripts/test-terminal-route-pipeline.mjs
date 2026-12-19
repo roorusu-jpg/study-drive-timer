@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -97,4 +98,17 @@ test('road connector rejects responses without an identifiable graph version', a
       json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}]})
     })
   }), /道路グラフ版/);
+});
+
+test('Tokyo island transfer plan is integrated as a non-playable, no-car ship itinerary',()=>{
+  const plan=JSON.parse(fs.readFileSync(new URL('../routing/maritime/island-transfer-plan.json',import.meta.url),'utf8'));
+  assert.equal(plan.status,'research_only');
+  assert.equal(plan.gameVehicleMode,'ship_mode_not_loaded_aboard');
+  assert.equal(plan.vehicleCarriageUsedByGame,false);
+  assert.equal(new Set(plan.orderedIslandMunicipalityIds).size,9);
+  const grouped=plan.serviceGroups.flatMap(group=>group.municipalityIds);
+  assert.deepEqual([...new Set(grouped)].sort(),[...plan.orderedIslandMunicipalityIds].sort());
+  assert.ok(plan.serviceGroups.every(group=>group.returnToTakeshibaRequired));
+  assert.equal(plan.terminalAndGeometryStatus.playable,false);
+  assert.equal(plan.terminalAndGeometryStatus.portCoordinatesVerified,0);
 });

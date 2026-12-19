@@ -4,7 +4,7 @@
  * Kept isolated from the v1 UI until real ferry evidence and all route gaps
  * are resolved. A ship leg moves between ports; it never carries a car object.
  */
-import { pointAtLegDistance, advanceDistance, getLegScheduledDurationSeconds } from './engine.js';
+import { pointAtLegDistance, advanceDistance } from './engine.js';
 import { validateNationalRouteManifestV2 } from './manifest-v2.js';
 
 function modeFor(leg) {

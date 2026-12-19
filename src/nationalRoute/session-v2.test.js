@@ -31,10 +31,10 @@ function roadManifest() {
     legs: [
       { id: 'out', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
         transport: 'road', geometry: outward, distanceMeters: length(outward), estimatedDurationSeconds: 10,
-        source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
+        source: { provider: 'synthetic', roadDatasetVersion: 'test', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'back', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION',
         transport: 'road', geometry: back, distanceMeters: length(back), estimatedDurationSeconds: 10,
-        source: { provider: 'synthetic', roadDatasetVersion: 'test' } }
+        source: { provider: 'synthetic', roadDatasetVersion: 'test', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } }
     ]
   };
 }
@@ -63,7 +63,7 @@ function ferryManifest() {
     ],
     legs: [
       { id: 'to-port', fromNodeId: 'TOKYO_STATION', toNodeId: 'port:A', transport: 'road',
-        geometry: toPort, distanceMeters: length(toPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
+        geometry: toPort, distanceMeters: length(toPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'ferry', fromNodeId: 'port:A', toNodeId: 'port:B', transport: 'ship',
         shipRouteId: 'synthetic-route', geometryType: 'schematic_port_chord', geometry: chord,
         distanceMeters: length(chord), scheduledDurationSeconds: 100,
@@ -71,9 +71,9 @@ function ferryManifest() {
         service: { operator: 'Synthetic', direction: 'A to B', validFrom: '2026-01-01', validThrough: '2027-01-01' },
         geometrySource: { provider: 'Synthetic', accessedOn: '2026-12-18', license: 'Test only' }, gameVehicleMode: 'ship_mode_not_loaded_aboard', vehicleCarriageUsedByGame: false },
       { id: 'to-visit', fromNodeId: 'port:B', toNodeId: 'visit:A', transport: 'road',
-        geometry: fromPort, distanceMeters: length(fromPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
+        geometry: fromPort, distanceMeters: length(fromPort), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'return', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION', transport: 'road',
-        geometry: returnLeg, distanceMeters: length(returnLeg), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test' } }
+        geometry: returnLeg, distanceMeters: length(returnLeg), estimatedDurationSeconds: 10, source: { provider: 'synthetic', roadDatasetVersion: 'test', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } }
     ]
   };
 }

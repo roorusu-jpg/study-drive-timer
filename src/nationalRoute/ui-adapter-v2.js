@@ -1,6 +1,16 @@
 import { decodePolyline6 } from './polyline6.js';
 import { getDriveSessionSnapshotV2 } from './session-v2.js';
 
+/** Return whether every leg has a supported geometry and positive travel duration. */
+export function isNationalRouteTimingReadyV2(manifest) {
+  if (manifest?.status !== 'ready' || !Array.isArray(manifest.legs) || manifest.legs.length === 0) return false;
+  return manifest.legs.every(leg => {
+    if (leg.transport === 'road') return Number.isFinite(leg.estimatedDurationSeconds) && leg.estimatedDurationSeconds > 0;
+    if (leg.transport === 'ship') return ['schematic_port_chord', 'navigated_route'].includes(leg.geometryType) && Number.isFinite(leg.scheduledDurationSeconds) && leg.scheduledDurationSeconds > 0;
+    return false;
+  });
+}
+
 function legPoints(leg) {
   const geometry = Array.isArray(leg.geometry)
     ? leg.geometry

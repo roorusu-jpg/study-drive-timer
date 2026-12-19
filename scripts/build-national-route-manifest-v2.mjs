@@ -18,9 +18,9 @@ import { validateNationalRouteManifestV2 } from '../src/nationalRoute/manifest-v
  *               arrivalPortNodeId,toDepartureConnectorId,shipLeg|shipLegs,
  *               fromArrivalConnectorId}]
  */
-export const DEFAULT_EXCLUDED_MUNICIPALITY_IDS = Object.freeze(['01698', '01700']);
+export const DEFAULT_EXCLUDED_MUNICIPALITY_IDS = Object.freeze(['01698', '01700', '13362']);
 
-export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount = 1725 } = {}) {
+export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount = 1724 } = {}) {
   if (!input || !input.startLocation || !Array.isArray(input.municipalities) ||
       !Array.isArray(input.visitOrder) || !Array.isArray(input.roadLegs) ||
       !Array.isArray(input.roadConnectors) || !Array.isArray(input.transfers) ||

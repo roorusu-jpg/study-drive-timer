@@ -2301,7 +2301,7 @@ function App() {
               {nationalRouteSessionV2.status==='completed' && <span style={{fontSize:13,color:'#86efac',fontWeight:700}}>全国ルート完走！</span>}
             </div>
             {!nationalRouteV2TimingReady && <small style={{fontSize:11,color:'#fbbf24'}}>一部区間の所要時間データが不足しているため、全国走行はまだ開始できません。</small>}
-            <small style={{fontSize:11,color:'#93a9bd'}}>道路は取得したルート所要時間、模式フェリーは公式時刻表の所要時間で進みます。ページ再読み込み後は安全のため一時停止状態になります。</small>
+            <small style={{fontSize:11,color:'#93a9bd'}}>道路は取得したルート所要時間、船舶は公式時刻表の所要時間で進みます。ページ再読み込み後は安全のため一時停止状態になります。</small>
           </div>}
         </section>
         <div className="map-card">

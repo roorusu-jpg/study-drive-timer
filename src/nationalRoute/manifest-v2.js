@@ -186,7 +186,10 @@ export function validateNationalRouteManifestV2(manifest) {
           typeof leg.sourceUrl !== 'string' || !leg.sourceUrl.startsWith('https://') ||
           !leg.service || typeof leg.service.operator !== 'string' ||
           !leg.service.operator.trim() || typeof leg.service.direction !== 'string' ||
-          !leg.service.direction.trim() || typeof leg.service.validFrom !== 'string' ||
+          !leg.service.direction.trim() ||
+          leg.gameVehicleMode !== 'ship_mode_not_loaded_aboard' ||
+          leg.vehicleCarriageUsedByGame !== false ||
+          typeof leg.service.validFrom !== 'string' ||
           !validIsoDate(leg.service.validFrom) ||
           !validIsoDate(leg.service.validThrough) ||
           leg.service.validFrom > leg.service.validThrough ||

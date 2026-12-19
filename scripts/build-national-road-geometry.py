@@ -141,6 +141,51 @@ def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
     return result
 
 
+
+def apply_hokkaido_visit_order(component_records):
+    """Keep Hokkaido mainland last, then visit Rebun, Rishirifuji, and Rishiri."""
+    records = [dict(record) for record in component_records]
+    locations = {}
+    for record_index, record in enumerate(records):
+        for municipality_id in record.get("municipalityIds", []):
+            if municipality_id in ("01516", "01517", "01519", "01518"):
+                if municipality_id in locations:
+                    raise ValueError(f"Duplicate Hokkaido itinerary municipality: {municipality_id}")
+                locations[municipality_id] = record_index
+    required = {"01516", "01517", "01519", "01518"}
+    missing = required - set(locations)
+    if missing:
+        raise ValueError(f"Required Hokkaido itinerary municipalities missing: {sorted(missing)}")
+
+    mainland_index = locations["01516"]
+    rebun_index = locations["01517"]
+    rishiri_index = locations["01519"]
+    rishiri_town_index = locations["01518"]
+    if mainland_index in (rebun_index, rishiri_index, rishiri_town_index):
+        raise ValueError("Hokkaido mainland and ferry-island visits must remain separate road components")
+    if rebun_index in (rishiri_index, rishiri_town_index):
+        raise ValueError("Rebun and Rishiri must remain separate ferry-connected road components")
+    if rishiri_index != rishiri_town_index:
+        raise ValueError("Rishirifuji and Rishiri must share the real island-road component")
+
+    mainland_ids = list(records[mainland_index]["municipalityIds"])
+    mainland_ids.remove("01516")
+    mainland_ids.append("01516")
+    records[mainland_index]["municipalityIds"] = mainland_ids
+    records[mainland_index]["startMunicipalityId"] = mainland_ids[0]
+
+    rishiri_ids = list(records[rishiri_index]["municipalityIds"])
+    rishiri_ids = [mid for mid in rishiri_ids if mid not in ("01519", "01518")]
+    rishiri_ids.extend(["01519", "01518"])
+    records[rishiri_index]["municipalityIds"] = rishiri_ids
+
+    ordered = [
+        record for index, record in enumerate(records)
+        if index not in (mainland_index, rebun_index, rishiri_index)
+    ]
+    ordered.extend([records[mainland_index], records[rebun_index], records[rishiri_index]])
+    return ordered
+
 def path_cost(path, matrix, return_to_start=False):
     total = 0.0
     for a, b in zip(path, path[1:]):
@@ -259,6 +304,8 @@ def build_order(source, matrix_dir):
                 "_priority": priority
             })
         component_records.sort(key=lambda x: x["_priority"])
+        if pref_code == "01":
+            component_records = apply_hokkaido_visit_order(component_records)
         for i, record in enumerate(component_records):
             record["requiresVerifiedFerryOrTransferBeforeNextSegment"] = i < len(component_records) - 1
             record.pop("_priority")

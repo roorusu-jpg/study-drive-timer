@@ -88,9 +88,10 @@ def build_island_transfer_review(prefecture_blocks, by_id, unresolved_municipali
         "presentInRoadVisitOrder": "13362" in ordered_ids,
         "playableTransferApproved": False,
         "playableVisitApproved": False,
-        "transferModeCandidates": ["vehicle_ferry", "passenger_ship"],
-        "vehicleTransportStatus": "date_dependent_carriage_candidate",
-        "note": "Keep Toshima as a required municipality visit and never create a road leg to it. Official Shinshin Kisen evidence identifies a Shimoda–Izu Islands vehicle-ferry service and date-specific vehicle-carriage availability; exact sailing, terminal coordinates, road connectors, and return sequence still require review."
+        "transferModeCandidates": ["ship"],
+        "gameVehicleMode": "ship_mode_not_loaded_aboard",
+        "vehicleCarriageUsedByGame": False,
+        "note": "Keep Toshima as a required municipality visit and never create a road leg to it. Official Shinshin Kisen evidence confirms scheduled Shimoda–Toshima ship service; although the operator separately offers date-dependent vehicle carriage, the game must use the user's ship-mode rule rather than loading the player's car aboard. Exact sailing, terminal coordinates, road connectors, and return sequence still require review."
     })
     if "13421" not in by_id:
         raise ValueError("Ogasawara Village (13421) is missing from snapped municipality data")

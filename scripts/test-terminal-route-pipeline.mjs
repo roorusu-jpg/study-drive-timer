@@ -132,6 +132,16 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.equal(north.publishedTimetableEvidence.outbound.serviceCode,'3000');
   assert.equal(north.publishedTimetableEvidence.return.serviceCode,'2000');
   assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
+  const hokkaido=plan.regionalTransferGroups.find(group=>group.id==='rebun-rishiri');
+  assert.ok(hokkaido);
+  assert.equal(hokkaido.status,'service_pattern_verified_geometry_pending');
+  assert.deepEqual(hokkaido.proposedVisitOrder,['01517','01519','01518']);
+  assert.deepEqual(hokkaido.legs.map(leg=>leg.mode),['road','passenger_ship','passenger_ship','road_round_trip','passenger_ship']);
+  assert.ok(hokkaido.legs.filter(leg=>leg.mode==='passenger_ship').every(leg=>leg.playerVehicleCarried===false));
+  assert.equal(hokkaido.legs[1].scheduledDurationMinutes,115);
+  assert.equal(hokkaido.legs[2].scheduledDurationMinutes,45);
+  assert.equal(hokkaido.legs[4].scheduledDurationMinutes,100);
+  assert.match(hokkaido.publishedTimetableEvidence.usePolicy,/selected game date/);
   const ogasawara=plan.serviceGroups.find(group=>group.id==='ogasawara');
   assert.equal(ogasawara.returnPathPlan.status,'service_pattern_verified_geometry_pending');
   assert.deepEqual(ogasawara.returnPathPlan.legs.map(leg=>leg.mode),['passenger_ship','road']);

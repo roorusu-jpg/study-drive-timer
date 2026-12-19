@@ -105,7 +105,7 @@ class NationalRouteTests(unittest.TestCase):
         ordered = m.apply_hokkaido_visit_order(records)
         self.assertEqual(
             [r["municipalityIds"] for r in ordered],
-            [["01001","01002","01516"], ["01003"], ["01517"], ["01520","01519","01518"]]
+            [["01003"], ["01001","01002","01516"], ["01517"], ["01520","01519","01518"]]
         )
         self.assertEqual(ordered[-3]["municipalityIds"][-1], "01516")
         self.assertEqual(ordered[-2]["municipalityIds"], ["01517"])

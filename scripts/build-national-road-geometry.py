@@ -62,6 +62,54 @@ def validate_unresolved_municipalities(snapped_municipalities, unresolved_munici
     return unresolved_ids
 
 
+
+def build_island_transfer_review(prefecture_blocks, by_id, unresolved_municipalities):
+    """Expose island municipalities needing non-road transfer review without inventing legs."""
+    ordered_ids = {
+        municipality_id
+        for block in prefecture_blocks
+        for segment in block.get("segments", [])
+        for municipality_id in segment.get("municipalityIds", [])
+    }
+    unresolved_by_id = {
+        str(item.get("id", item.get("municipalityId", ""))).zfill(5): item
+        for item in unresolved_municipalities
+    }
+    if "13362" not in by_id and "13362" not in unresolved_by_id:
+        raise ValueError("Toshima Village (13362) is missing from both snapped and unresolved municipality data")
+    review = []
+    toshima = by_id.get("13362") or unresolved_by_id["13362"]
+    review.append({
+        "municipalityId": "13362",
+        "municipalityName": toshima.get("name", "利島村"),
+        "status": "required_visit_transfer_only",
+        "presentInRoadVisitOrder": "13362" in ordered_ids,
+        "playableTransferApproved": False,
+        "note": "Keep Toshima as a required municipality visit; do not create a road leg. Add it to the final visit order only with a verified terminal-based ship transfer."
+    })
+    if "13421" not in by_id:
+        raise ValueError("Ogasawara Village (13421) is missing from snapped municipality data")
+    ogasawara = by_id["13421"]
+    review.append({
+        "municipalityId": "13421",
+        "municipalityName": ogasawara.get("name", "小笠原村"),
+        "status": "required_visit_ferry_review",
+        "presentInRoadVisitOrder": "13421" in ordered_ids,
+        "playableTransferApproved": False,
+        "note": "Use the Takeshiba–Futami Port service candidate; confirm the current sailing, terminal connectors, and return leg before manifest integration."
+    })
+    for municipality_id, fallback_name in (("01698", "留別村"), ("01700", "蘂取村")):
+        item = unresolved_by_id.get(municipality_id, {})
+        review.append({
+            "municipalityId": municipality_id,
+            "municipalityName": item.get("name", fallback_name),
+            "status": "blocked_from_ordinary_public_route",
+            "presentInRoadVisitOrder": municipality_id in ordered_ids,
+            "playableTransferApproved": False,
+            "note": "Retain the administrative record, but do not invent an ordinary public road or ferry connection."
+        })
+    return review
+
 def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
     """Apply the requested regional itinerary while retaining every prefecture once."""
     codes = list(prefecture_codes)
@@ -233,6 +281,7 @@ def build_order(source, matrix_dir):
             "All sea crossings and road-disconnected components remain unresolved until terminal and service evidence is approved."
         ],
         "prefectureBlocks": blocks,
+        "islandTransferReview": build_island_transfer_review(blocks, by_id, unresolved_municipalities),
         "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
             "Approximate closed-loop prefecture order generated from ORS driving-car distance matrices.",

@@ -1097,7 +1097,7 @@ function App() {
     setNationalRouteManifestMessage('');
     const loader=createNationalRouteManifestLoaderV2({
       manifestUrl:'/data/national-route/manifest-v2.json',
-      expectedMunicipalityCount:1725
+      expectedMunicipalityCount:1724
     });
     loader.load()
       .then(({manifest,summary})=>{

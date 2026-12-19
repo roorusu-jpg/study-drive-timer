@@ -101,10 +101,13 @@ class NationalRouteTests(unittest.TestCase):
             {"lat":35.6827,"lon":139.7710},
             {"lat":35.6835,"lon":139.7725}
         ]
-        result={"geometry":m.encode_polyline6(shape),"wayPoints":[0,2,4]}
+        result={"geometry":m.encode_polyline6(shape),"wayPoints":[0,2,4],"durationSeconds":120}
         legs=m.split_waypoint_legs(points,result)
         self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("B","C")])
         self.assertTrue(all(x["transport"]=="road" and x["distanceMeters"]>0 for x in legs))
+        self.assertTrue(all(x["estimatedDurationSeconds"]>0 for x in legs))
+        self.assertAlmostEqual(sum(x["estimatedDurationSeconds"] for x in legs),120,places=2)
+        self.assertTrue(all(x["durationEstimate"]["provider"]=="openrouteservice" for x in legs))
 
     def test_checkpoint_is_reused_and_rejects_different_route(self):
         import tempfile, json

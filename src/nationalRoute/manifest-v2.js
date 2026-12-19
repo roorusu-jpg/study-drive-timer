@@ -204,8 +204,8 @@ export function validateNationalRouteManifestV2(manifest) {
           throw new Error(`模式航路 ${leg.id} には港間2点と公式所要時間が必要です`);
         }
       } else if (leg.geometryType === 'navigated_route') {
-        if (leg.scheduledDurationSeconds != null) {
-          throw new Error(`実航路 ${leg.id} に模式航路用の所要時間属性があります`);
+        if (!Number.isFinite(leg.scheduledDurationSeconds) || leg.scheduledDurationSeconds <= 0) {
+          throw new Error(`実航路 ${leg.id} には公式所要時間が必要です`);
         }
       } else {
         throw new Error(`船舶区間 ${leg.id} のgeometryTypeが不明です`);

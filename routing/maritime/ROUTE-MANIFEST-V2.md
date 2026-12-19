@@ -1,6 +1,6 @@
 # Nationwide route manifest v2 — terminal-based multimodal plan
 
-Status: design contract / research-only. This document does not activate the national route, approve any ferry crossing, or change production data.
+Status: implemented playback contract / research-only route data. This document does not activate the national route, approve any ferry crossing, or change production data.
 
 ## Why v2 is needed
 
@@ -170,7 +170,7 @@ Every ship leg must explicitly include `gameVehicleMode:"ship_mode_not_loaded_ab
 
 ## Migration boundary
 
-The current `src/nationalRoute/engine.js` validator is v1-shaped: it expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. A separate validator now exists at `src/nationalRoute/manifest-v2.js`, with synthetic tests at `src/nationalRoute/manifest-v2.test.js`. It is intentionally not wired into the current playback UI. Before UI integration, adapt the playback engine to walk route nodes/legs while counting municipality visits independently. Keep the current national route feature disabled until that migration and the full route acceptance checks pass.
+The older `src/nationalRoute/engine.js` validator remains v1-shaped and expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. The v2 validator (`manifest-v2.js`), playback engine (`engine-v2.js`), session/timer layer (`session-v2.js`), strict loader, UI adapter, and `src/App.jsx` integration are implemented. V2 playback walks route nodes and transport legs while counting municipality visits independently. The UI accepts only a complete `status: ready` manifest with 1,727 municipality visits and zero unresolved transfers. No such manifest exists yet, so the nationwide route remains disabled until the data acceptance checks pass.
 
 ## Current research state
 

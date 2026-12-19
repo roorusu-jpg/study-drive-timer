@@ -116,9 +116,13 @@ test('supports a multi-leg ship transfer through an intermediate port without lo
     lat:35.686,lon:139.772,coordinateEvidence:{sourceUrl:'https://ports.example.jp/mid',accessedOn:'2026-12-18',license:'CC BY 4.0'}};
   input.ports.push(intermediate);
   const first=input.transfers[0].shipLeg;
+  const firstGeometry=[pt(35.684,139.770),pt(35.686,139.772)];
+  const secondGeometry=[pt(35.686,139.772),pt(35.685,139.771)];
   const second={...first,fromNodeId:'port:transfer',toNodeId:'port:b',shipRouteId:'test-ferry-2',
+    geometry:secondGeometry,distanceMeters:measurePolyline(secondGeometry),
     service:{...first.service,direction:'中継港 to 到着港'}};
-  input.transfers[0].shipLegs=[{...first,toNodeId:'port:transfer'},second];
+  input.transfers[0].shipLegs=[{...first,toNodeId:'port:transfer',geometry:firstGeometry,
+    distanceMeters:measurePolyline(firstGeometry)},second];
   delete input.transfers[0].shipLeg;
   const {manifest}=buildNationalRouteManifestV2(input);
   const ships=manifest.legs.filter(x=>x.transport==='ship');

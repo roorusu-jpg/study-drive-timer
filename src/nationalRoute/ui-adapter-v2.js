@@ -65,7 +65,9 @@ export function getNationalRouteUiModelV2(session, manifest) {
     remainingDrivingSeconds: snapshot.remainingDrivingSeconds,
     driveLimitSeconds: session.driveLimitSeconds,
     restCount: session.restCount,
-    canResume: session.status === 'paused' &&
+    canStart: session.status === 'paused' && session.drivingSeconds === 0 &&
+      session.routePlayback.totalDistanceMeters === 0,
+    canResume: session.status === 'paused' && session.drivingSeconds > 0 &&
       session.drivingSeconds < session.driveLimitSeconds,
     canRest: session.status === 'running' || session.status === 'rest_required',
     restRequired: session.status === 'rest_required',

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
+import { createDriveSessionV2, getDriveSessionSnapshotV2 } from './nationalRoute/session-v2.js';
 
 
 const GourmetPhoto = ({item}) => {
@@ -1026,6 +1027,7 @@ function App() {
   const [nationalRouteManifestSummary,setNationalRouteManifestSummary] = useState(null);
   const [nationalRouteManifestMessage,setNationalRouteManifestMessage] = useState('');
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
+  const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
   const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
   const municipalityVisitedRef = useRef(municipalityVisitedData);
   municipalityVisitedRef.current=municipalityVisitedData;
@@ -1099,6 +1101,15 @@ function App() {
       });
     return ()=>{active=false;};
   },[nationalRouteManifestReload]);
+  useEffect(()=>{
+    if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest){
+      setNationalRouteSessionV2(null);
+      return;
+    }
+    setNationalRouteSessionV2(previous=>previous?.routeVersion===nationalRouteManifest.routeVersion
+      ? previous
+      : createDriveSessionV2(nationalRouteManifest));
+  },[nationalRouteManifestStatus,nationalRouteManifest]);
   useEffect(()=>{
     try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
   },[municipalitySpecialtyData]);
@@ -2254,7 +2265,8 @@ function App() {
               <small>道路：約{(nationalRouteManifestSummary.totalRoadMeters/1000).toLocaleString('ja-JP',{maximumFractionDigits:1})} km</small>
               <small>船舶：約{(nationalRouteManifestSummary.totalShipMeters/1000).toLocaleString('ja-JP',{maximumFractionDigits:1})} km（模式航路を含む場合は概算）</small>
               <small>出発：東京駅 ／ 帰着：東京駅</small>
-              <small>走行開始機能は、実際の速度モデル・地図表示との接続確認が終わるまで有効化しないよ。</small>
+              {nationalRouteSessionV2&&(()=>{const runtime=getDriveSessionSnapshotV2(nationalRouteSessionV2,nationalRouteManifest);return <div style={{display:'grid',gap:5,padding:9,borderRadius:8,background:'#17283a',border:'1px solid #526176'}}><strong>V2走行エンジン：初期化済み</strong><small>状態：{runtime.status==='running'?'走行準備':runtime.status}</small><small>現在の移動モード：{runtime.route.transportMode==='ship'?'船':'車'}</small><small>訪問済み：{runtime.route.completedMunicipalityCount.toLocaleString('ja-JP')} / {runtime.route.municipalityCount.toLocaleString('ja-JP')} 市区町村</small><small>累計距離：約{(runtime.route.totalDistanceMeters/1000).toFixed(1)} km ／ ポイント：{runtime.route.points.toLocaleString('ja-JP')}</small></div>;})()}
+              <small>走行開始は、V2の移動速度・地図上の車両表示・保存と復元の接続確認が終わるまで無効だよ。</small>
             </div>
           ) : (
             <div style={{display:'grid',gap:8,marginTop:10}}>

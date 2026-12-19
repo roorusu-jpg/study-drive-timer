@@ -2,17 +2,29 @@
   "schemaVersion": 1,
   "registryVersion": "japan-national-terminals-research-2026-12-19",
   "status": "research_only",
-  "coordinatePolicy": "座標は事業者GTFS stops.txtまたは再利用条件が明示された公的港湾資料から取得する。推測・一般地図検索の座標でverifiedにしない。",
+  "coordinatePolicy": "座標候補は事業者GTFS stops.txt、再利用条件が明示された公的港湾資料、または正確な港湾・ferry_terminal地物として確認できるOpenStreetMapデータから取得する。OSM由来データはODbL-1.0とOpenStreetMap contributorsの帰属表示を記録する。地名・湾・自治体代表点や一般地図検索の座標は港座標に使わない。港湾ポリゴンの重心は岸壁・乗船口と一致するとは限らないため、道路接続・乗船地点が確認できるまでneeds_coordinate_reviewに留める。",
   "terminals": [
     {
       "id": "takeshiba-tokyo",
       "name": "竹芝客船ターミナル",
       "municipalityId": "13103",
       "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
-      "status": "candidate",
-      "coordinate": null,
-      "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "status": "needs_coordinate_review",
+      "coordinate": {
+        "lat": 35.65408,
+        "lon": 139.76273
+      },
+      "coordinateEvidence": {
+        "sourceUrl": "https://www.openstreetmap.org/relation/2136745",
+        "accessedOn": "2026-12-19",
+        "license": "ODbL-1.0",
+        "attribution": "© OpenStreetMap contributors",
+        "osmObjectId": "relation/2136745",
+        "geometryRole": "ferry_terminal_area_centroid",
+        "coordinateMethod": "OpenStreetMap ferry-terminal multipolygon area centroid; not a verified berth or vehicle access point",
+        "discoveryEvidenceUrl": "https://jp.geoview.info/zhu_zhi_ke_chuantaminaru%2C2136745r"
+      },
+      "notes": "OSM relation 2136745は竹芝客船ターミナルのferry_terminalエリア。保存座標はエリア重心であり、東海汽船の実際の乗船口・車両進入可能地点ではない。ODbL帰属は記録済みだが、正確な岸壁/乗船口と道路接続の端点確認が終わるまでverifiedにしない。"
     },
     {
       "id": "toshima-port",
@@ -479,6 +491,7 @@
     "全45件は候補のみ。座標は一切推測していない。",
     "事業者の航路掲載は座標の再利用許諾を意味しない。",
     "自治体コードは港の正式住所と照合後に確定する。",
-    "利島港・二見港（父島）は公式事業者情報に基づく候補として追加。座標・ライセンス・正確な岸壁は未確認で、verifiedではない。"
+    "利島港・二見港（父島）は公式事業者情報に基づく候補として追加。座標・ライセンス・正確な岸壁は未確認で、verifiedではない。",
+    "竹芝客船ターミナルはOSM ferry_terminalエリアの重心候補を記録しただけで、岸壁・乗船口の座標として未承認。"
   ]
 }

@@ -1652,3 +1652,18 @@ Research decision:
 - Ogasawara's final return remains a separate passenger-ship leg from Futami Port to Takeshiba followed by real road geometry to Tokyo Station; it is not a direct road leg from municipality 13421 to Tokyo Station.
 
 The synchronized current queue contains 74 transfer gaps. Seventy-three have research classifications or existing plan annotations; one pair remains unreviewed pending exact municipality identity and service validation. All 74 remain non-playable until terminal coordinates, road connectors, timetable/date validity, ship geometry and license are independently verified.
+
+
+## Fifth review: Rebun to Rishirifuji scheduled ferry candidate (2026-12-20)
+
+The current unresolved edge 01517→01519 is Rebun Town → Rishirifuji Town. Heart Land Ferry's official Rishiri–Rebun timetable lists the Kafuka Port (Rebun) → Oshidomari Port (Rishiri) service at 16:25–17:10 for 2026-11-01 through 2026-12-31, a published crossing duration of 45 minutes. This is a direct scheduled passenger-ferry candidate matching the municipality pair.
+
+Sources:
+- Heart Land Ferry official Rishiri–Rebun timetable: https://heartlandferry.jp/timetable/time2/
+- Heart Land Ferry official operation-status page: https://heartlandferry.jp/status/
+
+Research decision:
+- Classify 01517→01519 as a scheduled passenger-ship candidate, research-only.
+- The timetable period and published duration are recorded, but the selected date's actual operation must still be checked. The operator's status page reports weather-related cancellations, so the timetable is not a date-specific operating guarantee.
+- Exact berth coordinates, road access connectors, reusable ship geometry, and geometry/license approval remain pending. Do not add a ship chord or enable playback from timetable evidence alone.
+- The updated review queue now has research classifications or existing plan annotations for all 74 current road gaps. This is a classification milestone only; all 74 remain non-playable until the terminal, road, timetable, geometry and license checks are complete.

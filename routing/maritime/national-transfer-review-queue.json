@@ -22,7 +22,7 @@
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 70,
+  "unreviewedCount": 16,
   "transfers": [
     {
       "sequence": 1,
@@ -1409,8 +1409,10 @@
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-19",
     "matchedReviewedPairs": 55,
-    "queuePairs": 75,
-    "unmatchedPairs": 20,
+    "newlyAnnotatedUnreviewedPairs": 55,
+    "remainingUnreviewedPairs": 16,
+    "preplannedPairs": 5,
+    "totalPairsWithoutLedgerAnnotation": 20,
     "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."
   }
 }

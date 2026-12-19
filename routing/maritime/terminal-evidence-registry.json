@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryVersion": "japan-national-terminals-research-2026-12-18",
+  "registryVersion": "japan-national-terminals-research-2026-12-19",
   "status": "research_only",
   "coordinatePolicy": "座標は事業者GTFS stops.txtまたは再利用条件が明示された公的港湾資料から取得する。推測・一般地図検索の座標でverifiedにしない。",
   "terminals": [
@@ -13,6 +13,16 @@
       "coordinate": null,
       "coordinateEvidence": null,
       "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "toshima-port",
+      "name": "利島港",
+      "municipalityId": "13362",
+      "operatorEvidenceUrl": "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "東海汽船の旅客船寄港地候補。ゲーム内はship_mode_not_loaded_aboardとし、車両積載を使わない。正確な岸壁・座標・再利用ライセンス・選択便の運航期間を確認するまで未承認。"
     },
     {
       "id": "kozushima-port",
@@ -453,11 +463,22 @@
       "coordinate": null,
       "coordinateEvidence": null,
       "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+    },
+    {
+      "id": "futami-port-chichijima",
+      "name": "二見港（父島）",
+      "municipalityId": "13421",
+      "operatorEvidenceUrl": "https://www.ogasawarakaiun.co.jp/english/service/index.html",
+      "status": "candidate",
+      "coordinate": null,
+      "coordinateEvidence": null,
+      "notes": "小笠原海運の小笠原丸の旅客船到着港候補。ゲーム内はship_mode_not_loaded_aboardとし、車両積載を前提にしない。正確な岸壁・座標・再利用ライセンス・選択便の運航期間を確認するまで未承認。"
     }
   ],
   "limitations": [
     "全45件は候補のみ。座標は一切推測していない。",
     "事業者の航路掲載は座標の再利用許諾を意味しない。",
-    "自治体コードは港の正式住所と照合後に確定する。"
+    "自治体コードは港の正式住所と照合後に確定する。",
+    "利島港・二見港（父島）は公式事業者情報に基づく候補として追加。座標・ライセンス・正確な岸壁は未確認で、verifiedではない。"
   ]
 }

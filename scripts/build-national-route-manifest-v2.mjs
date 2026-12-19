@@ -107,7 +107,10 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     if (!source || source.transport !== 'road' ||
         !source.geometryPolyline6 || !Number.isFinite(source.distanceMeters) ||
         !Number.isFinite(source.estimatedDurationSeconds) || source.estimatedDurationSeconds <= 0 ||
-        !source.source?.provider || !source.source?.roadDatasetVersion) {
+        !source.source?.provider || !source.source?.roadDatasetVersion ||
+        !source.source?.license || !source.source?.licenseUrl?.startsWith('https://') ||
+        !source.source?.attribution || !source.source?.sourceUrl?.startsWith('https://') ||
+        !source.source?.accessedOn) {
       throw new Error('道路区間の形状・距離・出典が不足しています: ' + label);
     }
     legs.push({

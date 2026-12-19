@@ -2285,7 +2285,7 @@ function App() {
             <span>移動モード {nationalRouteUiModelV2.transportLabel}</span>
           </div>}
           {nationalRouteManifestStatus!=='ready' && <p style={{margin:'8px 0 0',fontSize:11,color:'#93a9bd'}}>安全のため、全国ルートの全区間が検証済みになるまで走行開始は無効です。</p>}
-          <small style={{display:'block',marginTop:10,fontSize:10,color:'#93a9bd'}}>道路ルート出典：© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</small>
+          <small style={{display:'block',marginTop:10,fontSize:10,color:'#93a9bd'}}>道路ルート出典：<a href="https://openrouteservice.org/" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>© openrouteservice.org by HeiGIT</a> | Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>© OpenStreetMap contributors</a> | <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>CC BY 4.0</a></small>
           {nationalRouteManifestStatus==='ready' && nationalRouteSessionV2 && <div style={{display:'grid',gap:10,marginTop:14}}>
             <div style={{display:'flex',gap:14,flexWrap:'wrap',fontSize:12,color:'#d9e8f5'}}>
               <span>走行状態：{nationalRouteSessionV2.status==='running'?'走行中':nationalRouteSessionV2.status==='paused'?'一時停止':nationalRouteSessionV2.status==='rest_required'?'休憩が必要': '完走'}</span>

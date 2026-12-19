@@ -17,6 +17,7 @@ API_KEY_HEADER = "Authorization"
 ORS_RESULT_LICENSE = "CC-BY-4.0"
 ORS_LICENSE_URL = "https://staging.openrouteservice.org/terms-of-service/"
 ORS_ATTRIBUTION = "© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"
+CHECKPOINT_SCHEMA_VERSION = 2
 
 # Regional visit-order proposal based on the user's approved opening route.
 # After Fukui, it continues through Kinki, the San'in coast, the Setouchi
@@ -558,6 +559,7 @@ def route_road_sequence(points, key, budget, context, checkpoint=None, checkpoin
 
 def checkpoint_fingerprint(order):
     payload = {
+        "geometryPipelineVersion": CHECKPOINT_SCHEMA_VERSION,
         "sourceVersion": order["sourceVersion"],
         "start": order["start"],
         "segments": [
@@ -573,9 +575,9 @@ def checkpoint_fingerprint(order):
 
 def load_checkpoint(path, fingerprint):
     if not path.exists():
-        return {"schemaVersion": 1, "fingerprint": fingerprint, "tasks": {}}
+        return {"schemaVersion": CHECKPOINT_SCHEMA_VERSION, "fingerprint": fingerprint, "tasks": {}}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schemaVersion") != 1 or data.get("fingerprint") != fingerprint:
+    if data.get("schemaVersion") != CHECKPOINT_SCHEMA_VERSION or data.get("fingerprint") != fingerprint:
         raise ValueError("Checkpoint does not match this route order; refusing unsafe resume")
     if not isinstance(data.get("tasks"), dict):
         raise ValueError("Checkpoint task map is invalid")

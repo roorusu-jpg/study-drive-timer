@@ -214,3 +214,19 @@ test('Hokkaido ferry terminal address evidence does not falsely verify coordinat
   }
   assert.match(evidence.coordinatePolicy,/exact passenger-terminal coordinate/i);
 });
+
+test('Hokkaido ferry registry records official terminal addresses but keeps berth coordinates pending',()=>{
+  const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const byId=new Map(registry.terminals.map(item=>[item.id,item]));
+  for(const id of ['wakkanai-port','kafuka-port','oshidomari-port','kutsugata-port']){
+    const terminal=byId.get(id);
+    assert.ok(terminal,id+' must exist');
+    assert.equal(terminal.status,'candidate');
+    assert.ok(terminal.address,id+' must have an address');
+    assert.ok(terminal.addressEvidenceUrl?.startsWith('https://'));
+    assert.ok(terminal.operatorLandingUrl?.startsWith('https://'));
+    assert.equal(terminal.coordinate,null);
+    assert.equal(terminal.coordinateEvidence,null);
+  }
+  assert.equal(validateTerminalRegistry(registry).verifiedCount,0);
+});

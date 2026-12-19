@@ -154,12 +154,30 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
     usedConnectorIds.add(fromArrival.id);
     usedTransferPairs.add(key);
     appendRoad(toDeparture, fromNode, departurePort.id, key + ':to-port');
-    const ship = transfer.shipLeg;
-    if (!ship || ship.transport !== 'ship' ||
-        ship.fromNodeId !== departurePort.id || ship.toNodeId !== arrivalPort.id) {
-      throw new Error('船便区間の港・方向が乗継指定と一致しません: ' + key);
+    const shipLegs = Array.isArray(transfer.shipLegs)
+      ? transfer.shipLegs
+      : transfer.shipLeg ? [transfer.shipLeg] : [];
+    if (!shipLegs.length) {
+      throw new Error('船便区間がありません: ' + key);
     }
-    legs.push({...ship, id:'leg-' + String(legs.length + 1).padStart(5, '0')});
+    let currentPortNodeId = departurePort.id;
+    for (const ship of shipLegs) {
+      const nextPort = ship && nodeById.get(ship.toNodeId);
+      if (!ship || ship.transport !== 'ship' ||
+          ship.fromNodeId !== currentPortNodeId ||
+          !nextPort || nextPort.nodeType !== 'port' ||
+          !Number.isFinite(ship.scheduledDurationSeconds) || ship.scheduledDurationSeconds <= 0 ||
+          !Number.isFinite(ship.distanceMeters) || ship.distanceMeters < 0 ||
+          ship.gameVehicleMode !== 'ship_mode_not_loaded_aboard' ||
+          ship.vehicleCarriageUsedByGame !== false) {
+        throw new Error('船便区間の方向・港・所要時間・車両非積載指定が不正です: ' + key);
+      }
+      legs.push({...ship, id:'leg-' + String(legs.length + 1).padStart(5, '0')});
+      currentPortNodeId = ship.toNodeId;
+    }
+    if (currentPortNodeId !== arrivalPort.id) {
+      throw new Error('船便乗継の最終到着港が指定港と一致しません: ' + key);
+    }
     appendRoad(fromArrival, arrivalPort.id, toNode, key + ':from-port');
   }
 

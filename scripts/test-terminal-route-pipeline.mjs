@@ -88,6 +88,14 @@ test('ready builder never promotes research or unresolved route data', () => {
   assert.throws(() => buildReadyNationalRouteV2({
     status:'ready', unresolvedTransfers:[{id:'gap'}], unresolvedMunicipalities:[]
   }), /未解決/);
+  assert.throws(() => buildReadyNationalRouteV2({
+    status:'ready', unresolvedTransfers:[], unresolvedMunicipalities:[],
+    excludedMunicipalityIds:[]
+  }), /対象外自治体01698・01700/);
+  assert.throws(() => buildReadyNationalRouteV2({
+    status:'ready', unresolvedTransfers:[], unresolvedMunicipalities:[],
+    excludedMunicipalityIds:['01698','01701']
+  }), /対象外自治体01698・01700/);
 });
 
 

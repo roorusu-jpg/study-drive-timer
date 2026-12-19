@@ -75,7 +75,9 @@ function fixture() {
           operator: 'Synthetic Operator', direction: 'Port A to Port B',
           validFrom: '2026-12-01', validThrough: '2027-03-31'
         },
-        geometrySource: { provider: 'Synthetic test coordinates', accessedOn: '2026-12-18', license: 'Test-only' }
+        geometrySource: { provider: 'Synthetic test coordinates', accessedOn: '2026-12-18', license: 'Test-only' },
+        gameVehicleMode: 'ship_mode_not_loaded_aboard',
+        vehicleCarriageUsedByGame: false
       },
       {
         id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
@@ -223,4 +225,16 @@ test('rejects road legs with an unknown road graph version', () => {
     source: { ...manifest.legs[0].source, roadDatasetVersion: 'unknown' }
   };
   assert.throws(() => validateNationalRouteManifestV2(manifest), /道路データ出典/);
+});
+
+test('rejects ship legs that do not explicitly keep the player car off the vessel',()=>{
+  const manifest=fixture();
+  delete manifest.legs[2].gameVehicleMode;
+  assert.throws(()=>validateNationalRouteManifestV2(manifest),/船舶区間/);
+});
+
+test('rejects ship legs that mark the player car as carried aboard',()=>{
+  const manifest=fixture();
+  manifest.legs[2].vehicleCarriageUsedByGame=true;
+  assert.throws(()=>validateNationalRouteManifestV2(manifest),/船舶区間/);
 });

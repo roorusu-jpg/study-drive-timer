@@ -26,8 +26,8 @@ PREFERRED_PREFECTURE_SEQUENCE = [
     "25", "26", "27", "29", "30", "28",
     "31", "32", "35", "34", "33",
     "37", "36", "39", "38",
-    "44", "45", "46", "47", "43", "42", "41", "40",
-    "24", "23", "21", "20", "19", "22", "14", "13", "11", "10", "09"
+    "44", "45", "46", "47",
+    "24", "23", "21", "20", "19", "22", "14", "11", "10", "09", "13"
 ]
 
 
@@ -275,8 +275,8 @@ def build_order(source, matrix_dir):
         "prefectureHubMatrixCycleDistanceMeters": None,
         "prefectureOrderPolicy": "user_preferred_regional_itinerary",
         "prefectureOrderNotes": [
-            "Tokyo Station -> Chiba -> Ibaraki -> Pacific-side Tohoku (Fukushima, Miyagi, Iwate, Aomori) -> Hokkaido.",
-            "After Hokkaido, return to Aomori by a separately verified ferry transfer, then continue on the Sea-of-Japan side (Akita, Yamagata, Niigata, Toyama, Ishikawa, Fukui).",
+            "Closed loop: Tokyo Station -> Chiba -> Ibaraki -> Pacific-side Tohoku -> Hokkaido -> verified ferry return to Aomori -> Sea-of-Japan side -> western Japan -> Shikoku -> Kyushu/Okinawa -> central Japan -> Kanagawa -> Saitama -> Gunma -> Tochigi -> Tokyo.",
+            "Tokyo is deliberately the final prefecture block. Its mainland and island components must be traversed with verified road/ship transfers, then the final leg returns to Tokyo Station.",
             "Prefecture order is a visit preference only; it does not assert that consecutive prefecture hubs are road-connected.",
             "All sea crossings and road-disconnected components remain unresolved until terminal and service evidence is approved."
         ],
@@ -284,7 +284,8 @@ def build_order(source, matrix_dir):
         "islandTransferReview": build_island_transfer_review(blocks, by_id, unresolved_municipalities),
         "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
-            "Approximate closed-loop prefecture order generated from ORS driving-car distance matrices.",
+            "Closed-loop itinerary starts at Tokyo Station, visits all 47 prefectures exactly once, places Tokyo last, and requires a final verified return to Tokyo Station.",
+            "The ordered road draft contains only snapped municipalities; unsnapped Toshima remains a required transfer-review item and is not yet counted as a playable visit.",
             "Road-disconnected components are not connected by invented straight lines.",
             "All inter-component transfers require separately verified ferry or other legal transport evidence.",
             "This is not yet a complete nationwide navigable route."

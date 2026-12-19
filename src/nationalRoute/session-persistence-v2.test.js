@@ -16,8 +16,8 @@ function fixture() {
       {id:'visit:A',nodeType:'municipality_visit',municipalityId:'A',...visit}
     ],
     legs:[
-      {id:'out',fromNodeId:'TOKYO_STATION',toNodeId:'visit:A',transport:'road',geometry,distanceMeters:measurePolyline(geometry),source:{provider:'test',roadDatasetVersion:'test'}},
-      {id:'back',fromNodeId:'visit:A',toNodeId:'TOKYO_STATION',transport:'road',geometry:back,distanceMeters:measurePolyline(back),source:{provider:'test',roadDatasetVersion:'test'}}
+      {id:'out',fromNodeId:'TOKYO_STATION',toNodeId:'visit:A',transport:'road',geometry,distanceMeters:measurePolyline(geometry),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test'}},
+      {id:'back',fromNodeId:'visit:A',toNodeId:'TOKYO_STATION',transport:'road',geometry:back,distanceMeters:measurePolyline(back),estimatedDurationSeconds:30,source:{provider:'test',roadDatasetVersion:'test'}}
     ]
   };
   const values=new Map();

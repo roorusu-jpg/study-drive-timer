@@ -165,7 +165,7 @@ export function advanceRoadTimeV2(state, manifest, elapsedSeconds) {
  * Advances a schematic ferry by elapsed seconds. Its chord distance is
  * explicitly approximate, but the arrival moment uses the official duration.
  */
-export function advanceSchematicShipTimeV2(state, manifest, elapsedSeconds) {
+export function advanceShipTimeV2(state, manifest, elapsedSeconds) {
   if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0) {
     throw new Error('船舶の経過時間は0以上の数値で指定してください');
   }
@@ -173,10 +173,11 @@ export function advanceSchematicShipTimeV2(state, manifest, elapsedSeconds) {
     throw new Error('再生状態とルートバージョンが一致しません');
   }
   const leg = currentLeg(state, manifest);
-  if (!leg || leg.transport !== 'ship' || leg.geometryType !== 'schematic_port_chord') {
-    throw new Error('現在の区間は公式所要時間を使う模式フェリーではありません');
+  if (!leg || leg.transport !== 'ship' || !['schematic_port_chord', 'navigated_route'].includes(leg.geometryType)) {
+    throw new Error('現在の区間は公式所要時間を持つ船舶区間ではありません');
   }
-  const duration = getLegScheduledDurationSeconds(leg);
+  const duration = leg.scheduledDurationSeconds;
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('船舶区間の公式所要時間が不正です');
   const nextElapsed = Math.min(duration, state.elapsedOnLegSeconds + elapsedSeconds);
   const nextFraction = nextElapsed / duration;
   const targetDistance = leg.distanceMeters * nextFraction;
@@ -186,6 +187,11 @@ export function advanceSchematicShipTimeV2(state, manifest, elapsedSeconds) {
     next.elapsedOnLegSeconds = nextElapsed;
   }
   return next;
+}
+
+/** Backwards-compatible alias for existing schematic ferry callers. */
+export function advanceSchematicShipTimeV2(state, manifest, elapsedSeconds) {
+  return advanceShipTimeV2(state, manifest, elapsedSeconds);
 }
 
 /** Read-only summary for UI rendering; port nodes are never municipality visits. */

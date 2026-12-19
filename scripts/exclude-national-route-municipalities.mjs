@@ -14,7 +14,7 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
       !Array.isArray(source.unresolvedMunicipalities)) {
     throw new Error('道路ルートレビュー入力の形式が不正です');
   }
-  const ids = source.orderedMunicipalityIds.filter(id => id !== '13362');
+  const ids = source.orderedMunicipalityIds.filter(id => !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(id));
   if (new Set(ids).size !== ids.length) throw new Error('訪問順に重複IDがあります');
   if (ids.includes('01698') || ids.includes('01700')) {
     throw new Error('北方領土の対象外自治体が訪問順に含まれています');
@@ -51,9 +51,9 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
     orderedMunicipalityIds: ids,
     expectedClosedLoopLegCount: ids.length + 1,
     unresolvedTransfers,
-    unresolvedMunicipalities: source.unresolvedMunicipalities.filter(item => item.id !== '13362'),
+    unresolvedMunicipalities: source.unresolvedMunicipalities.filter(item =>\n      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.id)),
     excludedMunicipalityIds,
-    routeOrderCorrections: (source.routeOrderCorrections || []).filter(item => item.municipalityId !== '13362'),
+    routeOrderCorrections: (source.routeOrderCorrections || []).filter(item =>\n      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.municipalityId)),
     routeExclusions: [
       ...(source.routeExclusions || []).filter(item => item.municipalityId !== '13362'),
       {

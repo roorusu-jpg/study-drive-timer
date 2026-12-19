@@ -331,7 +331,7 @@ def build_order(source, matrix_dir):
             component_records = apply_hokkaido_visit_order(component_records)
         for i, record in enumerate(component_records):
             record["requiresVerifiedFerryOrTransferBeforeNextSegment"] = i < len(component_records) - 1
-            record.pop("_priority")
+            record.pop("_priority", None)
             ordered_count += record["componentSize"]
         blocks.append({
             "prefectureCode": pref_code,

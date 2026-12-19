@@ -17,7 +17,9 @@ node scripts/terminal-route-pipeline.mjs validate-registry --strict
 node scripts/terminal-route-pipeline.mjs build-connectors input.json output.json
 ```
 
-Directionsは `avoid_features:["ferries"]` を指定し、端点吸着距離を検査する。200リクエストで停止し、各成功後にcheckpointを保存。直線道路フォールバックはない。
+Directionsは現行の https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson を使用し、`avoid_features:["ferries"]` を指定する。旧 api.openrouteservice.org は2026年11月に停止予定として案内されているため、新規処理では使用しない。端点吸着距離を検査し、200リクエストで停止、各成功後にcheckpointを保存する。直線道路フォールバックはない。
+
+ORSの道路区間ごとに、道路グラフ版、結果ライセンス（CC-BY-4.0）、ライセンスURL、APIが返す帰属表示、取得元URL、取得日を保存する。再利用時は「© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors」を表示する。帰属・ライセンス情報が欠ける結果はマニフェスト検証で拒否する。
 
 ## 3. フェリーGTFS取り込み
 ```sh
@@ -50,6 +52,7 @@ v2マニフェスト生成器は、ひとつの自治体間乗継に複数の船
 - 港候補45件、座標・再利用ライセンスの承認はまだ0件。
 - 東海汽船ODPT feedは認証と個別利用条件確認が必要。
 - 道路下書きは1,650道路区間、75未解決区間。港アクセス道路は別途生成が必要。
-- ルート順から利島村(13362)が抜けており、1回だけ追加する必要がある。
+- 利島村(13362)は scripts/insert-toshima-visit.mjs で新島村(13363)と大島町(13361)の間に1回だけ挿入する処理とテストがある。最新の道路形状ワークフロー成果物にこの補正を適用し、利島への船便2区間を検証するまでは、最終訪問順・マニフェストには未反映として扱う。
 - 留別村(01698)と蘂取村(01700)は現行の日本側道路網に接続できず、根拠のない道路・船便を作らない。
-- したがって本更新ではreadyな全国v2マニフェストは作成しない。本番UI/Render/mainは変更しない。
+- 道路区間の生成側も、各レッグにORSの道路グラフ版・CC-BY-4.0・帰属表示を保存するよう更新した。過去に生成済みの道路レッグはこの証跡が欠けるため、そのままready化せず再生成または個別監査が必要。
+- したがって現時点ではreadyな全国v2マニフェストは作成しない。本番UI/Render/mainは変更しない。

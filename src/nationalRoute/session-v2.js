@@ -1,5 +1,6 @@
 import {
   advanceRouteDistanceV2,
+  advanceRoadTimeV2,
   advanceSchematicShipTimeV2,
   createRoutePlaybackV2,
   getRoutePlaybackSnapshotV2
@@ -60,7 +61,7 @@ export function restDriveSessionV2(session) {
  */
 export function advanceDriveSessionV2(session, manifest, {
   elapsedSeconds,
-  travelledMeters = 0
+  travelledMeters = null
 }) {
   if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 ||
       !Number.isFinite(travelledMeters) || travelledMeters < 0) {
@@ -83,7 +84,9 @@ export function advanceDriveSessionV2(session, manifest, {
     next.routePlayback = advanceSchematicShipTimeV2(
       next.routePlayback, manifest, allowedSeconds
     );
-  } else if (travelledMeters > 0 && movementRatio > 0) {
+  } else if (travelledMeters == null && leg?.transport === 'road') {
+    next.routePlayback = advanceRoadTimeV2(next.routePlayback, manifest, allowedSeconds);
+  } else if (Number.isFinite(travelledMeters) && travelledMeters > 0 && movementRatio > 0) {
     next.routePlayback = advanceRouteDistanceV2(
       next.routePlayback, manifest, travelledMeters * movementRatio
     );

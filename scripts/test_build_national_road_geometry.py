@@ -14,11 +14,13 @@ class NationalRouteTests(unittest.TestCase):
         self.assertEqual(actual,[
             "12","08","07","04","03","02","01","05","06","15","16","17","18",
             "25","26","27","29","30","28","31","32","35","34","33",
-            "37","36","39","38","44","45","46","47","43","42","41","40",
-            "24","23","21","20","19","22","14","13","11","10","09"
+            "37","36","39","38","44","45","46","47",
+            "24","23","21","20","19","22","14","11","10","09","13"
         ])
         self.assertEqual(len(actual),47)
         self.assertEqual(set(actual),set(codes))
+        self.assertEqual(actual[0], "12")
+        self.assertEqual(actual[-1], "13")
 
     def test_preferred_prefecture_order_rejects_missing_prefecture(self):
         codes=[str(i).zfill(2) for i in range(1,48) if i != 18]

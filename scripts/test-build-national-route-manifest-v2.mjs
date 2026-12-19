@@ -12,11 +12,11 @@ const pA = {id:'port:a',nodeType:'port',name:'出発港',municipalityId:'13101',
 const pB = {id:'port:b',nodeType:'port',name:'到着港',municipalityId:'13102',lat:35.685,lon:139.771,coordinateEvidence:{sourceUrl:'https://ports.example.jp/b',accessedOn:'2026-12-18',license:'CC BY 4.0'}};
 function road(id, from, to, points) {
   return {id,fromMunicipalityId:from,toMunicipalityId:to,transport:'road',
-    distanceMeters:measurePolyline(points),geometryPolyline6:encodePolyline6(points),
+    distanceMeters:measurePolyline(points),geometryPolyline6:encodePolyline6(points),estimatedDurationSeconds:30,
     source:{provider:'test-router',roadDatasetVersion:'test-2026'}};
 }
 function connector(id, fromNodeId, toNodeId, points) {
-  return {id,fromNodeId,toNodeId,transport:'road',distanceMeters:measurePolyline(points),
+  return {id,fromNodeId,toNodeId,transport:'road',distanceMeters:measurePolyline(points),estimatedDurationSeconds:30,
     geometryPolyline6:encodePolyline6(points),source:{provider:'test-router',roadDatasetVersion:'test-2026'}};
 }
 function fixture() {

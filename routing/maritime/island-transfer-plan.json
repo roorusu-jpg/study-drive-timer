@@ -154,7 +154,53 @@
         "https://www.islandaccess.metro.tokyo.lg.jp/en/"
       ],
       "status": "service_network_confirmed_geometry_pending",
-      "notes": "The published service is a multi-day round trip and must be scheduled as such. Hahajima is inside municipality 13421; include it only as an optional same-municipality branch if the game later models island sub-visits."
+      "notes": "The published service is a multi-day round trip and must be scheduled as such. Hahajima is inside municipality 13421; include it only as an optional same-municipality branch if the game later models island sub-visits. The final return to Tokyo must be modeled as a passenger-ship leg from Futami Port to Takeshiba, followed by a separate real-road leg from Takeshiba to Tokyo Station; a direct municipality-to-Tokyo Station road edge is invalid.",
+      "returnPathPlan": {
+        "status": "service_pattern_verified_geometry_pending",
+        "sourceEvidence": [
+          "https://www.ogasawarakaiun.co.jp/service/index.html",
+          "https://www.vill.ogasawara.tokyo.jp/communication/",
+          "https://www.ogasawarakaiun.co.jp/access/"
+        ],
+        "legs": [
+          {
+            "from": "13421",
+            "viaTerminal": "父島・二見港",
+            "toTerminal": "東京港・竹芝客船ターミナル",
+            "to": "TAKESHIBA_TERMINAL",
+            "mode": "passenger_ship",
+            "scheduledDurationHours": 24,
+            "typicalReturnDepartureLocal": "15:00",
+            "typicalReturnArrivalLocal": "翌日15:00",
+            "serviceFrequency": "おおむね6日に1便",
+            "dateSpecificOperationMustBeChecked": true,
+            "playerVehicleCarried": false,
+            "geometryStatus": "pending_verified_terminal_geometry_and_reusable_track"
+          },
+          {
+            "from": "TAKESHIBA_TERMINAL",
+            "to": "TOKYO_STATION",
+            "mode": "road",
+            "geometryStatus": "pending_real_road_directions"
+          }
+        ],
+        "terminalEvidence": {
+          "origin": {
+            "name": "父島・二見港",
+            "address": "東京都小笠原村父島東町",
+            "coordinates": null,
+            "coordinateStatus": "not_verified_from_authoritative_port_dataset"
+          },
+          "destination": {
+            "name": "東京港竹芝客船ターミナル",
+            "address": "東京都港区海岸1-12-2",
+            "coordinates": null,
+            "coordinateStatus": "not_verified_from_authoritative_port_dataset"
+          }
+        },
+        "implementationRule": "Replace the invalid direct 13421→TOKYO_STATION road edge with 13421→TAKESHIBA_TERMINAL by passenger ship and TAKESHIBA_TERMINAL→TOKYO_STATION by real road geometry. Do not use the player's car aboard the ship. Do not invent a sea polyline; use only approved reusable ship geometry or a clearly labeled schematic transfer after terminal and distance policy approval.",
+        "evidenceSummary": "Ogasawara Kaiun publishes Tokyo Takeshiba–Futami Port service with a typical 24-hour passage; the Ogasawara Village describes the service as approximately one sailing every six days. The return timetable pattern is Futami Port 15:00 to Takeshiba 15:00 the following day, subject to the date-specific timetable."
+      }
     }
   ],
   "terminalAndGeometryStatus": {
@@ -167,5 +213,6 @@
     ],
     "playable": false
   },
-  "sourcePolicy": "Operator service-network evidence is not route geometry or coordinate reuse permission. Keep all legs unresolved until exact terminal nodes and all required provenance are approved."
+  "sourcePolicy": "Operator service-network evidence is not route geometry or coordinate reuse permission. Keep all legs unresolved until exact terminal nodes and all required provenance are approved.",
+  "lastUpdated": "2026-12-19"
 }

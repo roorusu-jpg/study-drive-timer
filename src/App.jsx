@@ -2,6 +2,7 @@ import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
 
 
 const GourmetPhoto = ({item}) => {
@@ -1020,6 +1021,11 @@ function App() {
   const [municipalityFeatures,setMunicipalityFeatures] = useState([]);
   const [municipalityMaster,setMunicipalityMaster] = useState([]);
   const [municipalityRoutePlan,setMunicipalityRoutePlan] = useState(null);
+  const [nationalRouteManifest,setNationalRouteManifest] = useState(null);
+  const [nationalRouteManifestStatus,setNationalRouteManifestStatus] = useState('loading');
+  const [nationalRouteManifestSummary,setNationalRouteManifestSummary] = useState(null);
+  const [nationalRouteManifestMessage,setNationalRouteManifestMessage] = useState('');
+  const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
   const municipalityVisitedRef = useRef(municipalityVisitedData);
   municipalityVisitedRef.current=municipalityVisitedData;
@@ -1068,6 +1074,31 @@ function App() {
       });
     return ()=>{active=false;};
   },[municipalityReload]);
+  useEffect(()=>{
+    let active=true;
+    setNationalRouteManifestStatus('loading');
+    setNationalRouteManifestMessage('');
+    const loader=createNationalRouteManifestLoaderV2({
+      manifestUrl:'/data/national-route/manifest-v2.json',
+      expectedMunicipalityCount:1727
+    });
+    loader.load()
+      .then(({manifest,summary})=>{
+        if(!active)return;
+        setNationalRouteManifest(manifest);
+        setNationalRouteManifestSummary(summary);
+        setNationalRouteManifestStatus('ready');
+        setNationalRouteManifestMessage('全国ルートの全区間検証が完了しているよ。');
+      })
+      .catch(error=>{
+        if(!active)return;
+        setNationalRouteManifest(null);
+        setNationalRouteManifestSummary(null);
+        setNationalRouteManifestStatus('blocked');
+        setNationalRouteManifestMessage(error?.message||'全国ルートを検証できませんでした。');
+      });
+    return ()=>{active=false;};
+  },[nationalRouteManifestReload]);
   useEffect(()=>{
     try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
   },[municipalitySpecialtyData]);
@@ -2210,24 +2241,28 @@ function App() {
       </section>
       <aside className="side-column">
         <div className="panel trip-panel">
-          <div className="panel-title"><span className="panel-icon">🧭</span><div><h2>全国ドライブルート</h2><p>東京駅から全国の市区町村を巡る固定ルート</p></div></div>
-          <p className="address-message" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>
-            {nationalJourney.active
-              ? (nationalJourney.status==='paused'?'⏸️ 3時間走行したので休憩中だよ。下のボタンから再開できるよ。':'🚙 全国ルートを走行中だよ。')
-              : '東京駅をスタートして、全国の市区町村を順番に巡るよ。道路がない区間はゲーム内の仮航路で進むよ。'}
-          </p>
-          <div style={{display:'grid',gap:8}}>
-            <button type="button" className="primary-btn" onClick={startNationalJourney} disabled={!municipalityRoutePlan?.stops?.length||municipalityLoadStatus!=='ready'||busy||nationalJourney.active}>
-              🚉 東京駅から全国ルートを開始
-            </button>
-            {nationalJourney.active&&<button type="button" className="gacha-back" onClick={stopNationalJourney}>全国ルートを停止</button>}
+          <div className="panel-title"><span className="panel-icon">🧭</span><div><h2>全国ドライブルート</h2><p>東京駅発・全1,727市区町村を巡る固定ルート</p></div></div>
+          <div className="address-message" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>
+            {nationalRouteManifestStatus==='loading'
+              ? '🔄 検証済み全国ルートのデータを確認中…'
+              : nationalRouteManifestStatus==='ready'
+                ? '✅ '+nationalRouteManifestSummary.municipalityCount.toLocaleString('ja-JP')+'市区町村・'+nationalRouteManifestSummary.legCount.toLocaleString('ja-JP')+'区間のルートデータを検証したよ。'
+                : '🔒 全国ルートはまだ走行できません。'}
           </div>
-          {nationalJourney.active&&<small style={{display:'block',marginTop:10}}>
-            現在：{nationalJourney.index<(municipalityRoutePlan?.stops?.length||0)?(municipalityRoutePlan?.stops?.[nationalJourney.index]?.prefecture+' '+municipalityRoutePlan?.stops?.[nationalJourney.index]?.municipality):'東京駅へ帰還中'}
-            {' ・ '}{nationalJourney.status==='paused'?'3時間経過で停止中':nationalJourney.status==='running'?'自動走行中':'次の区間を準備中'}
-          </small>}
-          {municipalityLoadStatus!=='ready'&&<small>全国の行政区域データを読み込み中…</small>}
-           {municipalityLoadStatus==='ready'&&!municipalityRoutePlan&&<small>全国の固定道路ルートは検証中だよ。道路形状と航路を確認できるまで、仮の直線ルートでは開始しないよ。</small>}
+          {nationalRouteManifestStatus==='ready' ? (
+            <div style={{display:'grid',gap:7,marginTop:10}}>
+              <small>道路：約{(nationalRouteManifestSummary.totalRoadMeters/1000).toLocaleString('ja-JP',{maximumFractionDigits:1})} km</small>
+              <small>船舶：約{(nationalRouteManifestSummary.totalShipMeters/1000).toLocaleString('ja-JP',{maximumFractionDigits:1})} km（模式航路を含む場合は概算）</small>
+              <small>出発：東京駅 ／ 帰着：東京駅</small>
+              <small>走行開始機能は、実際の速度モデル・地図表示との接続確認が終わるまで有効化しないよ。</small>
+            </div>
+          ) : (
+            <div style={{display:'grid',gap:8,marginTop:10}}>
+              <small>{nationalRouteManifestMessage||'全区間の道路形状・港・運航時刻・ライセンスを確認中だよ。'}</small>
+              <small>道路は実際の道路形状のみ。船は確認済みの港間だけ。未確認区間を直線道路や架空のフェリーで補完しないよ。</small>
+              <button type="button" className="gacha-back" onClick={()=>setNationalRouteManifestReload(value=>value+1)} disabled={nationalRouteManifestStatus==='loading'}>全国ルートを再確認</button>
+            </div>
+          )}
         </div>
         <div className="panel timer-panel"><div className="panel-title"><span className="panel-icon">🚙</span><div><h2>ドライブ</h2><p>出発したら到着するか、休憩するまで走行！</p></div></div>
           <div className="timer-display">{fmt(elapsed)}</div><div className="timer-caption">{nationalJourney.active?'全国ルート '+(nationalJourney.index+1)+' / '+(municipalityRoutePlan?.totalStops||0)+' 地点・'+(running?'走行中':nationalJourney.status==='paused'?'3時間休憩中':'次区間を準備中'):running?'走行中・目的地に向かっています':route.length?'出発準備完了':'ルートを作成して出発しよう'}</div>{nationalJourney.active&&<p className="address-message">⏱️ 3時間休憩まで：{Math.max(0,Math.ceil((10800-nationalJourney.drivingSeconds)/60))}分</p>}

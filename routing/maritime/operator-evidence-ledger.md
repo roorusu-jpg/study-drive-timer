@@ -1615,3 +1615,20 @@ The Ogasawara Kaiun operator schedule must still be checked for the exact intend
 - Marix Line publishes a 2026 route timetable showing Yoron Port and Naha Port calls; its operator page states A-Line and Marix Line alternate on the Amami–Okinawa route. A-Line's published schedule shows the same port sequence. Tokashiki Village publishes the Ferry Tokashiki route and duration (about 70 minutes) and monthly schedule guidance.
 - Official evidence: https://marixline.com/en/price_schedule/ ; https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/c621e127d212ef2bed4c5e76704845b4.pdf ; https://www.vill.tokashiki.okinawa.jp/sempakujoho/unchin/2781.html ; https://www.vill.tokashiki.okinawa.jp/sempakujoho/3027.html .
 - Use passenger-only movement in the game; do not imply the player's car is carried. Date-specific timetable and weather checks are mandatory. Exact berth coordinates, reusable sea geometry, and terminal connectors remain pending. This annotation is research-only and not playable.
+
+
+## Final nine previously unreviewed transfer edges (2026-12-20)
+
+All nine edges below are now classified for route research. This closes the unreviewed queue, not the playable route: every item remains non-playable until exact terminals, current date-specific schedules, coordinates, and road/sea geometry are validated.
+
+- **49 Okinoshima Town → Shunan City:** Return from Saigo via Oki Kisen to Shichirui or Sakaiminato, then road to Shunan. Official 2026 timetable: https://www.oki-kisen.co.jp/download/dl-timetable/178 and https://www.oki-kisen.co.jp/files/original/202611111303087864c7b17dc.pdf .
+- **50 Osakikamijima Town → Kibi Chuo Town:** Use Sanyo Shosen from Tarumi/Shiraizu to Takehara, then road. Operator timetable: https://sanyo-shosen.jp/time.html . Exact island terminal still to select.
+- **52 Bizen City → Ayagawa Town:** Road-only Seto Ohashi corridor; no ferry. Road geometry must be fetched with ferry avoidance. Bridge authority: https://www.jb-honshi.co.jp/ .
+- **53 Naoshima Town → Kamiyama Town:** Miyanoura Port → Uno Port ferry (~20 min), then road to Kamiyama. Official access: https://naoshima.net/en/access/access_area/ and https://shikokukisen.com/en-routes/ .
+- **54 Kamijima Town → Keisen Town:** Passenger rapid boat from an appropriate Kamijima island port to Habu (Innoshima) or Imabari, then road. Do not carry the game car aboard the passenger boat. Official access: https://kamijima.info/access/ and https://kamijima.info/pdf/kamijima_guidebook_en.pdf .
+- **56 Tsushima City → Uki City:** Return from Izuhara/Hitakatsu to Hakata on Kyushu Yusen, then road to Uki. Operator landing page: https://www.kyu-you.co.jp/ . Exact selected timetable and terminal pair remain pending.
+- **57 Himeshima Village → Saito City:** Himeshima Port → Imi Port (about 20 min), then road to Saito. Seasonal timetable restrictions apply. Official village access: https://www.himeshima.jp/access/ .
+- **58 Misato Town (Miyazaki) → Yakushima Town:** Road to Kagoshima Port, then Ferry Yakushima 2 (about 4 hours) or passenger high-speed ship (about 1h45) to Miyanoura. Official town access: https://www.town.yakushima.kagoshima.jp/kanko/kanrenjoho/2/1902.html and https://www.town.yakushima.kagoshima.jp/soshiki/kanko_machizukuri/kankosushin/kankosite_English/568.html .
+- **71 Yonaguni Town → Taki Town:** Yonaguni–Ishigaki ferry is published at about 4.5 hours, twice weekly each direction. No continuous Ishigaki-to-mainland ferry chain is established; an Ishigaki → Naha air transfer is required before the Naha–Kagoshima ship and road leg. Air mode is not implemented, so this transfer is explicitly blocked pending product decision. Official access: https://www.yonaguni.jp/stay/ and https://marixline.com/en/price_schedule/ .
+
+No terminal coordinates, reusable maritime geometry, or playable flags were promoted by this review.

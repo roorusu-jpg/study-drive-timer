@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-
 import L from 'leaflet';
 import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
 import { createDriveSessionV2, getDriveSessionSnapshotV2 } from './nationalRoute/session-v2.js';
+import { getNationalRouteUiModelV2 } from './nationalRoute/ui-adapter-v2.js';
 
 
 const GourmetPhoto = ({item}) => {
@@ -1028,6 +1029,10 @@ function App() {
   const [nationalRouteManifestMessage,setNationalRouteManifestMessage] = useState('');
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
+  const nationalRouteUiModelV2 = useMemo(()=>{
+    if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
+    try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}
+  },[nationalRouteManifestStatus,nationalRouteManifest,nationalRouteSessionV2]);
   const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
   const municipalityVisitedRef = useRef(municipalityVisitedData);
   municipalityVisitedRef.current=municipalityVisitedData;
@@ -2236,6 +2241,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
+              {nationalRouteUiModelV2 && <><Polyline positions={nationalRouteUiModelV2.routeCoordinates} pathOptions={{color:'#6f91ad',weight:4,opacity:.65}}/><Polyline positions={nationalRouteUiModelV2.currentLegCoordinates} pathOptions={{color:nationalRouteUiModelV2.transportMode==='ship'?'#3b82f6':'#42c7e8',weight:6,opacity:.95,dashArray:nationalRouteUiModelV2.transportMode==='ship'?'8 10':undefined}}/><StableCarMarker position={nationalRouteUiModelV2.position} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={false} zIndexOffset={1400}><Popup>全国ルートV2・{nationalRouteUiModelV2.transportLabel}モード<br/>訪問済み {nationalRouteUiModelV2.completedMunicipalityCount.toLocaleString('ja-JP')} / {nationalRouteUiModelV2.municipalityCount.toLocaleString('ja-JP')}</Popup></StableCarMarker></>}
               {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:routeTransport==='ferry'?'#3b82f6':'#9bb0c4',weight:6,opacity:.8,dashArray:routeTransport==='ferry'?'10 10':undefined}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:routeTransport==='ferry'?'#7dd3fc':'#42c7e8',weight:6,opacity:.95,dashArray:routeTransport==='ferry'?'7 9':undefined}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></StableCarMarker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地</Popup></StableCarMarker>{friendMarkers}</>}
             </MapContainer>
             

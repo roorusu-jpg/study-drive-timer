@@ -70,15 +70,15 @@ export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_
   }
   return {schemaVersion:1,status:'research_only',playable:false,requestCount:requests,completedCount:results.length,connectors:results};
 }
-export const DEFAULT_READY_EXCLUDED_MUNICIPALITY_IDS = Object.freeze(['01698', '01700']);
+export const DEFAULT_READY_EXCLUDED_MUNICIPALITY_IDS = Object.freeze(['01698', '01700', '13362']);
 
-export function buildReadyNationalRouteV2(manifest,{expectedMunicipalityCount=1725,expectedExcludedMunicipalityIds=DEFAULT_READY_EXCLUDED_MUNICIPALITY_IDS}={}){
+export function buildReadyNationalRouteV2(manifest,{expectedMunicipalityCount=1724,expectedExcludedMunicipalityIds=DEFAULT_READY_EXCLUDED_MUNICIPALITY_IDS}={}){
   if(manifest?.status!=='ready') throw new Error('status=readyのマニフェストのみ出力可能です');
   if(manifest.unresolvedTransfers?.length||manifest.unresolvedMunicipalities?.length) throw new Error('未解決区間/自治体が残っています');
   const excluded = manifest.excludedMunicipalityIds;
   if (!Array.isArray(excluded) || excluded.length !== expectedExcludedMunicipalityIds.length ||
       expectedExcludedMunicipalityIds.some(id => !excluded.includes(id))) {
-    throw new Error('対象外自治体01698・01700の明示記録が必要です');
+    throw new Error('対象外自治体01698・01700・13362の明示記録が必要です');
   }
   const summary=validateNationalRouteManifestV2(manifest);
   if(summary.municipalityCount!==expectedMunicipalityCount) throw new Error('自治体数不足: '+summary.municipalityCount+'/'+expectedMunicipalityCount);

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "tokyo-islands-transfer-plan-2026-12-19",
+  "status": "research_only",
+  "gameVehicleMode": "ship_mode_not_loaded_aboard",
+  "vehicleCarriageUsedByGame": false,
+  "integrationPolicy": {
+    "finalPrefectureBlock": "13",
+    "mainlandTokyoBeforeIslandGroups": true,
+    "islandGroupsVisitEachMunicipalityOnce": true,
+    "groupTransitionsMayTransitThroughTakeshiba": true,
+    "finalReturn": "TOKYO_STATION",
+    "shipSchedulePolicy": "Use operator timetable and operation status for the selected service date; never hardcode a date-specific departure as a permanent schedule.",
+    "roadPolicy": "All terminal access and egress must be real road-only geometry; no straight-line road fallback.",
+    "playableGate": "Do not enable playback until exact terminals, coordinates and coordinate reuse terms, road connectors, ship duration, direction, service period, and full closed-loop continuity are verified."
+  },
+  "orderedIslandMunicipalityIds": [
+    "13361",
+    "13362",
+    "13363",
+    "13364",
+    "13381",
+    "13382",
+    "13401",
+    "13402",
+    "13421"
+  ],
+  "serviceGroups": [
+    {
+      "id": "izu-north",
+      "municipalityIds": [
+        "13361",
+        "13362",
+        "13363",
+        "13364"
+      ],
+      "proposedVisitOrder": [
+        "13361",
+        "13362",
+        "13363",
+        "13364"
+      ],
+      "servicePattern": "Takeshiba → Oshima → Toshima → Niijima/Shikinejima → Kozushima; return toward Takeshiba in reverse island order where the selected operator timetable permits.",
+      "returnToTakeshibaRequired": true,
+      "operatorCandidates": [
+        "Tokai Kisen",
+        "Shinshin Kisen"
+      ],
+      "evidenceUrls": [
+        "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+        "https://www.tokaikisen.co.jp/boarding/searoute/",
+        "https://www.tokaikisen.co.jp/schedule/"
+      ],
+      "status": "service_network_confirmed_geometry_pending",
+      "notes": "Shikinejima is part of Niijima Village (13363), so it is not a second municipality visit. Exact departure/arrival terminals and direction-specific operating dates must be checked for the chosen run."
+    },
+    {
+      "id": "izu-south",
+      "municipalityIds": [
+        "13381",
+        "13382",
+        "13401"
+      ],
+      "proposedVisitOrder": [
+        "13381",
+        "13382",
+        "13401"
+      ],
+      "servicePattern": "Takeshiba → Miyakejima → Mikurashima → Hachijojima; return toward Takeshiba according to the selected operator timetable.",
+      "returnToTakeshibaRequired": true,
+      "operatorCandidates": [
+        "Tokai Kisen"
+      ],
+      "evidenceUrls": [
+        "https://www.islandaccess.metro.tokyo.lg.jp/en/",
+        "https://www.tokaikisen.co.jp/schedule/"
+      ],
+      "status": "service_network_confirmed_geometry_pending",
+      "notes": "Exact port calls, dates, and return sequence remain to be validated against the selected sailing."
+    },
+    {
+      "id": "aogashima-branch",
+      "municipalityIds": [
+        "13402"
+      ],
+      "hubMunicipalityId": "13401",
+      "proposedVisitOrder": [
+        "13402"
+      ],
+      "servicePattern": "Hachijojima ↔ Aogashima; connect to the Hachijojima visit/port without counting Hachijojima twice.",
+      "returnToTakeshibaRequired": true,
+      "operatorCandidates": [
+        "Izu Shoto Kaihatsu"
+      ],
+      "evidenceUrls": [
+        "https://www.islandaccess.metro.tokyo.lg.jp/en/"
+      ],
+      "status": "service_network_confirmed_geometry_pending",
+      "notes": "Use a separately verified Hachijojima–Aogashima passenger service in both directions. Do not assume a daily sailing."
+    },
+    {
+      "id": "ogasawara",
+      "municipalityIds": [
+        "13421"
+      ],
+      "proposedVisitOrder": [
+        "13421"
+      ],
+      "servicePattern": "Takeshiba ↔ Futami Port (Chichijima); optional Hahajima Maru branch remains within the same Ogasawara Village municipality and does not add another municipality visit.",
+      "returnToTakeshibaRequired": true,
+      "operatorCandidates": [
+        "Ogasawara Kaiun",
+        "Izu Shoto Kaihatsu"
+      ],
+      "evidenceUrls": [
+        "https://www.ogasawarakaiun.co.jp/service/",
+        "https://www.ogasawarakaiun.co.jp/english/service/index.html",
+        "https://www.islandaccess.metro.tokyo.lg.jp/en/"
+      ],
+      "status": "service_network_confirmed_geometry_pending",
+      "notes": "The published service is a multi-day round trip and must be scheduled as such. Hahajima is inside municipality 13421; include it only as an optional same-municipality branch if the game later models island sub-visits."
+    }
+  ],
+  "terminalAndGeometryStatus": {
+    "portCoordinatesVerified": 0,
+    "roadConnectorsVerified": 0,
+    "reusableShipGeometryVerified": 0,
+    "dateSpecificTimetablesLocked": false,
+    "unresolvedRequiredMunicipalities": [
+      "13362"
+    ],
+    "playable": false
+  },
+  "sourcePolicy": "Operator service-network evidence is not route geometry or coordinate reuse permission. Keep all legs unresolved until exact terminal nodes and all required provenance are approved."
+}

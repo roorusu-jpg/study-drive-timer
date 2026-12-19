@@ -41,7 +41,8 @@ function fixture() {
         evidence:'Official operator route reviewed for test fixture.',
         sourceUrl:'https://operator.example.jp/route',
         service:{operator:'Test Ferry',direction:'A to B',validFrom:'2026-01-01',validThrough:'2027-12-31'},
-        geometrySource:{provider:'operator',license:'CC BY 4.0',accessedOn:'2026-12-18'}}}
+        geometrySource:{provider:'operator',license:'CC BY 4.0',accessedOn:'2026-12-18'},
+        gameVehicleMode:'ship_mode_not_loaded_aboard',vehicleCarriageUsedByGame:false}}
     ]
   };
 }
@@ -107,4 +108,35 @@ test('rejects road connectors without a verified duration estimate', () => {
   const input=fixture();
   delete input.roadConnectors[0].estimatedDurationSeconds;
   assert.throws(()=>buildNationalRouteManifestV2(input),/道路区間の形状・距離・出典が不足/);
+});
+
+test('supports a multi-leg ship transfer through an intermediate port without loading the car',()=>{
+  const input=fixture();
+  const intermediate={id:'port:transfer',nodeType:'port',name:'中継港',municipalityId:'13102',
+    lat:35.686,lon:139.772,coordinateEvidence:{sourceUrl:'https://ports.example.jp/mid',accessedOn:'2026-12-18',license:'CC BY 4.0'}};
+  input.ports.push(intermediate);
+  const first=input.transfers[0].shipLeg;
+  const second={...first,fromNodeId:'port:transfer',toNodeId:'port:b',shipRouteId:'test-ferry-2',
+    service:{...first.service,direction:'中継港 to 到着港'}};
+  input.transfers[0].shipLegs=[{...first,toNodeId:'port:transfer'},second];
+  delete input.transfers[0].shipLeg;
+  const {manifest}=buildNationalRouteManifestV2(input);
+  const ships=manifest.legs.filter(x=>x.transport==='ship');
+  assert.equal(ships.length,2);
+  assert.deepEqual(ships.map(x=>[x.fromNodeId,x.toNodeId]),[
+    ['port:a','port:transfer'],['port:transfer','port:b']
+  ]);
+  assert.ok(ships.every(x=>x.gameVehicleMode==='ship_mode_not_loaded_aboard'&&x.vehicleCarriageUsedByGame===false));
+});
+
+test('rejects a ship transfer that marks the player car as carried aboard',()=>{
+  const input=fixture();
+  input.transfers[0].shipLeg.vehicleCarriageUsedByGame=true;
+  assert.throws(()=>buildNationalRouteManifestV2(input),/車両非積載指定/);
+});
+
+test('rejects a ship transfer without an explicit ship-mode transition',()=>{
+  const input=fixture();
+  delete input.transfers[0].shipLeg.gameVehicleMode;
+  assert.throws(()=>buildNationalRouteManifestV2(input),/車両非積載指定/);
 });

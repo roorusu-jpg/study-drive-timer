@@ -38,6 +38,7 @@ export function createNationalRouteManifestLoaderV2({
         if (expectedMunicipalityCount === DEFAULT_NATIONAL_MUNICIPALITY_COUNT) {
           const excluded = manifest.excludedMunicipalityIds;
           if (!Array.isArray(excluded) ||
+              excluded.length !== DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS.length ||
               DEFAULT_EXCLUDED_NATIONAL_MUNICIPALITY_IDS.some(id => !excluded.includes(id)) ||
               new Set(excluded).size !== excluded.length ||
               excluded.some(id => manifest.municipalities.some(municipality => municipality.id === id))) {

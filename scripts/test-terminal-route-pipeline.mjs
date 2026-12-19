@@ -230,3 +230,19 @@ test('Hokkaido ferry registry records official terminal addresses but keeps bert
   }
   assert.equal(validateTerminalRegistry(registry).verifiedCount,0);
 });
+
+
+test('national transfer review queue preserves every unresolved draft edge without enabling playback',()=>{
+  const queue=JSON.parse(fs.readFileSync(new URL('../routing/maritime/national-transfer-review-queue.json',import.meta.url),'utf8'));
+  assert.equal(queue.source.workflowRunNumber,37);
+  assert.equal(queue.transferCount,75);
+  assert.equal(queue.transfers.length,75);
+  assert.equal(queue.plannedInExistingTransferPlanCount,5);
+  assert.equal(queue.unreviewedCount,70);
+  assert.equal(queue.transfers.every(item=>item.playable===false),true);
+  assert.equal(queue.policy.noInventedSeaRoutes,true);
+  assert.equal(queue.policy.noStraightLineRoadFallback,true);
+  assert.deepEqual(queue.policy.blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute,['01698','01700']);
+  assert.equal(new Set(queue.transfers.map(item=>item.sequence)).size,75);
+  assert.equal(new Set(queue.transfers.map(item=>item.fromMunicipalityId+'>'+item.toMunicipalityId)).size,75);
+});

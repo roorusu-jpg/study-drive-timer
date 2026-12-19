@@ -26,6 +26,10 @@ test('inserts Toshima between Niijima and Oshima and splits unresolved edge',()=
   assert.equal(out.legs.length,1);
   assert.equal(out.status,'road_legs_retrieved_transfer_review_pending');
   assert.equal(out.routeOrderCorrections[0].status,'visit_order_corrected_transfer_geometry_pending');
+  assert.deepEqual(out.islandTransferPlan.requiredTransferVisitMunicipalityIds,['13362','13421']);
+  assert.equal(out.islandTransferPlan.status,'research_only');
+  assert.equal(out.islandTransferPlan.gameVehicleMode,'ship_mode_not_loaded_aboard');
+  assert.equal(out.islandTransferPlan.vehicleCarriageUsedByGame,false);
 });
 
 test('does not duplicate Toshima on repeated application',()=>{

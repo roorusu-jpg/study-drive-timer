@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routeVersion": "national-mlit-n03-2026-01-01-road-draft-v2-toshima-order-correction",
+  "routeVersion": "national-mlit-n03-2026-01-01-road-draft-v2-toshima-order-correction-superseded-by-three-exclusion-policy",
   "source": {
     "workflowRunNumber": 37,
     "workflowRunId": 50500870324,
@@ -16,9 +16,12 @@
     "requireVerifiedTerminalsAndPublishedDuration": true,
     "blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute": [
       "01698",
-      "01700"
+      "01700",
+      "13362"
     ],
-    "doNotMarkPlayableUntilAllTransfersAndClosedLoopAreVerified": true
+    "doNotMarkPlayableUntilAllTransfersAndClosedLoopAreVerified": true,
+    "exclusionPolicyUpdatedOn": "2026-12-20",
+    "exclusionPolicyNote": "The route review queue is a historical research artifact from the Toshima-included draft; its two Toshima-adjacent edges are not required municipality visits under the current three-municipality exclusion policy. The replacement Niijima-to-Oshima connection remains unresolved until a valid road or passenger-ship transfer is evidenced."
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,

@@ -1,0 +1,1078 @@
+{
+  "schemaVersion": 1,
+  "routeVersion": "national-mlit-n03-2026-01-01-road-draft-v2-toshima-order-correction",
+  "source": {
+    "workflowRunNumber": 37,
+    "workflowRunId": 50500870324,
+    "artifact": "national-road-geometry-draft",
+    "artifactId": 17315092034,
+    "generatedOn": "2026-12-19",
+    "sourceStatus": "road_legs_retrieved_transfer_review_pending"
+  },
+  "policy": {
+    "noInventedSeaRoutes": true,
+    "noStraightLineRoadFallback": true,
+    "shipModeDoesNotCarryPlayerCar": true,
+    "requireVerifiedTerminalsAndPublishedDuration": true,
+    "blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute": [
+      "01698",
+      "01700"
+    ],
+    "doNotMarkPlayableUntilAllTransfersAndClosedLoopAreVerified": true
+  },
+  "transferCount": 75,
+  "plannedInExistingTransferPlanCount": 5,
+  "unreviewedCount": 70,
+  "transfers": [
+    {
+      "sequence": 1,
+      "fromMunicipalityId": "01361",
+      "toMunicipalityId": "01367",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 2,
+      "fromMunicipalityId": "01367",
+      "toMunicipalityId": "01362",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 3,
+      "fromMunicipalityId": "15342",
+      "toMunicipalityId": "15224",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 4,
+      "fromMunicipalityId": "15224",
+      "toMunicipalityId": "15307",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 5,
+      "fromMunicipalityId": "15307",
+      "toMunicipalityId": "15586",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 6,
+      "fromMunicipalityId": "15586",
+      "toMunicipalityId": "15212",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 7,
+      "fromMunicipalityId": "32201",
+      "toMunicipalityId": "32527",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 8,
+      "fromMunicipalityId": "32527",
+      "toMunicipalityId": "32526",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 9,
+      "fromMunicipalityId": "32526",
+      "toMunicipalityId": "32525",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 10,
+      "fromMunicipalityId": "32525",
+      "toMunicipalityId": "32206",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 11,
+      "fromMunicipalityId": "34203",
+      "toMunicipalityId": "34431",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 12,
+      "fromMunicipalityId": "37206",
+      "toMunicipalityId": "37322",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 13,
+      "fromMunicipalityId": "37324",
+      "toMunicipalityId": "37364",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 14,
+      "fromMunicipalityId": "38202",
+      "toMunicipalityId": "38356",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 15,
+      "fromMunicipalityId": "42208",
+      "toMunicipalityId": "42210",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 16,
+      "fromMunicipalityId": "42210",
+      "toMunicipalityId": "42383",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 17,
+      "fromMunicipalityId": "42383",
+      "toMunicipalityId": "42411",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 18,
+      "fromMunicipalityId": "42411",
+      "toMunicipalityId": "42211",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 19,
+      "fromMunicipalityId": "44209",
+      "toMunicipalityId": "44322",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 20,
+      "fromMunicipalityId": "46505",
+      "toMunicipalityId": "46502",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 21,
+      "fromMunicipalityId": "46213",
+      "toMunicipalityId": "46220",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 22,
+      "fromMunicipalityId": "46201",
+      "toMunicipalityId": "46304",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 23,
+      "fromMunicipalityId": "46304",
+      "toMunicipalityId": "46303",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 24,
+      "fromMunicipalityId": "46303",
+      "toMunicipalityId": "46529",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 25,
+      "fromMunicipalityId": "46529",
+      "toMunicipalityId": "46222",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 26,
+      "fromMunicipalityId": "46525",
+      "toMunicipalityId": "46531",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 27,
+      "fromMunicipalityId": "46532",
+      "toMunicipalityId": "46533",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 28,
+      "fromMunicipalityId": "47353",
+      "toMunicipalityId": "47208",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 29,
+      "fromMunicipalityId": "47311",
+      "toMunicipalityId": "47315",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 30,
+      "fromMunicipalityId": "47315",
+      "toMunicipalityId": "47308",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 31,
+      "fromMunicipalityId": "47212",
+      "toMunicipalityId": "47354",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 32,
+      "fromMunicipalityId": "47354",
+      "toMunicipalityId": "47355",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 33,
+      "fromMunicipalityId": "47355",
+      "toMunicipalityId": "47358",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 34,
+      "fromMunicipalityId": "13209",
+      "toMunicipalityId": "13364",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 35,
+      "fromMunicipalityId": "13364",
+      "toMunicipalityId": "13363",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 36,
+      "fromMunicipalityId": "13361",
+      "toMunicipalityId": "13381",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 37,
+      "fromMunicipalityId": "13381",
+      "toMunicipalityId": "13382",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 38,
+      "fromMunicipalityId": "13382",
+      "toMunicipalityId": "13401",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 39,
+      "fromMunicipalityId": "13401",
+      "toMunicipalityId": "13402",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 40,
+      "fromMunicipalityId": "02446",
+      "toMunicipalityId": "01484",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 41,
+      "fromMunicipalityId": "01484",
+      "toMunicipalityId": "01696",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 42,
+      "fromMunicipalityId": "01697",
+      "toMunicipalityId": "01695",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 43,
+      "fromMunicipalityId": "01695",
+      "toMunicipalityId": "01699",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 44,
+      "fromMunicipalityId": "01699",
+      "toMunicipalityId": "01216",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 45,
+      "fromMunicipalityId": "01516",
+      "toMunicipalityId": "01517",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 46,
+      "fromMunicipalityId": "01517",
+      "toMunicipalityId": "01519",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 47,
+      "fromMunicipalityId": "01518",
+      "toMunicipalityId": "05327",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 48,
+      "fromMunicipalityId": "32505",
+      "toMunicipalityId": "32528",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 49,
+      "fromMunicipalityId": "32528",
+      "toMunicipalityId": "35215",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 50,
+      "fromMunicipalityId": "34431",
+      "toMunicipalityId": "33681",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 51,
+      "fromMunicipalityId": "33204",
+      "toMunicipalityId": "33211",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 52,
+      "fromMunicipalityId": "33211",
+      "toMunicipalityId": "37387",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 53,
+      "fromMunicipalityId": "37364",
+      "toMunicipalityId": "36342",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 54,
+      "fromMunicipalityId": "38356",
+      "toMunicipalityId": "40421",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 55,
+      "fromMunicipalityId": "42211",
+      "toMunicipalityId": "42209",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 56,
+      "fromMunicipalityId": "42209",
+      "toMunicipalityId": "43213",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 57,
+      "fromMunicipalityId": "44322",
+      "toMunicipalityId": "45208",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 58,
+      "fromMunicipalityId": "45431",
+      "toMunicipalityId": "46505",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 59,
+      "fromMunicipalityId": "46534",
+      "toMunicipalityId": "46535",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 60,
+      "fromMunicipalityId": "46535",
+      "toMunicipalityId": "47353",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 61,
+      "fromMunicipalityId": "47358",
+      "toMunicipalityId": "47356",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 62,
+      "fromMunicipalityId": "47356",
+      "toMunicipalityId": "47361",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 63,
+      "fromMunicipalityId": "47361",
+      "toMunicipalityId": "47360",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 64,
+      "fromMunicipalityId": "47360",
+      "toMunicipalityId": "47359",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 65,
+      "fromMunicipalityId": "47359",
+      "toMunicipalityId": "47214",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 66,
+      "fromMunicipalityId": "47214",
+      "toMunicipalityId": "47375",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 67,
+      "fromMunicipalityId": "47375",
+      "toMunicipalityId": "47207",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 68,
+      "fromMunicipalityId": "47207",
+      "toMunicipalityId": "47357",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 69,
+      "fromMunicipalityId": "47357",
+      "toMunicipalityId": "47381",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 70,
+      "fromMunicipalityId": "47381",
+      "toMunicipalityId": "47382",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 71,
+      "fromMunicipalityId": "47382",
+      "toMunicipalityId": "24441",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 72,
+      "fromMunicipalityId": "13402",
+      "toMunicipalityId": "13421",
+      "reviewStatus": "unreviewed",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 73,
+      "fromMunicipalityId": "13421",
+      "toMunicipalityId": "TOKYO_STATION",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 74,
+      "fromMunicipalityId": "13363",
+      "toMunicipalityId": "13362",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    },
+    {
+      "sequence": 75,
+      "fromMunicipalityId": "13362",
+      "toMunicipalityId": "13361",
+      "reviewStatus": "covered_by_existing_transfer_plan_geometry_pending",
+      "evidenceRequired": [
+        "official_operator_or_transport_authority_route",
+        "exact_terminal_pair",
+        "date_or_season_operation",
+        "published_duration",
+        "terminal_coordinate_and_reuse_evidence"
+      ],
+      "playable": false
+    }
+  ]
+}

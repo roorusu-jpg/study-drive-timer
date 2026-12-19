@@ -238,7 +238,14 @@ test('national transfer review queue preserves every unresolved draft edge witho
   assert.equal(queue.transferCount,75);
   assert.equal(queue.transfers.length,75);
   assert.equal(queue.plannedInExistingTransferPlanCount,5);
-  assert.equal(queue.unreviewedCount,70);
+  assert.equal(queue.unreviewedCount,16);
+  assert.equal(queue.reviewMetadata.matchedReviewedPairs,55);
+  assert.equal(queue.reviewMetadata.newlyAnnotatedUnreviewedPairs,54);
+  assert.equal(queue.reviewMetadata.remainingUnreviewedPairs,16);
+  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='reviewed_research_only').length,54);
+  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='covered_by_existing_transfer_plan_geometry_pending').length,5);
+  assert.equal(queue.transfers.filter(item=>item.ledgerReview).length,55);
+  assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.policy.noInventedSeaRoutes,true);
   assert.equal(queue.policy.noStraightLineRoadFallback,true);

@@ -25,6 +25,10 @@ export function validateTerminalRegistry(registry,{strict=false}={}) {
   if(strict&&pending) throw new Error('座標・ライセンス未確認の港が'+pending+'件あります');
   return {terminalCount:ids.size,verifiedCount:verified,pendingCount:pending};
 }
+const ORS_DIRECTIONS_URL='https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson';
+const ORS_LICENSE='CC-BY-4.0';
+const ORS_LICENSE_URL='https://staging.openrouteservice.org/terms-of-service/';
+const ORS_ATTRIBUTION='© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors';
 const validPoint=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=20&&p.lat<=50&&p.lon>=120&&p.lon<=155;
 
 export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_KEY,fetchImpl=fetch,maxRequests=200,pauseMs=150,checkpoint=null,onCheckpoint=async()=>{}}={}){
@@ -41,17 +45,19 @@ export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_
     if(!port||port.status!=='verified'||!port.coordinateEvidence?.license||!port.coordinateEvidence?.sourceUrl?.startsWith('https://')) throw new Error('港座標・ライセンス未検証: '+c.id);
     if(completed.has(c.id)) continue;
     if(requests>=maxRequests) throw new Error('ORSリクエスト上限。checkpointから再開してください');
-    const res=await fetchImpl('https://api.openrouteservice.org/v2/directions/driving-car/geojson',{method:'POST',headers:{Authorization:apiKey,'Content-Type':'application/json'},body:JSON.stringify({coordinates:[[from.lon,from.lat],[to.lon,to.lat]],instructions:false,options:{avoid_features:['ferries']}})});
+    const res=await fetchImpl(ORS_DIRECTIONS_URL,{method:'POST',headers:{Authorization:apiKey,'Content-Type':'application/json'},body:JSON.stringify({coordinates:[[from.lon,from.lat],[to.lon,to.lat]],instructions:false,options:{avoid_features:['ferries']}})});
     requests++;
     if(!res.ok) throw new Error('ORS HTTP '+res.status+': '+c.id);
     const data=await res.json(),coords=data?.features?.[0]?.geometry?.coordinates;
     const roadDatasetVersion=data?.metadata?.engine?.graph_date;
+    const responseAttribution=data?.metadata?.attribution;
     if(!Array.isArray(coords)||coords.length<2) throw new Error('道路形状なし: '+c.id);
     if(typeof roadDatasetVersion!=='string'||!roadDatasetVersion.trim()||roadDatasetVersion.trim().toLowerCase()==='unknown') throw new Error('ORSの道路グラフ版が取得できません: '+c.id);
+    if(typeof responseAttribution!=='string'||!responseAttribution.trim()) throw new Error('ORSの帰属表示情報が取得できません: '+c.id);
     const geometry=coords.map(([lon,lat])=>({lat,lon}));
     if(!geometry.every(validPoint)||haversineMeters(from,geometry[0])>1500||haversineMeters(to,geometry.at(-1))>1500) throw new Error('道路端点の座標/吸着距離が不正: '+c.id);
     const distanceMeters=measurePolyline(geometry);
-    results.push({id:c.id,fromNodeId:from.id,toNodeId:to.id,transport:'road',distanceMeters:Math.round(distanceMeters*100)/100,geometryPolyline6:encodePolyline6(geometry),source:{provider:'openrouteservice',roadDatasetVersion,avoidFeatures:['ferries']}});
+    results.push({id:c.id,fromNodeId:from.id,toNodeId:to.id,transport:'road',distanceMeters:Math.round(distanceMeters*100)/100,geometryPolyline6:encodePolyline6(geometry),source:{provider:'openrouteservice',roadDatasetVersion,license:ORS_LICENSE,licenseUrl:ORS_LICENSE_URL,attribution:responseAttribution||ORS_ATTRIBUTION,sourceUrl:ORS_DIRECTIONS_URL,accessedOn:new Date().toISOString().slice(0,10),avoidFeatures:['ferries']}});
     completed.add(c.id);
     await onCheckpoint({fingerprint,completed:[...completed],results});
     if(pauseMs) await new Promise(r=>setTimeout(r,pauseMs));

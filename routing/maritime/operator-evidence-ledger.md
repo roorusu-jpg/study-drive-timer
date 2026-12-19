@@ -1606,3 +1606,12 @@ The Ogasawara Kaiun operator schedule must still be checked for the exact intend
 - This is **not** a direct ferry. The existing `rebun-rishiri` transfer plan routes Rishiri via Oshidomari Port → Wakkanai Port on Heart Land Ferry (published passage about 100 minutes), then continues from Wakkanai by real road-only geometry through the mainland route to Kamikoani.
 - Official operator evidence: https://heartlandferry.jp/english/ and https://heartlandferry.jp/timetable/time1/ . Use the selected-date timetable and service status.
 - Evidence confirms a service pattern only. Exact terminal coordinates, reusable ship geometry, and mainland road connector remain pending. This edge remains research-only and is not playable.
+
+
+## Yoron to Tokashiki via Naha (2026-12-20)
+
+- Draft edge: `46535` Yoron Town → `47353` Tokashiki Village.
+- No direct Yoron–Tokashiki ferry is established. A supported passenger-service pattern is Yoron Port → Naha Port (Tomari) on the Kagoshima–Amami–Okinawa route, operated alternately by Marix Line and A-Line Ferry, then Naha Tomari Port → Tokashiki Port on Ferry Tokashiki.
+- Marix Line publishes a 2026 route timetable showing Yoron Port and Naha Port calls; its operator page states A-Line and Marix Line alternate on the Amami–Okinawa route. A-Line's published schedule shows the same port sequence. Tokashiki Village publishes the Ferry Tokashiki route and duration (about 70 minutes) and monthly schedule guidance.
+- Official evidence: https://marixline.com/en/price_schedule/ ; https://www.aline-ferry.com/cms/wp-content/uploads/2022/02/c621e127d212ef2bed4c5e76704845b4.pdf ; https://www.vill.tokashiki.okinawa.jp/sempakujoho/unchin/2781.html ; https://www.vill.tokashiki.okinawa.jp/sempakujoho/3027.html .
+- Use passenger-only movement in the game; do not imply the player's car is carried. Date-specific timetable and weather checks are mandatory. Exact berth coordinates, reusable sea geometry, and terminal connectors remain pending. This annotation is research-only and not playable.

@@ -25,7 +25,7 @@
   },
   "transferCount": 74,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 2,
+  "unreviewedCount": 1,
   "transfers": [
     {
       "sequence": 1,
@@ -1671,19 +1671,26 @@
         "exact_terminal_pair",
         "date_or_season_operation",
         "published_duration",
-        "terminal_coordinate_and_reuse_evidence"
+        "terminal_coordinate_and_reuse_evidence",
+        "Takeshiba_to_Tokyo_Station_road_geometry"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "reviewLabel": "Ogasawara return requires ship plus road connector.",
+        "reviewSummary": "Do not model this as a direct Ogasawara→Tokyo Station road leg. The existing island-transfer plan specifies Futami Port (Chichijima)→Takeshiba by Ogasawara Kaiun passenger ship, followed by a separate real-road leg from Takeshiba to Tokyo Station. Typical passage is about 24 hours, but the selected sailing/date, verified terminal coordinates, road connector and reusable geometry remain pending. The player's car is not carried aboard.",
+        "municipalityIdentity": "Ogasawara Village → Takeshiba Terminal → Tokyo Station"
+      },
+      "ledgerReviewSource": "routing/maritime/island-transfer-plan.json"
     }
   ],
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
     "reviewedOn": "2026-12-20",
-    "matchedReviewedPairs": 72,
-    "newlyAnnotatedUnreviewedPairs": 2,
-    "remainingUnreviewedPairs": 2,
+    "matchedReviewedPairs": 73,
+    "newlyAnnotatedUnreviewedPairs": 1,
+    "remainingUnreviewedPairs": 1,
     "preplannedPairs": 5,
-    "totalPairsWithoutLedgerAnnotation": 2,
-    "interpretation": "This queue is synchronized to the current 1,724-municipality road preview. The two historical Toshima-adjacent municipality edges were removed because Toshima (13362) is excluded; the current Niijima→Oshima edge replaces them and records Toshima only as a ship transit call. All classifications remain research-only. Even a scheduled service candidate is not playable until exact terminals, date-specific service, coordinates, road connectors, geometry and license are verified."
+    "totalPairsWithoutLedgerAnnotation": 1,
+    "interpretation": "This queue is synchronized to the current 1,724-municipality road preview. The two historical Toshima-adjacent municipality edges were removed because Toshima (13362) is excluded; the current Niijima→Oshima edge replaces them and records Toshima only as a ship transit call. Ogasawara return is recorded as a passenger-ship transfer to Takeshiba plus a separate road connector to Tokyo Station. All classifications remain research-only. The one remaining unreviewed pair needs municipality identity and service verification. No route is playable until exact terminals, date-specific service, coordinates, road connectors, geometry and license are verified."
   }
 }

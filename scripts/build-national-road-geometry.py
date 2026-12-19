@@ -143,48 +143,68 @@ def apply_preferred_prefecture_order(calculated_route, prefecture_codes):
 
 
 def apply_hokkaido_visit_order(component_records):
-    """Keep Hokkaido mainland last, then visit Rebun, Rishirifuji, and Rishiri."""
+    """Split matrix-connected ferry islands from Hokkaido mainland, then order visits."""
     records = [dict(record) for record in component_records]
+    target_ids = {"01516", "01517", "01519", "01518"}
     locations = {}
     for record_index, record in enumerate(records):
-        for municipality_id in record.get("municipalityIds", []):
-            if municipality_id in ("01516", "01517", "01519", "01518"):
+        ids = list(record.get("municipalityIds", []))
+        for municipality_id in ids:
+            if municipality_id in target_ids:
                 if municipality_id in locations:
                     raise ValueError(f"Duplicate Hokkaido itinerary municipality: {municipality_id}")
                 locations[municipality_id] = record_index
-    required = {"01516", "01517", "01519", "01518"}
+    required = target_ids
     missing = required - set(locations)
     if missing:
         raise ValueError(f"Required Hokkaido itinerary municipalities missing: {sorted(missing)}")
 
+    # The precomputed ORS matrix may include ferry connections. Its connected
+    # component therefore cannot be treated as a road-only component. Remove
+    # the three ferry-island municipalities from their matrix components and
+    # represent them as explicit, separate road segments.
+    island_ids = {"01517", "01519", "01518"}
     mainland_index = locations["01516"]
-    rebun_index = locations["01517"]
-    rishiri_index = locations["01519"]
-    rishiri_town_index = locations["01518"]
-    if mainland_index in (rebun_index, rishiri_index, rishiri_town_index):
-        raise ValueError("Hokkaido mainland and ferry-island visits must remain separate road components")
-    if rebun_index in (rishiri_index, rishiri_town_index):
-        raise ValueError("Rebun and Rishiri must remain separate ferry-connected road components")
-    if rishiri_index != rishiri_town_index:
-        raise ValueError("Rishirifuji and Rishiri must share the real island-road component")
+    for record in records:
+        original_ids = list(record.get("municipalityIds", []))
+        kept_ids = [mid for mid in original_ids if mid not in island_ids]
+        if kept_ids:
+            record["municipalityIds"] = kept_ids
+            record["componentSize"] = len(kept_ids)
+            if record.get("startMunicipalityId") in island_ids or record.get("startMunicipalityId") not in kept_ids:
+                record["startMunicipalityId"] = kept_ids[0]
+        else:
+            record["municipalityIds"] = []
+            record["componentSize"] = 0
 
-    mainland_ids = list(records[mainland_index]["municipalityIds"])
+    records = [record for record in records if record.get("municipalityIds")]
+    mainland_record = next(
+        record for record in records if "01516" in record["municipalityIds"]
+    )
+    mainland_ids = list(mainland_record["municipalityIds"])
     mainland_ids.remove("01516")
     mainland_ids.append("01516")
-    records[mainland_index]["municipalityIds"] = mainland_ids
-    records[mainland_index]["startMunicipalityId"] = mainland_ids[0]
+    mainland_record["municipalityIds"] = mainland_ids
+    mainland_record["componentSize"] = len(mainland_ids)
+    mainland_record["startMunicipalityId"] = mainland_ids[0]
 
-    rishiri_ids = list(records[rishiri_index]["municipalityIds"])
-    rishiri_ids = [mid for mid in rishiri_ids if mid not in ("01519", "01518")]
-    rishiri_ids.extend(["01519", "01518"])
-    records[rishiri_index]["municipalityIds"] = rishiri_ids
+    rebun_record = {
+        "componentSize": 1,
+        "startMunicipalityId": "01517",
+        "municipalityIds": ["01517"],
+        "matrixRoadDistanceMeters": 0.0,
+    }
+    rishiri_record = {
+        "componentSize": 2,
+        "startMunicipalityId": "01519",
+        "municipalityIds": ["01519", "01518"],
+        "matrixRoadDistanceMeters": 0.0,
+    }
 
-    ordered = [
-        record for index, record in enumerate(records)
-        if index not in (mainland_index, rebun_index, rishiri_index)
-    ]
-    ordered.extend([records[mainland_index], records[rebun_index], records[rishiri_index]])
-    return ordered
+    # Keep all other Hokkaido road components first, then mainland, Rebun,
+    # and finally the Rishiri island road segment.
+    others = [record for record in records if record is not mainland_record]
+    return others + [mainland_record, rebun_record, rishiri_record]
 
 def path_cost(path, matrix, return_to_start=False):
     total = 0.0

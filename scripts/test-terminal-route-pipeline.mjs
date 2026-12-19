@@ -67,7 +67,7 @@ test('road connector requests ferry-avoiding geometry and saves checkpoint', asy
       requestBody = JSON.parse(options.body);
       return {
         ok:true,
-        json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}],metadata:{engine:{graph_date:'2026-12-01'},attribution:'© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'}}})
+        json: async () => ({features:[{geometry:{coordinates:[[139,35],[139.005,35.005],[139.01,35.01]]}}],metadata:{engine:{graph_date:'2026-12-01'},attribution:'© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'}})
       };
     },
     onCheckpoint: async checkpoint => { saved = checkpoint; }

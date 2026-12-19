@@ -105,20 +105,33 @@ class NationalRouteTests(unittest.TestCase):
         ordered = m.apply_hokkaido_visit_order(records)
         self.assertEqual(
             [r["municipalityIds"] for r in ordered],
-            [["01003"], ["01001","01002","01516"], ["01517"], ["01520","01519","01518"]]
+            [["01003"], ["01520"], ["01001","01002","01516"], ["01517"], ["01519","01518"]]
         )
         self.assertEqual(ordered[-3]["municipalityIds"][-1], "01516")
         self.assertEqual(ordered[-2]["municipalityIds"], ["01517"])
-        self.assertEqual(ordered[-1]["municipalityIds"][-2:], ["01519","01518"])
+        self.assertEqual(ordered[-1]["municipalityIds"], ["01519","01518"])
 
-    def test_hokkaido_order_rejects_missing_or_wrong_component_layout(self):
+    def test_hokkaido_order_splits_ferry_islands_from_one_matrix_component(self):
+        records = [{
+            "componentSize": 5,
+            "startMunicipalityId": "01001",
+            "municipalityIds": ["01001", "01516", "01517", "01519", "01518"]
+        }]
+        ordered = m.apply_hokkaido_visit_order(records)
+        self.assertEqual(
+            [r["municipalityIds"] for r in ordered],
+            [["01001", "01516"], ["01517"], ["01519", "01518"]]
+        )
+        self.assertEqual([r["componentSize"] for r in ordered], [2, 1, 2])
+
+    def test_hokkaido_order_rejects_missing_or_duplicate_itinerary_municipalities(self):
         with self.assertRaisesRegex(ValueError, "missing"):
             m.apply_hokkaido_visit_order([{"municipalityIds":["01516"]}])
         records = [
-            {"municipalityIds":["01516","01517"]},
-            {"municipalityIds":["01519","01518"]}
+            {"municipalityIds":["01516","01517","01519","01518"]},
+            {"municipalityIds":["01517"]}
         ]
-        with self.assertRaisesRegex(ValueError, "separate road components"):
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
             m.apply_hokkaido_visit_order(records)
 
     def test_closed_loop_prefecture_order_returns_to_start(self):

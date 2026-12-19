@@ -93,7 +93,7 @@ jobs:
           # One road-only connector per segment transition, plus the final return to Tokyo Station.
           count += segment_count
           print("Planned ORS Directions requests (internal + closed-loop connectors):",count)
-          if count != 124: raise SystemExit(f"Expected 124 requests, got {count}")
+          if count != 127: raise SystemExit(f"Expected 127 requests, got {count}")
           PY
 
       - name: Request road geometries

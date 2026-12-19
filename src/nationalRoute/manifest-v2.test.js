@@ -131,6 +131,12 @@ test('rejects schematic chords without an official timetable duration', () => {
   assert.throws(() => validateNationalRouteManifestV2(manifest), /公式所要時間/);
 });
 
+test('requires an official duration for navigated ship geometry', () => {
+  const manifest = fixture();
+  manifest.legs[2] = { ...manifest.legs[2], geometryType: 'navigated_route', scheduledDurationSeconds: undefined };
+  assert.throws(() => validateNationalRouteManifestV2(manifest), /公式所要時間/);
+});
+
 test('rejects port coordinates without source and license provenance', () => {
   const manifest = fixture();
   manifest.routeNodes[2] = { ...manifest.routeNodes[2], coordinateEvidence: undefined };

@@ -12,6 +12,7 @@ on:
       - "routing/maritime/terminal-evidence-registry.json"
       - "routing/maritime/national-transfer-review-queue.json"
       - "scripts/test-terminal-route-pipeline.mjs"
+      - "scripts/terminal-route-pipeline.test.mjs"
       - ".github/workflows/test-terminal-route-pipeline.yml"
   workflow_dispatch:
 

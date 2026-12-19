@@ -20,6 +20,12 @@ export function validateTerminalRegistry(registry,{strict=false}={}) {
         throw new Error('検証済み港の座標・出典・ライセンス・帰属表示が不足: '+t.id);
       verified++;
     } else if(!['candidate','needs_coordinate_review'].includes(t.status)) throw new Error('不明な港status: '+t.id);
+    else if(t.coordinate!=null){
+      const c=t.coordinate,e=t.coordinateEvidence;
+      if(!Number.isFinite(c.lat)||!Number.isFinite(c.lon)||c.lat<20||c.lat>50||c.lon<120||c.lon>155||
+        !e?.sourceUrl?.startsWith('https://')||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e.accessedOn||'')||!e.license?.trim()||!e.attribution?.trim())
+        throw new Error('未承認港の座標候補にも出典・ライセンス・帰属表示が必要です: '+t.id);
+    }
   }
   const pending=ids.size-verified;
   if(strict&&pending) throw new Error('座標・ライセンス未確認の港が'+pending+'件あります');

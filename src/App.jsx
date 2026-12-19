@@ -3,7 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
-import { createDriveSessionV2, getDriveSessionSnapshotV2 } from './nationalRoute/session-v2.js';
+import {
+  advanceDriveSessionV2,
+  createDriveSessionV2,
+  getDriveSessionSnapshotV2,
+  pauseDriveSessionV2,
+  resumeDriveSessionV2,
+  restDriveSessionV2
+} from './nationalRoute/session-v2.js';
 import { getNationalRouteUiModelV2 } from './nationalRoute/ui-adapter-v2.js';
 import { loadDriveSessionV2, saveDriveSessionV2 } from './nationalRoute/session-persistence-v2.js';
 
@@ -1030,6 +1037,7 @@ function App() {
   const [nationalRouteManifestMessage,setNationalRouteManifestMessage] = useState('');
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
+  const nationalRouteTickRef = useRef(null);
   const nationalRouteUiModelV2 = useMemo(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
     try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}
@@ -1112,14 +1120,36 @@ function App() {
       setNationalRouteSessionV2(null);
       return;
     }
-    setNationalRouteSessionV2(previous=>previous?.routeVersion===nationalRouteManifest.routeVersion
-      ? previous
-      : (loadDriveSessionV2(window.localStorage,nationalRouteManifest) || createDriveSessionV2(nationalRouteManifest)));
+    setNationalRouteSessionV2(previous=>{
+      if(previous?.routeVersion===nationalRouteManifest.routeVersion)return previous;
+      const restored=loadDriveSessionV2(window.localStorage,nationalRouteManifest);
+      const session=restored||createDriveSessionV2(nationalRouteManifest);
+      // A browser reload must never resume driving unattended.
+      return session.status==='running'?pauseDriveSessionV2(session):session;
+    });
   },[nationalRouteManifestStatus,nationalRouteManifest]);
   useEffect(()=>{
     if(!nationalRouteSessionV2||nationalRouteManifestStatus!=='ready')return;
     saveDriveSessionV2(window.localStorage,nationalRouteSessionV2);
   },[nationalRouteSessionV2,nationalRouteManifestStatus]);
+  useEffect(()=>{
+    if(!nationalRouteSessionV2||nationalRouteManifestStatus!=='ready'||nationalRouteSessionV2.status!=='running')return;
+    nationalRouteTickRef.current=Date.now();
+    const timer=setInterval(()=>{
+      const now=Date.now();
+      const previous=nationalRouteTickRef.current??now;
+      nationalRouteTickRef.current=now;
+      const elapsedSeconds=Math.max(0,Math.min(2,(now-previous)/1000));
+      if(elapsedSeconds<=0)return;
+      setNationalRouteSessionV2(current=>{
+        if(!current||current.status!=='running')return current;
+        try{return advanceDriveSessionV2(current,nationalRouteManifest,{elapsedSeconds});}
+        catch(error){return pauseDriveSessionV2(current);}
+      });
+    },1000);
+    return ()=>{clearInterval(timer);nationalRouteTickRef.current=null;};
+  },[nationalRouteSessionV2?.status,nationalRouteManifestStatus,nationalRouteManifest]);
+
   useEffect(()=>{
     try{localStorage.setItem('sd_municipality_specialties',JSON.stringify(municipalitySpecialtyData));}catch{}
   },[municipalitySpecialtyData]);
@@ -2254,6 +2284,21 @@ function App() {
             <span>移動モード {nationalRouteUiModelV2.transportLabel}</span>
           </div>}
           {nationalRouteManifestStatus!=='ready' && <p style={{margin:'8px 0 0',fontSize:11,color:'#93a9bd'}}>安全のため、全国ルートの全区間が検証済みになるまで走行開始は無効です。</p>}
+          {nationalRouteManifestStatus==='ready' && nationalRouteSessionV2 && <div style={{display:'grid',gap:10,marginTop:14}}>
+            <div style={{display:'flex',gap:14,flexWrap:'wrap',fontSize:12,color:'#d9e8f5'}}>
+              <span>走行状態：{nationalRouteSessionV2.status==='running'?'走行中':nationalRouteSessionV2.status==='paused'?'一時停止':nationalRouteSessionV2.status==='rest_required'?'休憩が必要': '完走'}</span>
+              <span>連続走行：{Math.floor(nationalRouteSessionV2.drivingSeconds/60)} / {Math.floor(nationalRouteSessionV2.driveLimitSeconds/60)} 分</span>
+              <span>休憩回数：{nationalRouteSessionV2.restCount} 回</span>
+            </div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+              {nationalRouteSessionV2.status==='paused' && <button type="button" className="start-btn" onClick={()=>setNationalRouteSessionV2(current=>resumeDriveSessionV2(current))}>▶ 全国ルートを再開</button>}
+              {nationalRouteSessionV2.status==='running' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>pauseDriveSessionV2(current))}>⏸ 一時停止</button>}
+              {nationalRouteSessionV2.status==='rest_required' && <button type="button" className="start-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩してタイマーをリセット</button>}
+              {nationalRouteSessionV2.status==='paused' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩（180分タイマーをリセット）</button>}
+              {nationalRouteSessionV2.status==='completed' && <span style={{fontSize:13,color:'#86efac',fontWeight:700}}>全国ルート完走！</span>}
+            </div>
+            <small style={{fontSize:11,color:'#93a9bd'}}>道路は取得したルート所要時間、模式フェリーは公式時刻表の所要時間で進みます。ページ再読み込み後は安全のため一時停止状態になります。</small>
+          </div>}
         </section>
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>

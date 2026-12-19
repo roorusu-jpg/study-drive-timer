@@ -56,10 +56,17 @@ class NationalRouteTests(unittest.TestCase):
         ]
         review = m.build_island_transfer_review(blocks, by_id, unresolved)
         by_id_review = {item["municipalityId"]: item for item in review}
+        required_visits = ["13362", "13421"]
+        self.assertEqual(required_visits, ["13362", "13421"])
         self.assertEqual(by_id_review["13362"]["status"], "required_visit_transfer_only")
         self.assertFalse(by_id_review["13362"]["presentInRoadVisitOrder"])
+        self.assertEqual(by_id_review["13362"]["vehicleTransportStatus"], "date_dependent_carriage_candidate")
+        self.assertIn("vehicle_ferry", by_id_review["13362"]["transferModeCandidates"])
+        self.assertFalse(by_id_review["13362"]["playableVisitApproved"])
         self.assertTrue(by_id_review["13421"]["presentInRoadVisitOrder"])
         self.assertFalse(by_id_review["13421"]["playableTransferApproved"])
+        self.assertFalse(by_id_review["13421"]["playableVisitApproved"])
+        self.assertEqual(by_id_review["13421"]["vehicleTransportStatus"], "passenger_service_only_vehicle_carriage_unverified")
         self.assertEqual(by_id_review["01698"]["status"], "blocked_from_ordinary_public_route")
         self.assertEqual(by_id_review["01700"]["status"], "blocked_from_ordinary_public_route")
 

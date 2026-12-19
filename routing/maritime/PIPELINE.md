@@ -3,7 +3,7 @@
 このパイプラインは安全側に倒す設計。未確認データを自動でプレイ可能にしない。
 
 ## 1. 港座標・出典・ライセンス
-`terminal-evidence-registry.json` に45港の候補を登録した。現時点では全件 candidate、座標はnull。港名や運航情報だけでは座標の再利用許諾にならない。ODPTの東海汽船GTFSは候補だが、consumerKeyとフィード別利用条件の確認が必要。
+`terminal-evidence-registry.json` に45港を登録した。verifiedは0件。竹芝だけはOSMのferry_terminalエリア重心を座標候補として記録したが、岸壁・乗船口ではないためneeds_coordinate_reviewのまま。残り44港は座標未登録。港名や運航情報だけでは座標の再利用許諾にならない。ODPTの東海汽船GTFSは候補だが、consumerKeyとフィード別利用条件の確認が必要。
 
 ```sh
 node scripts/terminal-route-pipeline.mjs validate-registry
@@ -49,7 +49,7 @@ status=ready、全1,727自治体、連続した道路・船舶区間、港の根
 v2マニフェスト生成器は、ひとつの自治体間乗継に複数の船便区間を持てるようになった。これにより、八丈島や竹芝を中継して別の島しょグループへ進むような経路を、訪問自治体を増やさず表現できる。各船便区間には `gameVehicleMode:"ship_mode_not_loaded_aboard"` と `vehicleCarriageUsedByGame:false` が必須で、車両を船に載せる設定は検証器が拒否する。
 
 ## 現在の実データ上のブロッカー
-- 港候補45件、座標・再利用ライセンスの承認はまだ0件。
+- 港45件のverified承認は0件。竹芝はODbLのOSMターミナルエリア重心を候補記録しただけで、岸壁・乗船口・道路アクセス点は未確認。
 - 東海汽船ODPT feedは認証と個別利用条件確認が必要。
 - 道路下書きは1,650道路区間、75未解決区間。港アクセス道路は別途生成が必要。
 - 利島村(13362)は scripts/insert-toshima-visit.mjs で新島村(13363)と大島町(13361)の間に1回だけ挿入する処理とテストがある。最新の道路形状ワークフロー成果物にこの補正を適用し、利島への船便2区間を検証するまでは、最終訪問順・マニフェストには未反映として扱う。

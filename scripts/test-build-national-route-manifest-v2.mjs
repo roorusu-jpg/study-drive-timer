@@ -36,7 +36,7 @@ function fixture() {
       departurePortNodeId:'port:a',arrivalPortNodeId:'port:b',
       toDepartureConnectorId:'a-port',fromArrivalConnectorId:'port-b',
       shipLeg:{transport:'ship',fromNodeId:'port:a',toNodeId:'port:b',
-        shipRouteId:'test-ferry',geometryType:'navigated_route',
+        shipRouteId:'test-ferry',geometryType:'navigated_route',scheduledDurationSeconds:30,
         distanceMeters:measurePolyline(shipPoints),geometry:shipPoints,
         evidence:'Official operator route reviewed for test fixture.',
         sourceUrl:'https://operator.example.jp/route',

@@ -56,14 +56,9 @@ class NationalRouteTests(unittest.TestCase):
         ]
         review = m.build_island_transfer_review(blocks, by_id, unresolved)
         by_id_review = {item["municipalityId"]: item for item in review}
-        self.assertEqual(list(m.REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS), ["13362", "13421"])
+        self.assertEqual(list(m.REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS), ["13421"])
         self.assertEqual(list(m.BLOCKED_ORDINARY_PUBLIC_ROUTE_MUNICIPALITY_IDS), ["01698", "01700"])
-        self.assertEqual(by_id_review["13362"]["status"], "required_visit_transfer_only")
-        self.assertFalse(by_id_review["13362"]["presentInRoadVisitOrder"])
-        self.assertEqual(by_id_review["13362"]["gameVehicleMode"], "ship_mode_not_loaded_aboard")
-        self.assertFalse(by_id_review["13362"]["vehicleCarriageUsedByGame"])
-        self.assertIn("ship", by_id_review["13362"]["transferModeCandidates"])
-        self.assertFalse(by_id_review["13362"]["playableVisitApproved"])
+        self.assertNotIn("13362", by_id_review)
         self.assertTrue(by_id_review["13421"]["presentInRoadVisitOrder"])
         self.assertFalse(by_id_review["13421"]["playableTransferApproved"])
         self.assertFalse(by_id_review["13421"]["playableVisitApproved"])
@@ -71,9 +66,14 @@ class NationalRouteTests(unittest.TestCase):
         self.assertEqual(by_id_review["01698"]["status"], "blocked_from_ordinary_public_route")
         self.assertEqual(by_id_review["01700"]["status"], "blocked_from_ordinary_public_route")
 
-    def test_island_transfer_review_fails_if_toshima_or_ogasawara_is_missing(self):
-        with self.assertRaisesRegex(ValueError, "Toshima Village"):
-            m.build_island_transfer_review([], {"13421": {}}, [{"id": "01698"}, {"id": "01700"}])
+    def test_island_transfer_review_does_not_require_excluded_toshima(self):
+        review = m.build_island_transfer_review(
+            [], {"13421": {"id": "13421", "name": "小笠原村"}},
+            [{"id": "01698"}, {"id": "01700"}, {"id": "13362", "name": "利島村"}]
+        )
+        self.assertNotIn("13362", {item["municipalityId"] for item in review})
+
+    def test_island_transfer_review_still_requires_ogasawara(self):
         with self.assertRaisesRegex(ValueError, "Ogasawara Village"):
             m.build_island_transfer_review([], {}, [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}])
 

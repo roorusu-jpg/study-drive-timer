@@ -91,11 +91,11 @@ test('ready builder never promotes research or unresolved route data', () => {
   assert.throws(() => buildReadyNationalRouteV2({
     status:'ready', unresolvedTransfers:[], unresolvedMunicipalities:[],
     excludedMunicipalityIds:[]
-  }), /対象外自治体01698・01700/);
+  }), /対象外自治体01698・01700・13362/);
   assert.throws(() => buildReadyNationalRouteV2({
     status:'ready', unresolvedTransfers:[], unresolvedMunicipalities:[],
-    excludedMunicipalityIds:['01698','01701']
-  }), /対象外自治体01698・01700/);
+    excludedMunicipalityIds:['01698','01700','01701']
+  }), /対象外自治体01698・01700・13362/);
 });
 
 
@@ -260,7 +260,7 @@ test('national transfer review queue preserves every unresolved draft edge witho
   assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.policy.noInventedSeaRoutes,true);
   assert.equal(queue.policy.noStraightLineRoadFallback,true);
-  assert.deepEqual(queue.policy.blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute,['01698','01700']);
+  assert.deepEqual(queue.policy.blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute,['01698','01700','13362']);
   assert.equal(new Set(queue.transfers.map(item=>item.sequence)).size,75);
   assert.equal(new Set(queue.transfers.map(item=>item.fromMunicipalityId+'>'+item.toMunicipalityId)).size,75);
 });

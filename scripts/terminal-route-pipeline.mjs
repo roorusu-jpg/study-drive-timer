@@ -70,7 +70,7 @@ export async function buildTerminalConnectors(input,{apiKey=process.env.ORS_API_
   }
   return {schemaVersion:1,status:'research_only',playable:false,requestCount:requests,completedCount:results.length,connectors:results};
 }
-export function buildReadyNationalRouteV2(manifest,{expectedMunicipalityCount=1727}={}){
+export function buildReadyNationalRouteV2(manifest,{expectedMunicipalityCount=1725}={}){
   if(manifest?.status!=='ready') throw new Error('status=readyのマニフェストのみ出力可能です');
   if(manifest.unresolvedTransfers?.length||manifest.unresolvedMunicipalities?.length) throw new Error('未解決区間/自治体が残っています');
   const summary=validateNationalRouteManifestV2(manifest);

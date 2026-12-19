@@ -22,7 +22,7 @@
   },
   "transferCount": 75,
   "plannedInExistingTransferPlanCount": 5,
-  "unreviewedCount": 16,
+  "unreviewedCount": 11,
   "transfers": [
     {
       "sequence": 1,
@@ -808,7 +808,7 @@
       "sequence": 40,
       "fromMunicipalityId": "02446",
       "toMunicipalityId": "01484",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -816,13 +816,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "label": "Road-network/order diagnostic; not a ferry.",
+        "summary": "Road-network/order diagnostic. This edge is part of the Hashikami → Ashibetsu → Hakodate → Haboro sequence identified in the ledger as disconnected mainland jumps. Rebuild it with road-only routing and verified snapped endpoints; do not add a sea chord.",
+        "identity": "Hashikami Town → Haboro Town"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 41,
       "fromMunicipalityId": "01484",
       "toMunicipalityId": "01696",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -830,13 +836,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "label": "Northern Territories access blocked; no public route established.",
+        "summary": "Northern Territories access blocked. The ledger identifies 01696 as Tomari Village (泊村) in the legacy Northern Territories-coded sequence. Do not infer a domestic ferry or public route from Haboro; keep excluded from ordinary public playback pending an explicit product/access policy.",
+        "identity": "Haboro Town → Tomari Village (legacy Northern Territories code)"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 42,
       "fromMunicipalityId": "01697",
       "toMunicipalityId": "01695",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -844,13 +856,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "label": "Northern Territories-coded transfer blocked.",
+        "summary": "Northern Territories-coded transfer blocked. The ledger identifies 01697 as Ruyabetsu Village (留夜別村) and 01695 as Shikotan Village (色丹村); no current public domestic ferry access is established. Do not create a sea route or include this edge in ordinary public playback.",
+        "identity": "Ruyabetsu Village → Shikotan Village (legacy Northern Territories codes)"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 43,
       "fromMunicipalityId": "01695",
       "toMunicipalityId": "01699",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -858,13 +876,19 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "label": "Northern Territories-coded transfer blocked.",
+        "summary": "Northern Territories-coded transfer blocked. The ledger identifies 01695 as Shikotan Village (色丹村) and 01699 as Shana Village (紗那村); no current public domestic ferry access is established. Keep blocked and do not infer a ship connection.",
+        "identity": "Shikotan Village → Shana Village (legacy Northern Territories codes)"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 44,
       "fromMunicipalityId": "01699",
       "toMunicipalityId": "01216",
-      "reviewStatus": "unreviewed",
+      "reviewStatus": "reviewed_research_only",
       "evidenceRequired": [
         "official_operator_or_transport_authority_route",
         "exact_terminal_pair",
@@ -872,7 +896,13 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "ledgerReview": {
+        "label": "Northern Territories-to-mainland transfer blocked; route order unresolved.",
+        "summary": "Northern Territories-to-mainland transfer blocked. The ledger identifies 01699 as Shana Village (紗那村). No public domestic route to Ashibetsu is established; do not draw a sea chord or route this through ordinary public playback.",
+        "identity": "Shana Village (legacy Northern Territories code) → Ashibetsu City"
+      },
+      "ledgerReviewSource": "routing/maritime/operator-evidence-ledger.md"
     },
     {
       "sequence": 45,
@@ -1407,12 +1437,12 @@
   ],
   "reviewMetadata": {
     "source": "routing/maritime/operator-evidence-ledger.md",
-    "reviewedOn": "2026-12-19",
-    "matchedReviewedPairs": 55,
-    "newlyAnnotatedUnreviewedPairs": 54,
-    "remainingUnreviewedPairs": 16,
+    "reviewedOn": "2026-12-20",
+    "matchedReviewedPairs": 60,
+    "newlyAnnotatedUnreviewedPairs": 59,
+    "remainingUnreviewedPairs": 11,
     "preplannedPairs": 5,
-    "totalPairsWithoutLedgerAnnotation": 20,
+    "totalPairsWithoutLedgerAnnotation": 15,
     "interpretation": "Historical pair-level research annotations only. They do not approve any ship leg, terminal coordinate, timetable, geometry, or playback."
   }
 }

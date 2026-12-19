@@ -4,11 +4,6 @@ import path from 'node:path';
 
 export const EXCLUDED_NATIONAL_MUNICIPALITY_IDS = Object.freeze(['01698', '01700', '13362']);
 
-/**
- * Remove all three excluded municipalities from the required visit list.
- * Keep the Niijima-to-Oshima edge unresolved unless a reviewed route exists.
- * This transformation never invents road or ferry geometry.
- */
 export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCount = 1724 } = {}) {
   if (!source || !Array.isArray(source.orderedMunicipalityIds) ||
       !Array.isArray(source.legs) || !Array.isArray(source.unresolvedTransfers) ||
@@ -27,11 +22,11 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
   const excludedEdgePairs = new Set(['13363>13362', '13362>13361']);
   const unresolvedTransfers = source.unresolvedTransfers.filter(edge =>
     !excludedEdgePairs.has(edge.fromMunicipalityId + '>' + edge.toMunicipalityId));
-  const hasNiijimaOshimaGap = unresolvedTransfers.some(edge =>
-    edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
   const retainedLegs = source.legs.filter(edge =>
     !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.fromMunicipalityId) &&
     !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.toMunicipalityId));
+  const hasNiijimaOshimaGap = unresolvedTransfers.some(edge =>
+    edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
   const hasNiijimaOshimaRoad = retainedLegs.some(edge =>
     edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
 

@@ -1493,3 +1493,46 @@ This is a municipality representative point only. It is **not** a verified passe
 - Explicitly blocked: suspended Nagasaki–Arikawa service unless officially resumed.
 - Still not approved: exact port-node coordinates, all road-to-port connectors, date-specific service calendars for each selected leg, licensed sea-path geometry, and final visit-order compatibility.
 - No ferry geometry, schematic chord, or playable manifest leg was added by this review.
+
+
+## Sixth official-source review: Seto Inland Sea and Shikoku connections (2026-12-19)
+
+### Naoshima, Teshima and Inujima network
+
+- Shikoku Kisen's official route directory lists five route groups from Uno/Takamatsu to the art islands:
+  - Uno Port ↔ Miyanoura Port (Naoshima).
+  - Uno Port ↔ Honmura (Naoshima).
+  - Takamatsu Port ↔ Miyanoura Port (Naoshima).
+  - Miyanoura Port (Naoshima) ↔ Ieura Port (Teshima) ↔ Inujima.
+  - Uno Port ↔ Seto Port (Naoshima) is explicitly not open to general passengers; do not use it as a public route.
+- Official route directory: https://shikokukisen.com/routes/
+- The operator's Takamatsu–Miyanoura status page was checked on 2026-12-18 and showed normal operation. It lists approximately 50 minutes Takamatsu→Miyanoura and 60 minutes in the reverse direction, with vehicle carriage available on this ferry service: https://shikokukisen.com/takamatsu-miyanoura-ferry-unko/
+- The Naoshima tourism association also documents the Uno–Miyanoura and Takamatsu–Miyanoura connections and distinguishes ferries from passenger-only boats: https://naoshima.net/en/access/access_area/
+- Use exact port-to-port legs only. Do not assume the Miyanoura–Ieura–Inujima passenger-boat route carries vehicles or that every sailing calls at all three terminals; verify the selected sailing and mode.
+
+### Teshima and Shodoshima / Uno
+
+- Shodoshima Teshima Ferry's official timetable (revised 2025-12-01) publishes services among Uno, Ieura (Teshima), Karato (Teshima) and Tonosho (Shodoshima): https://www.shodoshima-ferry.co.jp/timetable/
+- The timetable distinguishes ferries from passenger ships. The ferry calls include Uno–Ieura–Karato–Tonosho in the published stop pattern; passenger-ship trips have different calls and must not be treated as vehicle ferries.
+- The operator notes a first-Tuesday-of-month hazardous-material vehicle sailing restriction for certain marked departures; check the date-specific timetable before choosing a service.
+- This supports separate terminal-to-terminal candidates, not an assumed direct connection between all island municipalities. Use the actual call sequence and only the correct ferry/boat mode.
+
+### Hiroshima, Kure and Matsuyama
+
+- Setonaikai Kisen's official cruise-ferry information identifies the car-ferry route Hiroshima Port ↔ Kure Port ↔ Matsuyama Kanko Port. Published sailing duration is approximately 2 hours 42 minutes Hiroshima–Matsuyama and 1 hour 57 minutes Kure–Matsuyama: https://setonaikaikisen.co.jp/language/en/cruise/
+- Its official December 2026 notice specifies a reduced weekday schedule from 2026-12-01 through 2026-12-25, while weekend/holiday service uses the regular schedule. This must be treated as a date-sensitive timetable, not a fixed daily frequency.
+- The same operator's Linear Jet is a separate passenger-only service on Hiroshima/Kure–Matsuyama; the operator explicitly says vehicles cannot be carried. Its published route distances are Hiroshima–Matsuyama 66.2 km and Kure–Matsuyama 48.8 km: https://www.setonaikaikisen.co.jp/language/en/jet/
+- Do not mix the cruise-ferry and Linear Jet schedules or vehicle capabilities. For game use, a ship-mode crossing may represent either service only after its exact port pair, service date and scheduled duration are selected.
+
+### Wakayama–Tokushima
+
+- Nankai Ferry's official operation-status page reports a reduced timetable from 2026-08-01 until further notice: https://nankai-ferry.co.jp/operation_status/225/
+- Its 2026-07-22 notice explains that the route changed from eight to six round trips per day from 2026-08-01 due to crew staffing, and states a policy to withdraw from the route by around the end of March 2028, subject to change: https://nankai-ferry.co.jp/3831/
+- Treat Wakayama Port ↔ Tokushima Port as a current scheduled-service candidate only while the operator's live status confirms service. The reduced schedule and possible future withdrawal must be reflected in any date-aware manifest; do not assume the old full timetable.
+
+### Review decision
+
+- Supported service-network candidates: Uno–Naoshima (Miyanoura/Honmura), Takamatsu–Naoshima (Miyanoura), Naoshima–Teshima–Inujima, Uno–Teshima–Shodoshima, Hiroshima/Kure–Matsuyama, and Wakayama–Tokushima.
+- Explicit exclusions/caveats: Uno–Seto Port is not open to general passengers; Linear Jet is passenger-only; Shodoshima/Teshima passenger-ship sailings are distinct from vehicle-ferry sailings; Nankai Ferry is operating a reduced schedule and has published a possible 2028 withdrawal policy.
+- Still not approved: exact terminal coordinates, road-to-port connectors, chosen sailing/direction/date, official scheduled duration for every selected leg, and licensed sea-path geometry (or a separately approved schematic port chord with the official duration).
+- No ferry geometry, schematic chord, or playable manifest leg was added by this review.

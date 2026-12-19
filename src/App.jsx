@@ -11,7 +11,7 @@ import {
   resumeDriveSessionV2,
   restDriveSessionV2
 } from './nationalRoute/session-v2.js';
-import { getNationalRouteUiModelV2 } from './nationalRoute/ui-adapter-v2.js';
+import { getNationalRouteUiModelV2, isNationalRouteTimingReadyV2 } from './nationalRoute/ui-adapter-v2.js';
 import { loadDriveSessionV2, saveDriveSessionV2 } from './nationalRoute/session-persistence-v2.js';
 
 
@@ -1038,9 +1038,7 @@ function App() {
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
   const nationalRouteTickRef = useRef(null);
-  const nationalRouteV2TimingReady = useMemo(()=>nationalRouteManifestStatus==='ready'&&Array.isArray(nationalRouteManifest?.legs)&&nationalRouteManifest.legs.length>0&&nationalRouteManifest.legs.every(leg=>leg.transport==='road'
-    ? Number.isFinite(leg.estimatedDurationSeconds)&&leg.estimatedDurationSeconds>0
-    : leg.transport==='ship'&&['schematic_port_chord','navigated_route'].includes(leg.geometryType)&&Number.isFinite(leg.scheduledDurationSeconds)&&leg.scheduledDurationSeconds>0),[nationalRouteManifestStatus,nationalRouteManifest]);
+  const nationalRouteV2TimingReady = useMemo(()=>nationalRouteManifestStatus==='ready'&&isNationalRouteTimingReadyV2(nationalRouteManifest),[nationalRouteManifestStatus,nationalRouteManifest]);
   const nationalRouteUiModelV2 = useMemo(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
     try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}

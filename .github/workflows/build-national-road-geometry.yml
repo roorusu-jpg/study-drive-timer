@@ -3,6 +3,16 @@ name: Build national road geometry with ORS
 on:
   workflow_dispatch:
     inputs:
+      road_snap_run_id:
+        description: "Workflow run ID containing road-snapped-municipalities-merged"
+        required: true
+        default: "50042562395"
+        type: string
+      matrix_run_id:
+        description: "Workflow run ID containing ors-municipality-distance-matrices"
+        required: true
+        default: "50043038091"
+        type: string
       resume_from_run_id:
         description: "Schema v2 workflow run ID containing national-road-geometry-checkpoint (old schema v1 runs are rejected; leave blank for a fresh build)"
         required: false
@@ -27,7 +37,7 @@ jobs:
         with:
           name: road-snapped-municipalities-merged
           repository: ${{ github.repository }}
-          run-id: "50042562395"
+          run-id: ${{ inputs.road_snap_run_id }}
           github-token: ${{ github.token }}
           path: data/source
 
@@ -36,7 +46,7 @@ jobs:
         with:
           name: ors-municipality-distance-matrices
           repository: ${{ github.repository }}
-          run-id: "50043038091"
+          run-id: ${{ inputs.matrix_run_id }}
           github-token: ${{ github.token }}
           path: data/matrices
 

@@ -139,6 +139,15 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.deepEqual(hokkaido.legs.map(leg=>leg.mode),['road','passenger_ship','passenger_ship','road_round_trip','passenger_ship']);
   assert.ok(hokkaido.legs.filter(leg=>leg.mode==='passenger_ship').every(leg=>leg.playerVehicleCarried===false));
   assert.equal(hokkaido.legs[1].scheduledDurationMinutes,115);
+  assert.equal(hokkaido.legs[1].fromTerminal,'wakkanai-port');
+  assert.equal(hokkaido.legs[1].toTerminal,'kafuka-port');
+  assert.equal(hokkaido.legs[2].fromTerminal,'kafuka-port');
+  assert.equal(hokkaido.legs[2].toTerminal,'oshidomari-port');
+  assert.ok(hokkaido.legs[2].seasonalSchedule2026.periods.length >= 5);
+  assert.equal(hokkaido.legs[3].mode,'road_round_trip');
+  assert.equal(hokkaido.legs[3].avoidFerries,true);
+  assert.equal(hokkaido.legs[4].fromTerminal,'oshidomari-port');
+  assert.equal(hokkaido.legs[4].toTerminal,'wakkanai-port');
   assert.equal(hokkaido.legs[2].scheduledDurationMinutes,45);
   assert.equal(hokkaido.legs[4].scheduledDurationMinutes,100);
   assert.match(hokkaido.publishedTimetableEvidence.usePolicy,/selected game date/);

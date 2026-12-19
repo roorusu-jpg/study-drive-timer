@@ -950,7 +950,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "北海道利尻町",
+        "to": "秋田県上小阿仁村"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 48,
@@ -984,7 +989,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "島根県隠岐の島町",
+        "to": "山口県周南市"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 50,
@@ -998,7 +1008,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "広島県大崎上島町",
+        "to": "岡山県吉備中央町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 51,
@@ -1032,7 +1047,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "岡山県備前市",
+        "to": "香川県綾川町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 53,
@@ -1046,7 +1066,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "香川県直島町",
+        "to": "徳島県神山町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 54,
@@ -1060,7 +1085,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "愛媛県上島町",
+        "to": "福岡県桂川町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 55,
@@ -1094,7 +1124,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "長崎県対馬市",
+        "to": "熊本県宇城市"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 57,
@@ -1108,7 +1143,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "大分県姫島村",
+        "to": "宮崎県西都市"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 58,
@@ -1122,7 +1162,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "宮崎県美郷町",
+        "to": "鹿児島県屋久島町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 59,
@@ -1156,7 +1201,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "鹿児島県与論町",
+        "to": "沖縄県渡嘉敷村"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 61,
@@ -1370,7 +1420,12 @@
         "published_duration",
         "terminal_coordinate_and_reuse_evidence"
       ],
-      "playable": false
+      "playable": false,
+      "municipalityIdentity": {
+        "from": "沖縄県与那国町",
+        "to": "三重県多気町"
+      },
+      "municipalityIdentitySource": "MLIT Common_localPublicAuthorities code list"
     },
     {
       "sequence": 72,

@@ -21,6 +21,8 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
   ])];
   const excludedEdgePairs = new Set(['13363>13362', '13362>13361']);
   const unresolvedTransfers = source.unresolvedTransfers.filter(edge =>
+    !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.fromMunicipalityId) &&
+    !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.toMunicipalityId) &&
     !excludedEdgePairs.has(edge.fromMunicipalityId + '>' + edge.toMunicipalityId));
   const retainedLegs = source.legs.filter(edge =>
     !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.fromMunicipalityId) &&

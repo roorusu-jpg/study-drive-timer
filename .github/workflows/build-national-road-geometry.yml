@@ -53,6 +53,9 @@ jobs:
       - name: Run route builder tests
         run: python scripts/test_build_national_road_geometry.py
 
+      - name: Run Toshima visit-order correction tests
+        run: node --test scripts/test-insert-toshima-visit.mjs
+
       - name: Verify exact Directions request budget
         run: |
           python - <<'PY'
@@ -91,6 +94,12 @@ jobs:
             data/source/road-snapped-municipalities-merged.json \
             data/matrices \
             data/road-geometry
+
+      - name: Insert Toshima as a required ship-transfer visit
+        run: |
+          node scripts/insert-toshima-visit.mjs \
+            data/road-geometry/national-routed-legs-draft.json \
+            data/road-geometry/national-routed-legs-toshima-draft.json
 
       - name: Upload resumable route checkpoint
         if: always()

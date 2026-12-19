@@ -49,10 +49,46 @@
       "evidenceUrls": [
         "https://www.islandaccess.metro.tokyo.lg.jp/en/",
         "https://www.tokaikisen.co.jp/boarding/searoute/",
-        "https://www.tokaikisen.co.jp/schedule/"
+        "https://www.tokaikisen.co.jp/schedule/",
+        "https://www.tokaikisen.co.jp/boarding/timetable/",
+        "https://www.islandaccess.metro.tokyo.lg.jp/traffic/toshima/"
       ],
       "status": "service_network_confirmed_geometry_pending",
-      "notes": "Shikinejima is part of Niijima Village (13363), so it is not a second municipality visit. Exact departure/arrival terminals and direction-specific operating dates must be checked for the chosen run."
+      "notes": "Shikinejima is part of Niijima Village (13363), so it is not a second municipality visit. Exact departure/arrival terminals and direction-specific operating dates must be checked for the chosen run.",
+      "publishedTimetableEvidence": {
+        "operator": "Tokai Kisen",
+        "timetableUrl": "https://www.tokaikisen.co.jp/boarding/timetable/",
+        "timetablePeriod": "2026-10-29 through 2027-01-31",
+        "outbound": {
+          "serviceCode": "3000",
+          "origin": "東京・竹芝",
+          "originDeparture": "22:00",
+          "via": [
+            "大島",
+            "利島",
+            "新島",
+            "式根島"
+          ],
+          "toshimaArrival": "翌07:40",
+          "kozushimaArrival": "翌10:00",
+          "operatingDays": "Use the operator's date selector/calendar; this timetable has non-operating dates."
+        },
+        "return": {
+          "serviceCode": "2000",
+          "origin": "神津島",
+          "via": [
+            "式根島",
+            "新島",
+            "利島",
+            "大島"
+          ],
+          "toshimaArrival": "12:45",
+          "toshimaDeparture": "12:50",
+          "tokyoArrival": "19:00 or 19:45 depending on operating day",
+          "operatingDays": "Use the operator's date selector/calendar; exact island port calls may change with weather."
+        },
+        "usePolicy": "Evidence of a published service pattern only. Do not assume operation on a selected game date until the operator's date-specific timetable/operation status is checked."
+      }
     },
     {
       "id": "izu-south",

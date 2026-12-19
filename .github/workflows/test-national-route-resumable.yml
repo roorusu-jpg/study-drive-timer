@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install application dependencies
+        run: npm install --no-package-lock
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

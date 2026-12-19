@@ -245,6 +245,9 @@ test('national transfer review queue preserves every unresolved draft edge witho
   assert.equal(queue.transfers.filter(item=>item.reviewStatus==='reviewed_research_only').length,59);
   assert.equal(queue.transfers.filter(item=>item.reviewStatus==='covered_by_existing_transfer_plan_geometry_pending').length,5);
   assert.equal(queue.transfers.filter(item=>item.ledgerReview).length,60);
+  const identityPending=queue.transfers.filter(item=>item.reviewStatus==='unreviewed');
+  assert.equal(identityPending.length,11);
+  assert.equal(identityPending.every(item=>item.municipalityIdentity?.from && item.municipalityIdentity?.to && item.municipalityIdentitySource==='MLIT Common_localPublicAuthorities code list'),true);
   assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.policy.noInventedSeaRoutes,true);

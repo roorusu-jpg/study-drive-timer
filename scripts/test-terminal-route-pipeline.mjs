@@ -132,6 +132,18 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.equal(north.publishedTimetableEvidence.outbound.serviceCode,'3000');
   assert.equal(north.publishedTimetableEvidence.return.serviceCode,'2000');
   assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
+  const ogasawara=plan.serviceGroups.find(group=>group.id==='ogasawara');
+  assert.equal(ogasawara.returnPathPlan.status,'service_pattern_verified_geometry_pending');
+  assert.deepEqual(ogasawara.returnPathPlan.legs.map(leg=>leg.mode),['passenger_ship','road']);
+  assert.equal(ogasawara.returnPathPlan.legs[0].from,'13421');
+  assert.equal(ogasawara.returnPathPlan.legs[0].to,'TAKESHIBA_TERMINAL');
+  assert.equal(ogasawara.returnPathPlan.legs[0].scheduledDurationHours,24);
+  assert.equal(ogasawara.returnPathPlan.legs[0].playerVehicleCarried,false);
+  assert.equal(ogasawara.returnPathPlan.legs[0].dateSpecificOperationMustBeChecked,true);
+  assert.equal(ogasawara.returnPathPlan.legs[1].from,'TAKESHIBA_TERMINAL');
+  assert.equal(ogasawara.returnPathPlan.legs[1].to,'TOKYO_STATION');
+  assert.equal(ogasawara.returnPathPlan.terminalEvidence.origin.coordinates,null);
+  assert.equal(ogasawara.returnPathPlan.terminalEvidence.destination.coordinates,null);
 });
 
 test('review-only terminal coordinates still require valid bounds and license evidence',()=>{

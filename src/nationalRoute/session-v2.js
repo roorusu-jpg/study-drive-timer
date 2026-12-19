@@ -64,7 +64,7 @@ export function advanceDriveSessionV2(session, manifest, {
   travelledMeters = null
 }) {
   if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 ||
-      !Number.isFinite(travelledMeters) || travelledMeters < 0) {
+      (travelledMeters != null && (!Number.isFinite(travelledMeters) || travelledMeters < 0))) {
     throw new Error('経過時間と移動距離は0以上の数値で指定してください');
   }
   if (session.routeVersion !== manifest.routeVersion) {

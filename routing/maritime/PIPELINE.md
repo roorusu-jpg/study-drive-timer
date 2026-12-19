@@ -10,6 +10,8 @@ node scripts/terminal-route-pipeline.mjs validate-registry
 node scripts/terminal-route-pipeline.mjs validate-registry --strict
 ```
 
+入力成果物は現在、道路スナップ run `50042562395` と距離行列 run `50043038091` を既定値にしている。両アーティファクトは2026-12-31に期限切れになるため、期限後は新しい道路スナップ/行列ワークフローのrun IDを手動実行入力へ渡す。古いschema v1の道路形状checkpointは再利用しない。
+
 ## 2. 港までの道路接続
 入力JSONは `nodes` と `connectors` を持つ。港ノードは `nodeType:"port"`, `status:"verified"`, `coordinateEvidence` を満たすこと。訪問地点と港の各方向を別コネクタとして登録する。ORS_API_KEYを設定して実行。
 

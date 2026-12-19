@@ -57,12 +57,12 @@ function fixture() {
         id: 'road-1', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
         transport: 'road', geometryPolyline6: encodePolyline6(roadA), estimatedDurationSeconds: 10,
         distanceMeters: measurePolyline(roadA),
-        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' }
       },
       {
         id: 'road-2', fromNodeId: 'visit:A', toNodeId: 'port:A',
         transport: 'road', geometry: roadVisitAToPortA, distanceMeters: measurePolyline(roadVisitAToPortA), estimatedDurationSeconds: 10,
-        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' }
       },
       {
         id: 'ship-1', fromNodeId: 'port:A', toNodeId: 'port:B',
@@ -82,12 +82,12 @@ function fixture() {
       {
         id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B',
         transport: 'road', geometry: roadPortBToVisitB, distanceMeters: measurePolyline(roadPortBToVisitB), estimatedDurationSeconds: 10,
-        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' }
       },
       {
         id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION',
         transport: 'road', geometry: roadVisitBToStart, distanceMeters: measurePolyline(roadVisitBToStart), estimatedDurationSeconds: 10,
-        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1' }
+        source: { provider: 'Synthetic road graph', roadDatasetVersion: 'fixture-v1', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' }
       }
     ]
   };

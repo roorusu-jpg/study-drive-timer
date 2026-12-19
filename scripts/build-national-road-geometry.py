@@ -41,7 +41,7 @@ def is_tokyo_station_start_segment(prefecture_code, municipality_ids):
 
 
 EXPECTED_UNRESOLVED_MUNICIPALITY_IDS = {"01698", "01700", "13362"}
-REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS = ("13362", "13421")
+REQUIRED_TRANSFER_VISIT_MUNICIPALITY_IDS = ("13421",)
 BLOCKED_ORDINARY_PUBLIC_ROUTE_MUNICIPALITY_IDS = ("01698", "01700")
 
 
@@ -81,22 +81,12 @@ def build_island_transfer_review(prefecture_blocks, by_id, unresolved_municipali
         str(item.get("id", item.get("municipalityId", ""))).zfill(5): item
         for item in unresolved_municipalities
     }
-    if "13362" not in by_id and "13362" not in unresolved_by_id:
-        raise ValueError("Toshima Village (13362) is missing from both snapped and unresolved municipality data")
     review = []
-    toshima = by_id.get("13362") or unresolved_by_id["13362"]
-    review.append({
-        "municipalityId": "13362",
-        "municipalityName": toshima.get("name", "利島村"),
-        "status": "required_visit_transfer_only",
-        "presentInRoadVisitOrder": "13362" in ordered_ids,
-        "playableTransferApproved": False,
-        "playableVisitApproved": False,
-        "transferModeCandidates": ["ship"],
-        "gameVehicleMode": "ship_mode_not_loaded_aboard",
-        "vehicleCarriageUsedByGame": False,
-        "note": "Keep Toshima as a required municipality visit and never create a road leg to it. Official Shinshin Kisen evidence confirms scheduled Shimoda–Toshima ship service; although the operator separately offers date-dependent vehicle carriage, the game must use the user's ship-mode rule rather than loading the player's car aboard. Exact sailing, terminal coordinates, road connectors, and return sequence still require review."
-    })
+    # Toshima (13362) is explicitly excluded from required route visits.
+    # Keep its source record in unresolved input validation, but never emit
+    # it as a transfer-review visit candidate or route node.
+    if "13362" in ordered_ids:
+        raise ValueError("Excluded municipality 13362 remains in the road visit order")
     if "13421" not in by_id:
         raise ValueError("Ogasawara Village (13421) is missing from snapped municipality data")
     ogasawara = by_id["13421"]
@@ -370,7 +360,7 @@ def build_order(source, matrix_dir):
         "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
             "Closed-loop itinerary starts at Tokyo Station, visits all 47 prefectures exactly once, places Tokyo last, and requires a final verified return to Tokyo Station.",
-            "The ordered road draft contains only snapped municipalities; unsnapped Toshima remains a required transfer-review item and is not yet counted as a playable visit.",
+            "Toshima (13362), Rubetsu (01698), and Shibetsu (01700) are explicitly excluded from required route visits.",
             "Road-disconnected components are not connected by invented straight lines.",
             "All inter-component transfers require separately verified ferry or other legal transport evidence.",
             "This is not yet a complete nationwide navigable route."

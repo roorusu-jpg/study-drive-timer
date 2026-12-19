@@ -164,11 +164,14 @@ def apply_hokkaido_visit_order(component_records):
     # the three ferry-island municipalities from their matrix components and
     # represent them as explicit, separate road segments.
     island_ids = {"01517", "01519", "01518"}
-    mainland_index = locations["01516"]
     for record in records:
         original_ids = list(record.get("municipalityIds", []))
         kept_ids = [mid for mid in original_ids if mid not in island_ids]
         if kept_ids:
+            if len(kept_ids) != len(original_ids):
+                # The original matrix distance included ferry-connected nodes;
+                # do not publish it as a road-only component distance.
+                record["matrixRoadDistanceMeters"] = None
             record["municipalityIds"] = kept_ids
             record["componentSize"] = len(kept_ids)
             if record.get("startMunicipalityId") in island_ids or record.get("startMunicipalityId") not in kept_ids:

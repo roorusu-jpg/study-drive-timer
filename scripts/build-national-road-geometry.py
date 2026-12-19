@@ -658,7 +658,7 @@ def build_geometry(order, by_id, outdir, key):
                 "prefectureCode": pref_code,
                 "segmentIndex": segment_index,
                 "municipalityIds": ids,
-                "includesTokyoStationOrigin": is_tokyo_start,
+                "includesTokyoStationOrigin": False,
                 "status": "road_geometry_retrieved_with_reviewed_breaks",
                 "chunks": chunk_results
             })

@@ -55,7 +55,7 @@ function manifest() {
         evidence: 'Synthetic test fixture; not an actual service',
         sourceUrl: 'https://example.test/timetable',
         service: { operator: 'Synthetic', direction: 'A to B', validFrom: '2026-01-01', validThrough: '2027-01-01' },
-        geometrySource: { provider: 'Synthetic points', accessedOn: '2026-12-18', license: 'Test-only' } },
+        geometrySource: { provider: 'Synthetic points', accessedOn: '2026-12-18', license: 'Test-only' }, gameVehicleMode: 'ship_mode_not_loaded_aboard', vehicleCarriageUsedByGame: false },
       { id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B', transport: 'road',
         geometry: road3, distanceMeters: distance(road3), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture' } },
       { id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION', transport: 'road',

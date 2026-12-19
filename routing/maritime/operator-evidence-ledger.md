@@ -1571,3 +1571,13 @@ This is a municipality representative point only. It is **not** a verified passe
 - Explicitly blocked from ordinary public-route routing: Rubetsu (01698) and Shibetoro (01700), because no regular public transport service is established and government travel guidance applies.
 - Still not approved: exact terminal coordinates, road-to-port connectors, selected sailing/date, date-specific official scheduled durations, licensed sea-path geometry, or a final transfer manifest.
 - No ferry geometry, schematic chord, or playable manifest leg was added by this review.
+
+
+## Ogasawara service detail refresh (2026-12-19)
+
+The Tokyo Metropolitan Government's current accessibility guide identifies the Ogasawara Maru as a **passenger ship** from Takeshiba Passenger Ship Terminal to Futami Port, Chichijima, with a scheduled passage of about 24 hours. The same official guide identifies the Hahajima Maru as a separate approximately 2-hour passenger service from Futami Port to Hahajima Port, about 50 km south of Chichijima. It notes that Hahajima service frequency varies by season (about weekly off-season and about every three days in the main season). Sources:
+- https://www.sangyo-rodo1.metro.tokyo.lg.jp/tourism/accessible/en/islands/ogasawara-access.html
+- https://en.vill.ogasawara.tokyo.jp/access/
+- https://ogasawarakaiun.co.jp/english/service/
+
+The Ogasawara Kaiun operator schedule must still be checked for the exact intended sailing date and direction. These are passenger-ship services; do not assume that the game car is carried aboard. The route should model the vehicle as stopping at the mainland terminal and resuming only after a separately designed island visit/transfer state. No ship geometry, chord, port node, or playable manifest leg is approved by this update.

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { createNationalRouteManifestLoaderV2 } from './nationalRoute/manifest-loader-v2.js';
+import { decodePolyline6 } from './nationalRoute/polyline6.js';
 import {
   advanceDriveSessionV2,
   createDriveSessionV2,
@@ -1037,12 +1038,21 @@ function App() {
   const [nationalRouteManifestMessage,setNationalRouteManifestMessage] = useState('');
   const [nationalRouteManifestReload,setNationalRouteManifestReload] = useState(0);
   const [nationalRouteSessionV2,setNationalRouteSessionV2] = useState(null);
+  const [nationalRoadPreview,setNationalRoadPreview] = useState(null);
+  const [nationalRoadPreviewStatus,setNationalRoadPreviewStatus] = useState('loading');
   const nationalRouteTickRef = useRef(null);
   const nationalRouteV2TimingReady = useMemo(()=>nationalRouteManifestStatus==='ready'&&isNationalRouteTimingReadyV2(nationalRouteManifest),[nationalRouteManifestStatus,nationalRouteManifest]);
   const nationalRouteUiModelV2 = useMemo(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
     try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}
   },[nationalRouteManifestStatus,nationalRouteManifest,nationalRouteSessionV2]);
+  const nationalRoadPreviewCoordinates = useMemo(()=>{
+    if(!nationalRoadPreview?.roadSegments)return [];
+    return nationalRoadPreview.roadSegments.flatMap(segment=>{
+      try{return [{id:segment.id,positions:decodePolyline6(segment.geometryPolyline6).map(point=>[point.lat,point.lon])}];}
+      catch{return [];}
+    });
+  },[nationalRoadPreview]);
   const [municipalityVisitedData,setMunicipalityVisitedData] = useState(loadMunicipalityVisitedState);
   const municipalityVisitedRef = useRef(municipalityVisitedData);
   municipalityVisitedRef.current=municipalityVisitedData;
@@ -1116,6 +1126,32 @@ function App() {
       });
     return ()=>{active=false;};
   },[nationalRouteManifestReload]);
+  useEffect(()=>{
+    let active=true;
+    fetch('/data/national-route/road-preview-v1.json',{cache:'no-cache'})
+      .then(response=>{
+        if(!response.ok)throw new Error('道路プレビューを読み込めません');
+        return response.json();
+      })
+      .then(preview=>{
+        if(preview?.schemaVersion!==1||preview.status!=='road_preview_only'||preview.playable!==false||
+            preview.municipalityCount!==1724||preview.roadLegCount!==1651||
+            preview.unresolvedTransferCount!==74||
+            JSON.stringify(preview.excludedMunicipalityIds)!==JSON.stringify(['01698','01700','13362'])||
+            !Array.isArray(preview.roadSegments)) {
+          throw new Error('道路プレビューの検証に失敗しました');
+        }
+        if(!active)return;
+        setNationalRoadPreview(preview);
+        setNationalRoadPreviewStatus('ready');
+      })
+      .catch(()=>{
+        if(!active)return;
+        setNationalRoadPreview(null);
+        setNationalRoadPreviewStatus('unavailable');
+      });
+    return ()=>{active=false;};
+  },[]);
   useEffect(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest){
       setNationalRouteSessionV2(null);
@@ -2265,7 +2301,7 @@ function App() {
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
             <div>
               <p className="eyebrow" style={{margin:'0 0 5px'}}>NATIONAL ROUTE V2</p>
-              <h2 style={{margin:0,fontSize:18}}>全国1,727市区町村ルート</h2>
+              <h2 style={{margin:0,fontSize:18}}>全国1,724市区町村ルート</h2>
             </div>
             <span style={{fontSize:12,fontWeight:700,color:nationalRouteManifestStatus==='ready'?'#86efac':nationalRouteManifestStatus==='blocked'?'#fca5a5':'#fcd34d'}}>
               {nationalRouteManifestStatus==='ready'?'● 検証完了':nationalRouteManifestStatus==='blocked'?'● 走行準備中':'● 読み込み中'}
@@ -2278,6 +2314,17 @@ function App() {
                 ? (nationalRouteManifestMessage||'道路・フェリー区間の検証が完了するまで走行できません。')
                 : '全国ルートのデータと道路・フェリー区間を確認しています。'}
           </p>
+          {nationalRoadPreviewStatus==='ready' && nationalRoadPreview && <div style={{marginTop:12,padding:12,borderRadius:10,background:'#172f43',border:'1px solid #a16207'}}>
+            <strong style={{display:'block',fontSize:13,color:'#fbbf24'}}>道路ルート・プレビュー表示</strong>
+            <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:7,fontSize:12,color:'#e2edf7'}}>
+              <span>訪問対象 {nationalRoadPreview.municipalityCount.toLocaleString('ja-JP')} 自治体</span>
+              <span>道路区間 {nationalRoadPreview.roadLegCount.toLocaleString('ja-JP')}</span>
+              <span>道路の連続区間 {nationalRoadPreview.roadSegmentCount}</span>
+              <span>未解決の接続 {nationalRoadPreview.unresolvedTransferCount}</span>
+            </div>
+            <p style={{margin:'7px 0 0',fontSize:11,lineHeight:1.55,color:'#c5d4e2'}}>地図の黄色い線は取得済みの実道路形状です。未解決の接続は線で結んでいません。フェリー確認と東京駅への帰着ルートが完了するまで、走行開始はできません。</p>
+          </div>}
+          {nationalRoadPreviewStatus==='loading' && <p style={{margin:'8px 0 0',fontSize:11,color:'#93a9bd'}}>道路ルートのプレビューを読み込み中…</p>}
           {nationalRouteManifestStatus==='ready' && nationalRouteUiModelV2 && <div style={{display:'flex',gap:16,flexWrap:'wrap',marginTop:12,fontSize:12,color:'#d9e8f5'}}>
             <span>訪問済み {nationalRouteUiModelV2.completedMunicipalityCount.toLocaleString('ja-JP')} / {nationalRouteUiModelV2.municipalityCount.toLocaleString('ja-JP')}</span>
             <span>走行距離 {nationalRouteUiModelV2.totalDistanceKm.toFixed(1)} km</span>
@@ -2319,6 +2366,7 @@ function App() {
                   tileerror: () => setTileError(true)
                 }}
               />
+              {nationalRoadPreviewCoordinates.map(segment=><Polyline key={segment.id} positions={segment.positions} pathOptions={{color:'#f59e0b',weight:2.5,opacity:.62}}/>)}
               {nationalRouteUiModelV2 && <><Polyline positions={nationalRouteUiModelV2.routeCoordinates} pathOptions={{color:'#6f91ad',weight:4,opacity:.65}}/><Polyline positions={nationalRouteUiModelV2.currentLegCoordinates} pathOptions={{color:nationalRouteUiModelV2.transportMode==='ship'?'#3b82f6':'#42c7e8',weight:6,opacity:.95,dashArray:nationalRouteUiModelV2.transportMode==='ship'?'8 10':undefined}}/><StableCarMarker position={nationalRouteUiModelV2.position} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={false} zIndexOffset={1400}><Popup>全国ルートV2・{nationalRouteUiModelV2.transportLabel}モード<br/>訪問済み {nationalRouteUiModelV2.completedMunicipalityCount.toLocaleString('ja-JP')} / {nationalRouteUiModelV2.municipalityCount.toLocaleString('ja-JP')}</Popup></StableCarMarker></>}
               {route.length>0 && <>{footprintMarks.map(mark=><Marker key={mark.markerId} position={[mark.lat,mark.lon]} zIndexOffset={-1000} icon={L.divIcon({className:'footprint-marker rarity-'+String(mark.rarity||'N').toLowerCase(),html:'<span class="footprint-zoom"><span class="footprint-glyph" style="opacity:'+Math.max(0,Math.min(1,(8000-(footprintNow-mark.createdAt))/8000)).toFixed(2)+'">'+footprintPairSvg(mark.color,mark.rarity,mark.id)+'</span></span>',iconSize:[23,23],iconAnchor:[11,11]})} />)}<Marker position={currentPoint} icon={nameplateIcon} interactive={false} /><Polyline positions={route} pathOptions={{color:routeTransport==='ferry'?'#3b82f6':'#9bb0c4',weight:6,opacity:.8,dashArray:routeTransport==='ferry'?'10 10':undefined}}/><Polyline positions={(()=>{const points=[route[0]];let distance=0;for(let i=1;i<route.length;i++){const segment=kmBetween({lat:route[i-1][0],lon:route[i-1][1]},{lat:route[i][0],lon:route[i][1]});if(distance+segment<earnedKm){points.push(route[i]);distance+=segment;}else{points.push(currentPoint);return points;}}return route;})()} pathOptions={{color:routeTransport==='ferry'?'#7dd3fc':'#42c7e8',weight:6,opacity:.95,dashArray:routeTransport==='ferry'?'7 9':undefined}}/><Marker position={running && route.length ? route[0] : [start.lat,start.lon]} icon={pinIcon}><Popup>{running ? "再検索地点" : "出発地：" + start.name}</Popup></Marker><Marker position={[goal.lat,goal.lon]} icon={pinIcon}><Popup>目的地：{goal.name}</Popup></Marker>{icMode==='manual'&&entryIC&&<Marker position={[entryIC.lat,entryIC.lon]} icon={entryIcIcon}><Popup>高速に乗るIC：{entryIC.name}</Popup></Marker>}{icMode==='manual'&&exitIC&&<Marker position={[exitIC.lat,exitIC.lon]} icon={exitIcIcon}><Popup>高速を降りるIC：{exitIC.name}</Popup></Marker>}<StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地・勉強で進んだ場所</Popup></StableCarMarker>{friendMarkers}<MapBounds route={route} start={start} goal={goal} running={running} mapView={mapView} currentPoint={currentPoint}/></>}{route.length===0&&<><StableCarMarker position={currentPoint} color={carColor} heading={carHeading} aura={equippedAura} carSpec={equippedCar} trail={running?equippedTrail:null} zIndexOffset={1000}><Popup>現在地</Popup></StableCarMarker>{friendMarkers}</>}
             </MapContainer>
@@ -2336,7 +2384,7 @@ function App() {
       </section>
       <aside className="side-column">
         <div className="panel trip-panel">
-          <div className="panel-title"><span className="panel-icon">🧭</span><div><h2>全国ドライブルート</h2><p>東京駅発・全1,727市区町村を巡る固定ルート</p></div></div>
+          <div className="panel-title"><span className="panel-icon">🧭</span><div><h2>全国ドライブルート</h2><p>東京駅発・全1,724市区町村を巡る固定ルート</p></div></div>
           <div className="address-message" style={{padding:10,borderRadius:9,background:'#24364d',border:'1px solid #526176'}}>
             {nationalRouteManifestStatus==='loading'
               ? '🔄 検証済み全国ルートのデータを確認中…'

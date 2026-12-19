@@ -53,8 +53,8 @@ test('assembles continuous road-ship-road route and keeps port nodes out of visi
   assert.equal(manifest.legs.find(x=>x.transport==='ship').scheduledDurationSeconds,30);
   assert.deepEqual(manifest.visitOrder,['13101','13102']);
   assert.equal(summary.municipalityCount,2);
-  assert.deepEqual(manifest.excludedMunicipalityIds,['01698','01700']);
-  assert.equal(summary.excludedMunicipalityCount,2);
+  assert.deepEqual(manifest.excludedMunicipalityIds,['01698','01700','13362']);
+  assert.equal(summary.excludedMunicipalityCount,3);
   assert.equal(summary.portNodeCount,2);
   assert.equal(manifest.status,'research_only');
 });

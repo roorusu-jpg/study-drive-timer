@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadDriveSessionV2, saveDriveSessionV2 } from './session-persistence-v2.js';
-import { createDriveSessionV2, advanceDriveSessionV2 } from './session-v2.js';
+import { createDriveSessionV2, advanceDriveSessionV2, resumeDriveSessionV2 } from './session-v2.js';
 import { measurePolyline } from './engine.js';
 
 function fixture() {
@@ -27,7 +27,7 @@ function fixture() {
 
 test('saves and restores progress for the same route version',()=>{
   const {manifest,storage}=fixture();
-  let session=createDriveSessionV2(manifest);
+  let session=resumeDriveSessionV2(createDriveSessionV2(manifest));
   session=advanceDriveSessionV2(session,manifest,{elapsedSeconds:12,travelledMeters:100});
   assert.equal(saveDriveSessionV2(storage,session),true);
   const restored=loadDriveSessionV2(storage,manifest);

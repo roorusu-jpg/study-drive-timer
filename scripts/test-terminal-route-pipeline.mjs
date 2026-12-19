@@ -130,10 +130,10 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.equal(plan.status,'research_only');
   assert.equal(plan.gameVehicleMode,'ship_mode_not_loaded_aboard');
   assert.equal(plan.vehicleCarriageUsedByGame,false);
-  assert.equal(new Set(plan.orderedIslandMunicipalityIds).size,9);
+  assert.equal(new Set(plan.orderedIslandMunicipalityIds).size,8);\n  assert.equal(plan.orderedIslandMunicipalityIds.includes('13362'),false);
   const grouped=plan.serviceGroups.flatMap(group=>group.municipalityIds);
   assert.deepEqual([...new Set(grouped)].sort(),[...plan.orderedIslandMunicipalityIds].sort());
-  assert.ok(plan.serviceGroups.every(group=>group.returnToTakeshibaRequired));
+  assert.ok(plan.serviceGroups.every(group=>group.returnToTakeshibaRequired));\n  assert.equal(plan.serviceGroups.flatMap(group=>group.municipalityIds).includes('13362'),false);\n  assert.deepEqual(plan.excludedMunicipalityIds,['01698','01700','13362']);\n  assert.ok(plan.serviceGroups.find(group=>group.id==='izu-north').transitOnlyStops.some(stop=>stop.includes('13362')));
   assert.equal(plan.terminalAndGeometryStatus.playable,false);
   assert.equal(plan.terminalAndGeometryStatus.portCoordinatesVerified,0);
   const north=plan.serviceGroups.find(group=>group.id==='izu-north');

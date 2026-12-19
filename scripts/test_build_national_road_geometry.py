@@ -181,6 +181,18 @@ class NationalRouteTests(unittest.TestCase):
                 m.load_checkpoint(path,"different-fingerprint")
 
 
+    def test_legacy_checkpoint_without_road_license_provenance_is_rejected(self):
+        import tempfile, json
+        order={"sourceVersion":"v1","start":{"id":"TOKYO"},"prefectureBlocks":[
+            {"prefectureCode":"13","segments":[{"municipalityIds":["A","B"]}]}
+        ]}
+        fingerprint=m.checkpoint_fingerprint(order)
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"legacy-checkpoint.json"
+            path.write_text(json.dumps({"schemaVersion":1,"fingerprint":fingerprint,"tasks":{}}),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"Checkpoint does not match"):
+                m.load_checkpoint(path,fingerprint)
+
     def test_recursive_subtasks_are_checkpointed_before_parent_finishes(self):
         import tempfile
         points=[

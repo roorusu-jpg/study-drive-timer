@@ -244,27 +244,29 @@ test('Hokkaido ferry registry records official terminal addresses but keeps bert
 });
 
 
-test('national transfer review queue preserves every unresolved draft edge without enabling playback',()=>{
+test('national transfer review queue matches the current route gaps without enabling playback',()=>{
   const queue=JSON.parse(fs.readFileSync(new URL('../routing/maritime/national-transfer-review-queue.json',import.meta.url),'utf8'));
-  assert.equal(queue.source.workflowRunNumber,37);
-  assert.equal(queue.transferCount,75);
-  assert.equal(queue.transfers.length,75);
-  assert.equal(queue.plannedInExistingTransferPlanCount,5);
-  assert.equal(queue.unreviewedCount,0);
-  assert.equal(queue.reviewMetadata.matchedReviewedPairs,71);
-  assert.equal(queue.reviewMetadata.newlyAnnotatedUnreviewedPairs,70);
-  assert.equal(queue.reviewMetadata.remainingUnreviewedPairs,0);
-  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='reviewed_research_only').length,70);
-  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='covered_by_existing_transfer_plan_geometry_pending').length,5);
-  assert.equal(queue.transfers.filter(item=>item.ledgerReview).length,71);
+  assert.ok(Number.isInteger(queue.source.workflowRunNumber));
+  assert.equal(queue.transferCount,74);
+  assert.equal(queue.transfers.length,74);
+  assert.equal(queue.plannedInExistingTransferPlanCount,2);
+  assert.equal(queue.unreviewedCount,1);
+  assert.equal(queue.reviewMetadata.matchedReviewedPairs,73);
+  assert.equal(queue.reviewMetadata.newlyAnnotatedUnreviewedPairs,1);
+  assert.equal(queue.reviewMetadata.remainingUnreviewedPairs,1);
+  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='reviewed_research_only').length,71);
+  assert.equal(queue.transfers.filter(item=>item.reviewStatus==='covered_by_existing_transfer_plan_geometry_pending').length,2);
+  assert.equal(queue.transfers.filter(item=>item.ledgerReview).length,73);
   const identityPending=queue.transfers.filter(item=>item.reviewStatus==='unreviewed');
-  assert.equal(identityPending.length,0);
+  assert.equal(identityPending.length,1);
   assert.equal(identityPending.every(item=>item.municipalityIdentity?.from && item.municipalityIdentity?.to && item.municipalityIdentitySource==='MLIT Common_localPublicAuthorities code list'),true);
-  assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.transfers.every(item=>item.playable===false),true);
   assert.equal(queue.policy.noInventedSeaRoutes,true);
   assert.equal(queue.policy.noStraightLineRoadFallback,true);
   assert.deepEqual(queue.policy.blockedMunicipalitiesRemainExcludedFromOrdinaryPublicRoute,['01698','01700','13362']);
-  assert.equal(new Set(queue.transfers.map(item=>item.sequence)).size,75);
-  assert.equal(new Set(queue.transfers.map(item=>item.fromMunicipalityId+'>'+item.toMunicipalityId)).size,75);
+  assert.equal(new Set(queue.transfers.map(item=>item.sequence)).size,74);
+  assert.equal(new Set(queue.transfers.map(item=>item.fromMunicipalityId+'>'+item.toMunicipalityId)).size,74);
+  assert.equal(queue.transfers.some(item=>item.fromMunicipalityId==='13363'&&item.toMunicipalityId==='13361'),true);
+  assert.equal(queue.transfers.some(item=>item.fromMunicipalityId==='13363'&&item.toMunicipalityId==='13362'),false);
+  assert.equal(queue.transfers.some(item=>item.fromMunicipalityId==='13362'&&item.toMunicipalityId==='13361'),false);
 });

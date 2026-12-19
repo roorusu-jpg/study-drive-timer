@@ -60,7 +60,7 @@ test('assembles continuous road-ship-road route and keeps port nodes out of visi
 test('rejects a ferry leg whose direction does not match the terminal plan', () => {
   const input=fixture();
   input.transfers[0].shipLeg.toNodeId='port:a';
-  assert.throws(()=>buildNationalRouteManifestV2(input),/港・方向/);
+  assert.throws(()=>buildNationalRouteManifestV2(input),/方向・港/);
 });
 
 test('ready status cannot pass with fewer than the national municipality count', () => {

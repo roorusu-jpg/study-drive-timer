@@ -131,7 +131,9 @@ class NationalRouteTests(unittest.TestCase):
                 "wayPoints":list(range(len(waypoints))),
                 "distanceMeters":100,
                 "durationSeconds":10,
-                "waypointCount":len(waypoints)
+                "waypointCount":len(waypoints),
+                "roadDatasetVersion":"fixture-graph-2026-12-01",
+                "attribution":"© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"
             }
         budget=[0]
         with patch.object(m,"call_directions",side_effect=fake_directions), patch.object(m.time,"sleep",return_value=None):
@@ -153,7 +155,9 @@ class NationalRouteTests(unittest.TestCase):
             {"lat":35.6827,"lon":139.7710},
             {"lat":35.6835,"lon":139.7725}
         ]
-        result={"geometry":m.encode_polyline6(shape),"wayPoints":[0,2,4],"durationSeconds":120}
+        result={"geometry":m.encode_polyline6(shape),"wayPoints":[0,2,4],"durationSeconds":120,
+                "roadDatasetVersion":"fixture-graph-2026-12-01",
+                "attribution":"© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"}
         legs=m.split_waypoint_legs(points,result)
         self.assertEqual([(x["fromMunicipalityId"],x["toMunicipalityId"]) for x in legs],[("A","B"),("B","C")])
         self.assertTrue(all(x["transport"]=="road" and x["distanceMeters"]>0 for x in legs))

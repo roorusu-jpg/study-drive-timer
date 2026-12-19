@@ -2225,6 +2225,31 @@ function App() {
         <div className="countdown-stack"><FlipCountdown title="私立入試まで" target={new Date(2027,0,17,0,0,0).getTime()}/><FlipCountdown title="公立入試まで" target={new Date(2027,1,17,0,0,0).getTime()}/></div>
         <div className="welcome"><div><p className="eyebrow">YOUR NEXT DESTINATION</p><h1>今日の勉強を、<em>旅</em>にしよう。</h1><p className="subcopy">出発したら、目的地に着くまで日本の道を走ろう。</p></div><div className="road-art">🛣️</div></div>
         <div className="total-distance-banner"><div className="total-distance-banner-label"><span>🏆</span><span>累計走行距離</span></div><strong>{totalDistanceKm.toFixed(1)}<small> km</small></strong><span className="total-distance-banner-note">これまでに走った距離</span></div>
+        <section className="panel national-route-status-panel" aria-live="polite" style={{marginBottom:16,padding:16,borderRadius:14,background:'#102235',border:'1px solid #29465f'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
+            <div>
+              <p className="eyebrow" style={{margin:'0 0 5px'}}>NATIONAL ROUTE V2</p>
+              <h2 style={{margin:0,fontSize:18}}>全国1,727市区町村ルート</h2>
+            </div>
+            <span style={{fontSize:12,fontWeight:700,color:nationalRouteManifestStatus==='ready'?'#86efac':nationalRouteManifestStatus==='blocked'?'#fca5a5':'#fcd34d'}}>
+              {nationalRouteManifestStatus==='ready'?'● 検証完了':nationalRouteManifestStatus==='blocked'?'● 走行準備中':'● 読み込み中'}
+            </span>
+          </div>
+          <p style={{margin:'10px 0 0',fontSize:13,lineHeight:1.6,color:'#c5d4e2'}}>
+            {nationalRouteManifestStatus==='ready'
+              ? '東京駅からの全国ルートを読み込みました。市区町村 '+(nationalRouteManifestSummary?.municipalityCount??0).toLocaleString('ja-JP')+' 件を検証済みです。'
+              : nationalRouteManifestStatus==='blocked'
+                ? (nationalRouteManifestMessage||'道路・フェリー区間の検証が完了するまで走行できません。')
+                : '全国ルートのデータと道路・フェリー区間を確認しています。'}
+          </p>
+          {nationalRouteManifestStatus==='ready' && nationalRouteUiModelV2 && <div style={{display:'flex',gap:16,flexWrap:'wrap',marginTop:12,fontSize:12,color:'#d9e8f5'}}>
+            <span>訪問済み {nationalRouteUiModelV2.completedMunicipalityCount.toLocaleString('ja-JP')} / {nationalRouteUiModelV2.municipalityCount.toLocaleString('ja-JP')}</span>
+            <span>走行距離 {nationalRouteUiModelV2.totalDistanceKm.toFixed(1)} km</span>
+            <span>獲得ポイント {nationalRouteUiModelV2.points.toLocaleString('ja-JP')}</span>
+            <span>移動モード {nationalRouteUiModelV2.transportLabel}</span>
+          </div>}
+          {nationalRouteManifestStatus!=='ready' && <p style={{margin:'8px 0 0',fontSize:11,color:'#93a9bd'}}>安全のため、全国ルートの全区間が検証済みになるまで走行開始は無効です。</p>}
+        </section>
         <div className="map-card">
           <div className="map-heading"><div><span className="eyebrow">JAPAN ROAD MAP</span><h2>日本ドライブマップ</h2></div><span className="map-live">● MAP LIVE</span></div>
           <div className="map-wrap">

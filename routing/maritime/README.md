@@ -6,7 +6,7 @@ MOTION models the ship as a separate transport leg. The vehicle is not loaded on
 
 The national route now has a terminal-based multimodal manifest contract in [ROUTE-MANIFEST-V2.md](./ROUTE-MANIFEST-V2.md). It separates municipality visit nodes from port nodes, so a crossing can be represented as road-to-port, ship port-to-port, and port-to-road legs without falsely treating a port as a municipality visit.
 
-The v2 validator, playback engine, session/timer layer, manifest loader, UI adapter, and MOTION screen integration are implemented in `src/nationalRoute/*-v2.js` and `src/App.jsx`. The older `src/nationalRoute/engine.js` and `routing/valhalla/build-routed-legs.mjs` remain v1-shaped; never pass a v2 manifest to those v1 tools. The UI accepts only a `status: ready` manifest with all 1,727 municipality visits, continuous road/ship legs, and zero unresolved transfers. No such complete manifest exists yet, so nationwide playback remains safely disabled.
+The v2 validator, playback engine, session/timer layer, manifest loader, UI adapter, and MOTION screen integration are implemented in `src/nationalRoute/*-v2.js` and `src/App.jsx`. The older `src/nationalRoute/engine.js` and `routing/valhalla/build-routed-legs.mjs` remain v1-shaped; never pass a v2 manifest to those v1 tools. The UI accepts only a `status: ready` manifest with all 1,725 municipality visits (with 01698 and 01700 explicitly excluded), continuous road/ship legs, and zero unresolved transfers. No such complete manifest exists yet, so nationwide playback remains safely disabled.
 
 
 ## Data rules

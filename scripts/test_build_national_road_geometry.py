@@ -46,6 +46,27 @@ class NationalRouteTests(unittest.TestCase):
         self.assertFalse(m.is_tokyo_station_start_segment("12", ["13101", "13102"]))
         self.assertFalse(m.is_tokyo_station_start_segment("13", []))
 
+    def test_island_transfer_review_keeps_toshima_and_ogasawara_explicit(self):
+        blocks = [{"segments": [{"municipalityIds": ["13101", "13421"]}]}]
+        by_id = {"13101": {"id": "13101"}, "13421": {"id": "13421", "name": "小笠原村"}}
+        unresolved = [
+            {"id": "01698"}, {"id": "01700"}, {"id": "13362", "name": "利島村"}
+        ]
+        review = m.build_island_transfer_review(blocks, by_id, unresolved)
+        by_id_review = {item["municipalityId"]: item for item in review}
+        self.assertEqual(by_id_review["13362"]["status"], "required_visit_transfer_only")
+        self.assertFalse(by_id_review["13362"]["presentInRoadVisitOrder"])
+        self.assertTrue(by_id_review["13421"]["presentInRoadVisitOrder"])
+        self.assertFalse(by_id_review["13421"]["playableTransferApproved"])
+        self.assertEqual(by_id_review["01698"]["status"], "blocked_from_ordinary_public_route")
+        self.assertEqual(by_id_review["01700"]["status"], "blocked_from_ordinary_public_route")
+
+    def test_island_transfer_review_fails_if_toshima_or_ogasawara_is_missing(self):
+        with self.assertRaisesRegex(ValueError, "Toshima Village"):
+            m.build_island_transfer_review([], {"13421": {}}, [{"id": "01698"}, {"id": "01700"}])
+        with self.assertRaisesRegex(ValueError, "Ogasawara Village"):
+            m.build_island_transfer_review([], {}, [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}])
+
     def test_known_unsnapped_municipalities_are_preserved_explicitly(self):
         snapped = [{"id": "12100"}, {"id": "08100"}]
         unresolved = [{"id": "01698"}, {"id": "01700"}, {"id": "13362"}]

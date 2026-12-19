@@ -1097,7 +1097,7 @@ function App() {
     setNationalRouteManifestMessage('');
     const loader=createNationalRouteManifestLoaderV2({
       manifestUrl:'/data/national-route/manifest-v2.json',
-      expectedMunicipalityCount:1727
+      expectedMunicipalityCount:1725
     });
     loader.load()
       .then(({manifest,summary})=>{
@@ -2288,15 +2288,15 @@ function App() {
           <small style={{display:'block',marginTop:10,fontSize:10,color:'#93a9bd'}}>道路ルート出典：<a href="https://openrouteservice.org/" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>© openrouteservice.org by HeiGIT</a> | Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>© OpenStreetMap contributors</a> | <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{color:'inherit'}}>CC BY 4.0</a></small>
           {nationalRouteManifestStatus==='ready' && nationalRouteSessionV2 && <div style={{display:'grid',gap:10,marginTop:14}}>
             <div style={{display:'flex',gap:14,flexWrap:'wrap',fontSize:12,color:'#d9e8f5'}}>
-              <span>走行状態：{nationalRouteSessionV2.status==='running'?'走行中':nationalRouteSessionV2.status==='paused'?'一時停止':nationalRouteSessionV2.status==='rest_required'?'休憩が必要': '完走'}</span>
+              <span>走行状態：{nationalRouteSessionV2.status==='running'?'走行中':nationalRouteSessionV2.status==='paused'?(nationalRouteSessionV2.drivingSeconds===0&&nationalRouteSessionV2.routePlayback.totalDistanceMeters===0?'出発待ち':'一時停止'):nationalRouteSessionV2.status==='rest_required'?'休憩が必要': '完走'}</span>
               <span>連続走行：{Math.floor(nationalRouteSessionV2.drivingSeconds/60)} / {Math.floor(nationalRouteSessionV2.driveLimitSeconds/60)} 分</span>
               <span>休憩回数：{nationalRouteSessionV2.restCount} 回</span>
             </div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-              {nationalRouteSessionV2.status==='paused' && <button type="button" className="start-btn" disabled={!nationalRouteV2TimingReady} onClick={()=>setNationalRouteSessionV2(current=>resumeDriveSessionV2(current))}>▶ 全国ルートを再開</button>}
+              {nationalRouteSessionV2.status==='paused' && <button type="button" className="start-btn" disabled={!nationalRouteV2TimingReady} onClick={()=>setNationalRouteSessionV2(current=>resumeDriveSessionV2(current))}>▶ {nationalRouteSessionV2.drivingSeconds===0&&nationalRouteSessionV2.routePlayback.totalDistanceMeters===0?'全国ルートを開始':'全国ルートを再開'}</button>}
               {nationalRouteSessionV2.status==='running' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>pauseDriveSessionV2(current))}>⏸ 一時停止</button>}
               {nationalRouteSessionV2.status==='rest_required' && <button type="button" className="start-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩してタイマーをリセット</button>}
-              {nationalRouteSessionV2.status==='paused' && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩（180分タイマーをリセット）</button>}
+              {nationalRouteSessionV2.status==='paused' && (nationalRouteSessionV2.drivingSeconds>0||nationalRouteSessionV2.routePlayback.totalDistanceMeters>0) && <button type="button" className="pause-btn" onClick={()=>setNationalRouteSessionV2(current=>restDriveSessionV2(current))}>☕ 休憩（180分タイマーをリセット）</button>}
               {nationalRouteSessionV2.status==='completed' && <span style={{fontSize:13,color:'#86efac',fontWeight:700}}>全国ルート完走！</span>}
             </div>
             {!nationalRouteV2TimingReady && <small style={{fontSize:11,color:'#fbbf24'}}>一部区間の所要時間データが不足しているため、全国走行はまだ開始できません。</small>}

@@ -5,13 +5,13 @@ import { excludeToshimaFromNationalRoute } from './exclude-national-route-munici
 function fixture() {
   return {
     routeVersion: 'test',
-    orderedMunicipalityIds: ['13363', '13362', '13361'],
+    orderedMunicipalityIds: ['01698','01700','13363', '13362', '13361'],
     legs: [],
     unresolvedTransfers: [
       {fromMunicipalityId:'13363',toMunicipalityId:'13362',reason:'island leg one'},
       {fromMunicipalityId:'13362',toMunicipalityId:'13361',reason:'island leg two'}
     ],
-    unresolvedMunicipalities: [{id:'13362',name:'利島村',reason:'no car snap'}],
+    unresolvedMunicipalities: [\n      {id:'01698',name:'留別村',reason:'excluded'},\n      {id:'01700',name:'蘂取村',reason:'excluded'},\n      {id:'13362',name:'利島村',reason:'no car snap'}\n    ],
     status: 'road_legs_retrieved_transfer_review_pending'
   };
 }

@@ -1040,7 +1040,7 @@ function App() {
   const nationalRouteTickRef = useRef(null);
   const nationalRouteV2TimingReady = useMemo(()=>nationalRouteManifestStatus==='ready'&&Array.isArray(nationalRouteManifest?.legs)&&nationalRouteManifest.legs.length>0&&nationalRouteManifest.legs.every(leg=>leg.transport==='road'
     ? Number.isFinite(leg.estimatedDurationSeconds)&&leg.estimatedDurationSeconds>0
-    : leg.transport==='ship'&&leg.geometryType==='schematic_port_chord'&&Number.isFinite(leg.scheduledDurationSeconds)&&leg.scheduledDurationSeconds>0),[nationalRouteManifestStatus,nationalRouteManifest]);
+    : leg.transport==='ship'&&['schematic_port_chord','navigated_route'].includes(leg.geometryType)&&Number.isFinite(leg.scheduledDurationSeconds)&&leg.scheduledDurationSeconds>0),[nationalRouteManifestStatus,nationalRouteManifest]);
   const nationalRouteUiModelV2 = useMemo(()=>{
     if(nationalRouteManifestStatus!=='ready'||!nationalRouteManifest||!nationalRouteSessionV2)return null;
     try{return getNationalRouteUiModelV2(nationalRouteSessionV2,nationalRouteManifest);}catch{return null;}

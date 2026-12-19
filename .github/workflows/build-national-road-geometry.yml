@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       resume_from_run_id:
-        description: "Previous workflow run ID containing national-road-geometry-checkpoint (leave blank for a fresh build)"
+        description: "Schema v2 workflow run ID containing national-road-geometry-checkpoint (old schema v1 runs are rejected; leave blank for a fresh build)"
         required: false
         type: string
 

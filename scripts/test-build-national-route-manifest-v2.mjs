@@ -49,6 +49,7 @@ function fixture() {
 test('assembles continuous road-ship-road route and keeps port nodes out of visit order', () => {
   const {manifest,summary}=buildNationalRouteManifestV2(fixture());
   assert.deepEqual(manifest.legs.map(x=>x.transport),['road','road','ship','road','road']);
+  assert.equal(manifest.legs.find(x=>x.transport==='ship').scheduledDurationSeconds,30);
   assert.deepEqual(manifest.visitOrder,['13101','13102']);
   assert.equal(summary.municipalityCount,2);
   assert.equal(summary.portNodeCount,2);

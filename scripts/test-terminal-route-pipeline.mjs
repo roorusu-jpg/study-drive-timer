@@ -116,3 +116,15 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.equal(north.publishedTimetableEvidence.return.serviceCode,'2000');
   assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
 });
+
+test('Toshima and Futami terminal registry entries stay pending until coordinates and reuse terms are verified',()=>{
+  const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const byId=new Map(registry.terminals.map(terminal=>[terminal.id,terminal]));
+  for(const id of ['toshima-port','futami-port-chichijima']){
+    const terminal=byId.get(id);
+    assert.ok(terminal,id+' must exist');
+    assert.equal(terminal.status,'candidate');
+    assert.equal(terminal.coordinate,null);
+    assert.equal(terminal.coordinateEvidence,null);
+  }
+});

@@ -85,7 +85,10 @@ def build_island_transfer_review(prefecture_blocks, by_id, unresolved_municipali
         "status": "required_visit_transfer_only",
         "presentInRoadVisitOrder": "13362" in ordered_ids,
         "playableTransferApproved": False,
-        "note": "Keep Toshima as a required municipality visit; do not create a road leg. Add it to the final visit order only with a verified terminal-based ship transfer."
+        "playableVisitApproved": False,
+        "transferModeCandidates": ["vehicle_ferry", "passenger_ship"],
+        "vehicleTransportStatus": "date_dependent_carriage_candidate",
+        "note": "Keep Toshima as a required municipality visit and never create a road leg to it. Official Shinshin Kisen evidence identifies a Shimoda–Izu Islands vehicle-ferry service and date-specific vehicle-carriage availability; exact sailing, terminal coordinates, road connectors, and return sequence still require review."
     })
     if "13421" not in by_id:
         raise ValueError("Ogasawara Village (13421) is missing from snapped municipality data")
@@ -96,7 +99,10 @@ def build_island_transfer_review(prefecture_blocks, by_id, unresolved_municipali
         "status": "required_visit_ferry_review",
         "presentInRoadVisitOrder": "13421" in ordered_ids,
         "playableTransferApproved": False,
-        "note": "Use the Takeshiba–Futami Port service candidate; confirm the current sailing, terminal connectors, and return leg before manifest integration."
+        "playableVisitApproved": False,
+        "transferModeCandidates": ["passenger_ship"],
+        "vehicleTransportStatus": "passenger_service_only_vehicle_carriage_unverified",
+        "note": "Use the Takeshiba–Futami Port passenger-ship candidate; the player's car must remain at the mainland terminal unless a separately evidenced vehicle transport option is approved. Confirm date-specific sailing, terminal connectors, island visit mode, and return leg before manifest integration."
     })
     for municipality_id, fallback_name in (("01698", "留別村"), ("01700", "蘂取村")):
         item = unresolved_by_id.get(municipality_id, {})
@@ -282,6 +288,8 @@ def build_order(source, matrix_dir):
         ],
         "prefectureBlocks": blocks,
         "islandTransferReview": build_island_transfer_review(blocks, by_id, unresolved_municipalities),
+        "requiredTransferVisitMunicipalityIds": ["13362", "13421"],
+        "blockedOrdinaryPublicRouteMunicipalityIds": ["01698", "01700"],
         "unresolvedMunicipalities": unresolved_municipalities,
         "limitations": [
             "Closed-loop itinerary starts at Tokyo Station, visits all 47 prefectures exactly once, places Tokyo last, and requires a final verified return to Tokyo Station.",

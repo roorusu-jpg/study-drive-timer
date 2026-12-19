@@ -20,7 +20,7 @@ export function createDriveSessionV2(manifest, options = {}) {
     : DEFAULT_DRIVE_LIMIT_SECONDS;
   return {
     routeVersion: manifest.routeVersion,
-    status: 'running',
+    status: 'paused',
     drivingSeconds: 0,
     driveLimitSeconds: limit,
     restCount: 0,

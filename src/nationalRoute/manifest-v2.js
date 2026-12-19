@@ -168,6 +168,9 @@ export function validateNationalRouteManifestV2(manifest) {
       if (leg.geometryType != null || leg.scheduledDurationSeconds != null) {
         throw new Error(`道路区間 ${leg.id} に船舶専用属性があります`);
       }
+      if (!Number.isFinite(leg.estimatedDurationSeconds) || leg.estimatedDurationSeconds <= 0) {
+        throw new Error(`道路区間 ${leg.id} の推定所要時間が不足しています`);
+      }
       if (typeof leg.source?.provider !== 'string' ||
           !leg.source.provider.trim() ||
           typeof leg.source?.roadDatasetVersion !== 'string' ||

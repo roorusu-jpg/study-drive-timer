@@ -227,10 +227,10 @@ test('Hokkaido ferry terminal address evidence does not falsely verify coordinat
   assert.match(evidence.coordinatePolicy,/exact passenger-terminal coordinate/i);
 });
 
-test('Hokkaido ferry registry records official terminal addresses but keeps berth coordinates pending',()=>{
+test('Hokkaido ferry registry keeps approximate port points as candidates, not verified berths',()=>{
   const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
   const byId=new Map(registry.terminals.map(item=>[item.id,item]));
-  for(const id of ['wakkanai-port','kafuka-port','oshidomari-port','kutsugata-port']){
+  for(const id of ['wakkanai-port','kutsugata-port']){
     const terminal=byId.get(id);
     assert.ok(terminal,id+' must exist');
     assert.equal(terminal.status,'candidate');
@@ -240,9 +240,39 @@ test('Hokkaido ferry registry records official terminal addresses but keeps bert
     assert.equal(terminal.coordinate,null);
     assert.equal(terminal.coordinateEvidence,null);
   }
+  for(const id of ['kafuka-port','oshidomari-port']){
+    const terminal=byId.get(id);
+    assert.equal(terminal.status,'candidate');
+    assert.ok(terminal.coordinate);
+    assert.equal(terminal.coordinateEvidence.license,'CC-BY-4.0');
+    assert.equal(terminal.coordinateEvidence.geometryRole,'approximate_port_location_not_exact_berth');
+  }
   assert.equal(validateTerminalRegistry(registry).verifiedCount,0);
+  assert.throws(()=>validateTerminalRegistry(registry,{strict:true}),/未確認/);
 });
 
+
+
+test('licensed port dataset points remain approximate candidates and cannot enable connectors',()=>{
+  const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const byId=new Map(registry.terminals.map(item=>[item.id,item]));
+  const expected={
+    'niijima-port':{lat:34.36730237,lon:139.24436249},
+    'oshima-motomachi-port':{lat:34.75193557,lon:139.35250786},
+    'kafuka-port':{lat:45.298402490862784,lon:141.04613526313148},
+    'oshidomari-port':{lat:45.24144850631521,lon:141.228354599151}
+  };
+  for(const [id,coordinate] of Object.entries(expected)){
+    const terminal=byId.get(id);
+    assert.ok(terminal,id+' must exist');
+    assert.equal(terminal.status,'candidate');
+    assert.deepEqual(terminal.coordinate,coordinate);
+    assert.equal(terminal.coordinateEvidence.license,'CC-BY-4.0');
+    assert.equal(terminal.coordinateEvidence.attribution,'@yy_kuso (CC BY 4.0); modified for MOTION research preview');
+    assert.equal(terminal.coordinateEvidence.geometryRole,'approximate_port_location_not_exact_berth');
+  }
+  assert.equal(validateTerminalRegistry(registry).verifiedCount,0);
+});
 
 test('national transfer review queue matches the current route gaps without enabling playback',()=>{
   const queue=JSON.parse(fs.readFileSync(new URL('../routing/maritime/national-transfer-review-queue.json',import.meta.url),'utf8'));

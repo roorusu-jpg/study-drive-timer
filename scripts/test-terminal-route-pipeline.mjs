@@ -111,4 +111,8 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.ok(plan.serviceGroups.every(group=>group.returnToTakeshibaRequired));
   assert.equal(plan.terminalAndGeometryStatus.playable,false);
   assert.equal(plan.terminalAndGeometryStatus.portCoordinatesVerified,0);
+  const north=plan.serviceGroups.find(group=>group.id==='izu-north');
+  assert.equal(north.publishedTimetableEvidence.outbound.serviceCode,'3000');
+  assert.equal(north.publishedTimetableEvidence.return.serviceCode,'2000');
+  assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
 });

@@ -26,13 +26,13 @@ function readyManifest() {
         id: 'road-out', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
         transport: 'road', geometryPolyline6: encodePolyline6(outbound),
         distanceMeters: measurePolyline(outbound), estimatedDurationSeconds: 30,
-        source: { provider: 'Test router', roadDatasetVersion: 'fixture' }
+        source: { provider: 'Test router', roadDatasetVersion: 'fixture', license: 'test-license', licenseUrl: 'https://example.test/license', attribution: 'Test fixture', sourceUrl: 'https://example.test/router', accessedOn: '2026-12-19' }
       },
       {
         id: 'road-back', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION',
         transport: 'road', geometryPolyline6: encodePolyline6(inbound),
         distanceMeters: measurePolyline(inbound), estimatedDurationSeconds: 30,
-        source: { provider: 'Test router', roadDatasetVersion: 'fixture' }
+        source: { provider: 'Test router', roadDatasetVersion: 'fixture', license: 'test-license', licenseUrl: 'https://example.test/license', attribution: 'Test fixture', sourceUrl: 'https://example.test/router', accessedOn: '2026-12-19' }
       }
     ]
   };

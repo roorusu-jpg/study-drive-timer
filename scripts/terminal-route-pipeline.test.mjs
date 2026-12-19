@@ -1,4 +1,5 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { validateTerminalRegistry, buildTerminalConnectors, buildReadyNationalRouteV2 } from './terminal-route-pipeline.mjs';
 
@@ -23,4 +24,17 @@ test('connector builder refuses unverified port nodes',async()=>{
 });
 test('ready manifest gate refuses research-only data',()=>{
   assert.throws(()=>buildReadyNationalRouteV2({status:'research_only'}),/status=ready/);
+});
+
+test('Toshima and Futami ports are registered as candidates without guessed coordinates',()=>{
+  const checkedIn=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const byId=new Map(checkedIn.terminals.map(t=>[t.id,t]));
+  for(const id of ['toshima-port','futami-port-chichijima']){
+    const terminal=byId.get(id);
+    assert.ok(terminal, id+' must be registered');
+    assert.equal(terminal.status,'candidate');
+    assert.equal(terminal.coordinate,null);
+    assert.equal(terminal.coordinateEvidence,null);
+    assert.match(terminal.notes,/ship_mode_not_loaded_aboard/);
+  }
 });

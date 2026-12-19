@@ -10,6 +10,8 @@ on:
       - "scripts/import-ferry-gtfs.py"
       - "scripts/test-import-ferry-gtfs.py"
       - "routing/maritime/terminal-evidence-registry.json"
+      - "routing/maritime/national-transfer-review-queue.json"
+      - "scripts/test-terminal-route-pipeline.mjs"
       - ".github/workflows/test-terminal-route-pipeline.yml"
   workflow_dispatch:
 
@@ -32,7 +34,7 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check scripts/terminal-route-pipeline.mjs
       - name: Run terminal pipeline tests
-        run: node --test scripts/terminal-route-pipeline.test.mjs
+        run: node --test scripts/terminal-route-pipeline.test.mjs scripts/test-terminal-route-pipeline.mjs
       - name: Run ferry GTFS importer tests
         run: python scripts/test-import-ferry-gtfs.py
       - name: Run ODPT fetcher tests

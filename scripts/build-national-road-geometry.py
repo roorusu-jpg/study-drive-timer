@@ -14,6 +14,9 @@ MAX_ROUTE_METERS = 6_000_000
 MAX_DIRECTIONS_REQUESTS = 250
 DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json"
 API_KEY_HEADER = "Authorization"
+ORS_RESULT_LICENSE = "CC-BY-4.0"
+ORS_LICENSE_URL = "https://staging.openrouteservice.org/terms-of-service/"
+ORS_ATTRIBUTION = "© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors"
 
 # Regional visit-order proposal based on the user's approved opening route.
 # After Fukui, it continues through Kinki, the San'in coast, the Setouchi
@@ -335,6 +338,14 @@ def call_directions(points, key, avoid_ferries=True):
             with urllib.request.urlopen(req, timeout=35) as response:
                 data = json.loads(response.read().decode())
             routes = data.get("routes")
+            metadata = data.get("metadata", {})
+            engine = metadata.get("engine", {}) if isinstance(metadata, dict) else {}
+            road_dataset_version = engine.get("graph_date") if isinstance(engine, dict) else None
+            attribution = metadata.get("attribution") if isinstance(metadata, dict) else None
+            if not isinstance(road_dataset_version, str) or not road_dataset_version.strip() or road_dataset_version.strip().lower() == "unknown":
+                raise RuntimeError("ORS Directions response did not identify its road graph version")
+            if not isinstance(attribution, str) or not attribution.strip():
+                raise RuntimeError("ORS Directions response did not provide attribution")
             if not routes or not isinstance(routes[0].get("geometry"), str):
                 raise RuntimeError("ORS Directions response did not contain route geometry")
             summary = routes[0].get("summary", {})
@@ -354,7 +365,9 @@ def call_directions(points, key, avoid_ferries=True):
                 "wayPoints": way_points,
                 "distanceMeters": round(distance, 1),
                 "durationSeconds": round(duration, 1),
-                "waypointCount": len(points)
+                "waypointCount": len(points),
+                "roadDatasetVersion": road_dataset_version,
+                "attribution": attribution
             }
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:1500]
@@ -457,6 +470,16 @@ def split_waypoint_legs(points, result):
                 "provider": "openrouteservice",
                 "profile": "driving-car",
                 "method": "route_duration_proportional_to_split_road_distance"
+            },
+            "source": {
+                "provider": "openrouteservice",
+                "roadDatasetVersion": result["roadDatasetVersion"],
+                "license": ORS_RESULT_LICENSE,
+                "licenseUrl": ORS_LICENSE_URL,
+                "attribution": result["attribution"],
+                "sourceUrl": DIRECTIONS_URL,
+                "accessedOn": time.strftime("%Y-%m-%d", time.gmtime()),
+                "avoidFeatures": ["ferries"]
             }
         })
     return legs

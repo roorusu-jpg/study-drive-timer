@@ -170,7 +170,7 @@ Every ship leg must explicitly include `gameVehicleMode:"ship_mode_not_loaded_ab
 
 ## Migration boundary
 
-The older `src/nationalRoute/engine.js` validator remains v1-shaped and expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. The v2 validator (`manifest-v2.js`), playback engine (`engine-v2.js`), session/timer layer (`session-v2.js`), strict loader, UI adapter, and `src/App.jsx` integration are implemented. V2 playback walks route nodes and transport legs while counting municipality visits independently. The UI accepts only a complete `status: ready` manifest with 1,725 included municipality visits (01698 and 01700 explicitly excluded) and zero unresolved transfers. No such manifest exists yet, so the nationwide route remains disabled until the data acceptance checks pass.
+The older `src/nationalRoute/engine.js` validator remains v1-shaped and expects one leg per adjacent municipality pair. Do not feed this v2 structure into it. The v2 validator (`manifest-v2.js`), playback engine (`engine-v2.js`), session/timer layer (`session-v2.js`), strict loader, UI adapter, and `src/App.jsx` integration are implemented. V2 playback walks route nodes and transport legs while counting municipality visits independently. The UI accepts only a complete `status: ready` manifest with 1,724 included municipality visits (01698, 01700, and 13362 explicitly excluded) and zero unresolved transfers. No such manifest exists yet, so the nationwide route remains disabled until the data acceptance checks pass.
 
 ## Current research state
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "planVersion": "tokyo-islands-transfer-plan-2026-12-20-excluding-toshima-visit",
+  "planVersion": "tokyo-islands-transfer-plan-2026-12-20-current-route-order",
   "status": "research_only",
   "gameVehicleMode": "ship_mode_not_loaded_aboard",
   "vehicleCarriageUsedByGame": false,
@@ -21,9 +21,9 @@
     "excludedVisitPolicy": "Toshima (13362) is not a required municipality visit. A scheduled ship may call at Toshima as a transit stop, but the player does not disembark and the municipality is not marked visited."
   },
   "orderedIslandMunicipalityIds": [
-    "13361",
-    "13363",
     "13364",
+    "13363",
+    "13361",
     "13381",
     "13382",
     "13401",
@@ -39,11 +39,11 @@
         "13364"
       ],
       "proposedVisitOrder": [
-        "13361",
+        "13364",
         "13363",
-        "13364"
+        "13361"
       ],
-      "servicePattern": "Takeshiba → Oshima → Toshima (transit call only; no municipality visit) → Niijima/Shikinejima → Kozushima; the required visit order excludes Toshima.",
+      "servicePattern": "Kozushima → Niijima/Shikinejima → Oshima in the return direction. Shikinejima is a transit call within Niijima Village; the Niijima → Oshima sailing may call at Toshima in transit only. Toshima (13362) is not a municipality visit.",
       "returnToTakeshibaRequired": true,
       "operatorCandidates": [
         "Tokai Kisen",
@@ -57,7 +57,7 @@
         "https://www.islandaccess.metro.tokyo.lg.jp/traffic/toshima/"
       ],
       "status": "service_network_confirmed_geometry_pending",
-      "notes": "Shikinejima is part of Niijima Village (13363), so it is not a second municipality visit. Exact departure/arrival terminals and direction-specific operating dates must be checked for the chosen run.",
+      "notes": "The current required visit order is Kozushima (13364) → Niijima Village (13363) → Oshima Town (13361). Tokai Kisen's published return-direction timetable lists Niijima departure 11:55, Toshima call 12:50, and Oshima arrival 14:10 or 14:30 depending on the service column. This is research-only service-pattern evidence. Confirm the selected date, exact berths, road connectors and reusable geometry/license. Do not disembark at or count Toshima as visited.",
       "publishedTimetableEvidence": {
         "operator": "Tokai Kisen",
         "timetableUrl": "https://www.tokaikisen.co.jp/boarding/timetable/",
@@ -90,7 +90,53 @@
           "tokyoArrival": "19:00 or 19:45 depending on operating day",
           "operatingDays": "Use the operator's date selector/calendar; exact island port calls may change with weather."
         },
-        "usePolicy": "Evidence of a published service pattern only. Do not assume operation on a selected game date until the operator's date-specific timetable/operation status is checked."
+        "usePolicy": "Evidence of a published service pattern only. Do not assume operation on a selected game date until the operator's date-specific timetable/operation status is checked.",
+        "reverseDirection": {
+          "serviceCode": "2000",
+          "timetablePeriod": "2026-10-29 through 2027-01-31",
+          "calls": [
+            {
+              "municipalityId": "13364",
+              "portCall": "Kozushima",
+              "departureLocal": "10:30"
+            },
+            {
+              "municipalityId": "13363",
+              "portCall": "Shikinejima",
+              "arrivalLocal": "11:20",
+              "departureLocal": "11:25",
+              "note": "Shikinejima is within Niijima Village; no additional municipality visit."
+            },
+            {
+              "municipalityId": "13363",
+              "portCall": "Niijima",
+              "arrivalLocal": "11:45",
+              "departureLocal": "11:55"
+            },
+            {
+              "municipalityId": "13362",
+              "portCall": "Toshima",
+              "arrivalLocal": "12:45",
+              "departureLocal": "12:50",
+              "note": "Transit-only call; municipality excluded from required visits."
+            },
+            {
+              "municipalityId": "13361",
+              "portCall": "Oshima",
+              "arrivalLocal": "14:10_or_14:30"
+            }
+          ],
+          "specificPublishedPattern": {
+            "niijimaDepartureLocal": "11:55",
+            "toshimaTransitLocal": "12:50",
+            "oshimaArrivalLocal": "14:30",
+            "elapsedSeconds": 9300
+          },
+          "timetableUrl": "https://www.tokaikisen.co.jp/boarding/timetable/",
+          "timetablePdfUrl": "https://www.tokaikisen.co.jp/wordpress/wp-content/uploads/2026/11/36c7825cd19a353330968a4bfd083814-1.pdf",
+          "dateSpecificOperationMustBeChecked": true,
+          "note": "Timetable establishes a scheduled call sequence, not the selected date's confirmed operation, berth coordinates, road connectors, geometry or license."
+        }
       },
       "transitOnlyStops": [
         "利島（13362）：船便の経由停留所のみ。自治体訪問としては記録しない"

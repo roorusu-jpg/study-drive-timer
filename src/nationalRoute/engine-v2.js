@@ -118,6 +118,50 @@ export function advanceRouteDistanceV2(state, manifest, travelledMeters) {
 }
 
 /**
+ * Advances a road leg using its ORS-derived, distance-apportioned duration.
+ * The duration is an estimate for each split leg, not a live traffic promise.
+ * Call with short slices (normally one second) so transport handoffs stay exact.
+ */
+export function advanceRoadTimeV2(state, manifest, elapsedSeconds) {
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0) {
+    throw new Error('道路区間の経過時間は0以上の数値で指定してください');
+  }
+  if (state.routeVersion !== manifest.routeVersion) {
+    throw new Error('再生状態とルートバージョンが一致しません');
+  }
+  let next = copyState(state);
+  let remainingSeconds = elapsedSeconds;
+  while (remainingSeconds > 1e-9 && next.status !== 'completed') {
+    const leg = currentLeg(next, manifest);
+    if (!leg || leg.transport !== 'road') break;
+    const duration = leg.estimatedDurationSeconds;
+    if (!Number.isFinite(duration) || duration <= 0) {
+      throw new Error('道路区間に有効な推定所要時間がありません');
+    }
+    const elapsedOnLeg = Math.max(0, Number(next.elapsedOnLegSeconds) || 0);
+    const secondsLeft = Math.max(0, duration - elapsedOnLeg);
+    if (secondsLeft <= 1e-9) {
+      next = applyDistance(next, manifest, Math.max(0, leg.distanceMeters - next.distanceAlongLegMeters));
+      continue;
+    }
+    const slice = Math.min(remainingSeconds, secondsLeft);
+    const completesLeg = slice >= secondsLeft - 1e-9;
+    const targetMeters = completesLeg
+      ? leg.distanceMeters
+      : leg.distanceMeters * ((elapsedOnLeg + slice) / duration);
+    const distanceDelta = Math.max(0, targetMeters - next.distanceAlongLegMeters);
+    const previousLegIndex = next.legIndex;
+    next = applyDistance(next, manifest, distanceDelta);
+    if (next.legIndex === previousLegIndex) {
+      next.elapsedOnLegSeconds = Math.min(duration, elapsedOnLeg + slice);
+    }
+    remainingSeconds -= slice;
+    if (next.legIndex === previousLegIndex) break;
+  }
+  return next;
+}
+
+/**
  * Advances a schematic ferry by elapsed seconds. Its chord distance is
  * explicitly approximate, but the arrival moment uses the official duration.
  */

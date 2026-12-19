@@ -8,6 +8,7 @@ on:
       - "scripts/**"
       - "src/**"
       - "routing/valhalla/**"
+      - "routing/maritime/**"
       - "package.json"
       - ".github/workflows/test-national-route-resumable.yml"
   workflow_dispatch:

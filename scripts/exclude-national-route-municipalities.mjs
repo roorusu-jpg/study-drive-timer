@@ -5,8 +5,9 @@ import path from 'node:path';
 export const EXCLUDED_NATIONAL_MUNICIPALITY_IDS = Object.freeze(['01698', '01700', '13362']);
 
 /**
- * Remove Toshima from the required visit order while retaining the Niijima↔Oshima
- * connection as an unresolved transfer. No road or ferry geometry is invented.
+ * Remove all three excluded municipalities from the required visit list.
+ * Keep the Niijima-to-Oshima edge unresolved unless a reviewed route exists.
+ * This transformation never invents road or ferry geometry.
  */
 export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCount = 1724 } = {}) {
   if (!source || !Array.isArray(source.orderedMunicipalityIds) ||
@@ -14,11 +15,10 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
       !Array.isArray(source.unresolvedMunicipalities)) {
     throw new Error('道路ルートレビュー入力の形式が不正です');
   }
-  const ids = source.orderedMunicipalityIds.filter(id => !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(id));
+
+  const ids = source.orderedMunicipalityIds.filter(id =>
+    !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(id));
   if (new Set(ids).size !== ids.length) throw new Error('訪問順に重複IDがあります');
-  if (ids.includes('01698') || ids.includes('01700')) {
-    throw new Error('北方領土の対象外自治体が訪問順に含まれています');
-  }
 
   const excludedMunicipalityIds = [...new Set([
     ...(source.excludedMunicipalityIds || []),
@@ -29,10 +29,14 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
     !excludedEdgePairs.has(edge.fromMunicipalityId + '>' + edge.toMunicipalityId));
   const hasNiijimaOshimaGap = unresolvedTransfers.some(edge =>
     edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
-  const hasNiijimaOshimaRoad = source.legs.some(edge =>
+  const retainedLegs = source.legs.filter(edge =>
+    !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.fromMunicipalityId) &&
+    !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(edge.toMunicipalityId));
+  const hasNiijimaOshimaRoad = retainedLegs.some(edge =>
     edge.fromMunicipalityId === '13363' && edge.toMunicipalityId === '13361');
 
-  if (ids.includes('13363') && ids.includes('13361') && !hasNiijimaOshimaRoad && !hasNiijimaOshimaGap) {
+  if (ids.includes('13363') && ids.includes('13361') &&
+      !hasNiijimaOshimaRoad && !hasNiijimaOshimaGap) {
     unresolvedTransfers.push({
       fromMunicipalityId: '13363',
       toMunicipalityId: '13361',
@@ -42,25 +46,36 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
   } else if (hasNiijimaOshimaGap) {
     const edge = unresolvedTransfers.find(item =>
       item.fromMunicipalityId === '13363' && item.toMunicipalityId === '13361');
-    edge.reason = [edge.reason, 'Toshima (13362) is excluded from required municipality visits; this connection remains unresolved.'].filter(Boolean).join(' ');
+    edge.reason = [edge.reason,
+      'Toshima (13362) is excluded from required municipality visits; this connection remains unresolved.'
+    ].filter(Boolean).join(' ');
   }
 
+  const excludedNames = {
+    '01698': '留別村',
+    '01700': '蘂取村',
+    '13362': '利島村'
+  };
   const result = {
     ...source,
     routeVersion: (source.routeVersion || 'national-road-draft') + '-three-municipality-exclusion',
     orderedMunicipalityIds: ids,
     expectedClosedLoopLegCount: ids.length + 1,
+    legs: retainedLegs,
     unresolvedTransfers,
-    unresolvedMunicipalities: source.unresolvedMunicipalities.filter(item =>\n      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.id)),
+    unresolvedMunicipalities: source.unresolvedMunicipalities.filter(item =>
+      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.id)),
     excludedMunicipalityIds,
-    routeOrderCorrections: (source.routeOrderCorrections || []).filter(item =>\n      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.municipalityId)),
+    routeOrderCorrections: (source.routeOrderCorrections || []).filter(item =>
+      !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.municipalityId)),
     routeExclusions: [
-      ...(source.routeExclusions || []).filter(item => item.municipalityId !== '13362'),
-      {
-        municipalityId: '13362',
-        municipalityName: '利島村',
-        reason: 'User decision: exclude Toshima from the required nationwide route visit list.'
-      }
+      ...(source.routeExclusions || []).filter(item =>
+        !EXCLUDED_NATIONAL_MUNICIPALITY_IDS.includes(item.municipalityId)),
+      ...EXCLUDED_NATIONAL_MUNICIPALITY_IDS.map(municipalityId => ({
+        municipalityId,
+        municipalityName: excludedNames[municipalityId],
+        reason: 'User decision: exclude from required nationwide route visits.'
+      }))
     ],
     status: 'road_legs_retrieved_transfer_review_pending',
     limitations: [
@@ -70,9 +85,10 @@ export function excludeToshimaFromNationalRoute(source, { expectedMunicipalityCo
     ]
   };
 
-  if (result.orderedMunicipalityIds.includes('13362') ||
-      result.unresolvedMunicipalities.some(item => item.id === '13362')) {
-    throw new Error('利島村が訪問対象または未解決自治体に残っています');
+  if (EXCLUDED_NATIONAL_MUNICIPALITY_IDS.some(id =>
+      result.orderedMunicipalityIds.includes(id) ||
+      result.unresolvedMunicipalities.some(item => item.id === id))) {
+    throw new Error('対象外自治体が訪問対象または未解決自治体に残っています');
   }
   if (result.excludedMunicipalityIds.length !== 3 ||
       EXCLUDED_NATIONAL_MUNICIPALITY_IDS.some(id => !result.excludedMunicipalityIds.includes(id))) {
@@ -93,7 +109,7 @@ async function main() {
   const source = JSON.parse(await fs.readFile(inputPath, 'utf8'));
   const result = excludeToshimaFromNationalRoute(source);
   await fs.mkdir(path.dirname(path.resolve(outputPath)), {recursive:true});
-  await fs.writeFile(outputPath, JSON.stringify(result, null, 2) + '\\n');
+  await fs.writeFile(outputPath, JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify({
     municipalities: result.orderedMunicipalityIds.length,
     excludedMunicipalityIds: result.excludedMunicipalityIds,

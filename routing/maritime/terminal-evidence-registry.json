@@ -52,9 +52,22 @@
       "municipalityId": "13363",
       "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
       "status": "candidate",
-      "coordinate": null,
-      "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "coordinate": {
+        "lat": 34.36730237,
+        "lon": 139.24436249
+      },
+      "coordinateEvidence": {
+        "sourceUrl": "https://github.com/yykuso/searoute-pmtiles/blob/main/ports/ports.geojson",
+        "accessedOn": "2026-12-20",
+        "license": "CC-BY-4.0",
+        "attribution": "@yy_kuso (CC BY 4.0); modified for MOTION research preview",
+        "dataset": "searoute-pmtiles ports/ports.geojson",
+        "geometryRole": "approximate_port_location_not_exact_berth",
+        "sourcePortName": "新島",
+        "sourcePortDataset": "https://github.com/yykuso/searoute-pmtiles",
+        "notes": "Approximate port/landing-place point only. Not an exact passenger berth or terminal entrance; not verified for road snapping or gameplay. Do not use for ORS connectors until independently confirmed."
+      },
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。 Approximate candidate point from @yy_kuso's CC BY 4.0 port dataset; exact berth and terminal access remain unverified."
     },
     {
       "id": "shikinejima-port",
@@ -72,9 +85,22 @@
       "municipalityId": "13361",
       "operatorEvidenceUrl": "https://www.tokaikisen.co.jp/en/time_price/guide/",
       "status": "candidate",
-      "coordinate": null,
-      "coordinateEvidence": null,
-      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。"
+      "coordinate": {
+        "lat": 34.75193557,
+        "lon": 139.35250786
+      },
+      "coordinateEvidence": {
+        "sourceUrl": "https://github.com/yykuso/searoute-pmtiles/blob/main/ports/ports.geojson",
+        "accessedOn": "2026-12-20",
+        "license": "CC-BY-4.0",
+        "attribution": "@yy_kuso (CC BY 4.0); modified for MOTION research preview",
+        "dataset": "searoute-pmtiles ports/ports.geojson",
+        "geometryRole": "approximate_port_location_not_exact_berth",
+        "sourcePortName": "大島（元町）",
+        "sourcePortDataset": "https://github.com/yykuso/searoute-pmtiles",
+        "notes": "Approximate port/landing-place point only. Not an exact passenger berth or terminal entrance; not verified for road snapping or gameplay. Do not use for ORS connectors until independently confirmed."
+      },
+      "notes": "港の正確なバース、自治体境界、座標の再利用ライセンスを確認してから承認する。 Approximate candidate point from @yy_kuso's CC BY 4.0 port dataset; exact berth and terminal access remain unverified."
     },
     {
       "id": "miyakejima-port",
@@ -445,9 +471,22 @@
       "municipalityId": "01517",
       "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
       "status": "candidate",
-      "coordinate": null,
-      "coordinateEvidence": null,
-      "notes": "礼文町公式ページにターミナル住所、事業者案内にターミナル位置と道路アクセスあり。正確な乗船口/岸壁座標と再利用可能な座標データは未確認のためcandidateを維持。",
+      "coordinate": {
+        "lat": 45.298402490862784,
+        "lon": 141.04613526313148
+      },
+      "coordinateEvidence": {
+        "sourceUrl": "https://github.com/yykuso/searoute-pmtiles/blob/main/ports/ports.geojson",
+        "accessedOn": "2026-12-20",
+        "license": "CC-BY-4.0",
+        "attribution": "@yy_kuso (CC BY 4.0); modified for MOTION research preview",
+        "dataset": "searoute-pmtiles ports/ports.geojson",
+        "geometryRole": "approximate_port_location_not_exact_berth",
+        "sourcePortName": "香深",
+        "sourcePortDataset": "https://github.com/yykuso/searoute-pmtiles",
+        "notes": "Approximate port/landing-place point only. Not an exact passenger berth or terminal entrance; not verified for road snapping or gameplay. Do not use for ORS connectors until independently confirmed."
+      },
+      "notes": "礼文町公式ページにターミナル住所、事業者案内にターミナル位置と道路アクセスあり。正確な乗船口/岸壁座標と再利用可能な座標データは未確認のためcandidateを維持。 Approximate candidate point from @yy_kuso's CC BY 4.0 port dataset; exact berth and terminal access remain unverified.",
       "address": "北海道礼文郡礼文町大字香深村字トンナイ558番地5",
       "addressEvidenceUrl": "https://www.town.rebun.hokkaido.jp/hotnews/category/320.html",
       "operatorLandingUrl": "https://heartlandferry.jp/landing/"
@@ -458,9 +497,22 @@
       "municipalityId": "01519",
       "operatorEvidenceUrl": "https://www.heartlandferry.jp/",
       "status": "candidate",
-      "coordinate": null,
-      "coordinateEvidence": null,
-      "notes": "公式観光案内に住所、事業者案内にターミナル位置と道路アクセスあり。ターミナル新設工事に伴い待合所・乗降岸壁の変更案内があるため、現行乗船地点の座標を別途確認するまでcandidateを維持。",
+      "coordinate": {
+        "lat": 45.24144850631521,
+        "lon": 141.228354599151
+      },
+      "coordinateEvidence": {
+        "sourceUrl": "https://github.com/yykuso/searoute-pmtiles/blob/main/ports/ports.geojson",
+        "accessedOn": "2026-12-20",
+        "license": "CC-BY-4.0",
+        "attribution": "@yy_kuso (CC BY 4.0); modified for MOTION research preview",
+        "dataset": "searoute-pmtiles ports/ports.geojson",
+        "geometryRole": "approximate_port_location_not_exact_berth",
+        "sourcePortName": "鴛泊",
+        "sourcePortDataset": "https://github.com/yykuso/searoute-pmtiles",
+        "notes": "Approximate port/landing-place point only. Not an exact passenger berth or terminal entrance; not verified for road snapping or gameplay. Do not use for ORS connectors until independently confirmed."
+      },
+      "notes": "公式観光案内に住所、事業者案内にターミナル位置と道路アクセスあり。ターミナル新設工事に伴い待合所・乗降岸壁の変更案内があるため、現行乗船地点の座標を別途確認するまでcandidateを維持。 Approximate candidate point from @yy_kuso's CC BY 4.0 port dataset; exact berth and terminal access remain unverified.",
       "address": "北海道利尻郡利尻富士町鴛泊港町235",
       "addressEvidenceUrl": "https://www.north-hokkaido.com/access/detail_1175.html",
       "operatorLandingUrl": "https://heartlandferry.jp/landing/"

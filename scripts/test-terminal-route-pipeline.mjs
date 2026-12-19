@@ -134,6 +134,18 @@ test('Tokyo island transfer plan is integrated as a non-playable, no-car ship it
   assert.match(north.publishedTimetableEvidence.usePolicy,/date-specific/);
 });
 
+test('Takeshiba OSM terminal-area centroid stays review-only and is not promoted to a verified berth',()=>{
+  const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
+  const terminal=registry.terminals.find(item=>item.id==='takeshiba-tokyo');
+  assert.ok(terminal);
+  assert.equal(terminal.status,'needs_coordinate_review');
+  assert.deepEqual(terminal.coordinate,{lat:35.65408,lon:139.76273});
+  assert.equal(terminal.coordinateEvidence.license,'ODbL-1.0');
+  assert.equal(terminal.coordinateEvidence.geometryRole,'ferry_terminal_area_centroid');
+  assert.equal(validateTerminalRegistry(registry).verifiedCount,0);
+  assert.throws(()=>validateTerminalRegistry(registry,{strict:true}),/未確認/);
+});
+
 test('Toshima and Futami terminal registry entries stay pending until coordinates and reuse terms are verified',()=>{
   const registry=JSON.parse(fs.readFileSync(new URL('../routing/maritime/terminal-evidence-registry.json',import.meta.url),'utf8'));
   const byId=new Map(registry.terminals.map(terminal=>[terminal.id,terminal]));

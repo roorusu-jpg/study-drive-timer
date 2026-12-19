@@ -30,10 +30,10 @@ function roadManifest() {
     ],
     legs: [
       { id: 'out', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A',
-        transport: 'road', geometry: outward, distanceMeters: length(outward),
+        transport: 'road', geometry: outward, distanceMeters: length(outward), estimatedDurationSeconds: 10,
         source: { provider: 'synthetic', roadDatasetVersion: 'test' } },
       { id: 'back', fromNodeId: 'visit:A', toNodeId: 'TOKYO_STATION',
-        transport: 'road', geometry: back, distanceMeters: length(back),
+        transport: 'road', geometry: back, distanceMeters: length(back), estimatedDurationSeconds: 10,
         source: { provider: 'synthetic', roadDatasetVersion: 'test' } }
     ]
   };
@@ -152,4 +152,16 @@ test('rejects negative elapsed time and mismatched route versions', () => {
   assert.throws(() => advanceDriveSessionV2(session, route, { elapsedSeconds: -1 }), /0以上/);
   const other = { ...route, routeVersion: 'different' };
   assert.throws(() => advanceDriveSessionV2(session, other, { elapsedSeconds: 1 }), /一致しません/);
+});
+
+test('uses ORS-derived road duration to move the car and keeps distance proportional to time', () => {
+  const route = roadManifest();
+  let session = createDriveSessionV2(route, { driveLimitSeconds: 20 });
+  session = advanceDriveSessionV2(session, route, { elapsedSeconds: 4 });
+  assert.equal(session.drivingSeconds, 4);
+  assert.ok(Math.abs(session.routePlayback.distanceAlongLegMeters - route.legs[0].distanceMeters * 0.4) < 0.05);
+  assert.equal(session.routePlayback.elapsedOnLegSeconds, 4);
+  session = advanceDriveSessionV2(session, route, { elapsedSeconds: 6 });
+  assert.equal(session.routePlayback.legIndex, 1);
+  assert.equal(session.routePlayback.elapsedOnLegSeconds, 0);
 });

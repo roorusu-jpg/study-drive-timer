@@ -245,8 +245,11 @@ def call_directions(points, key, avoid_ferries=True):
                 raise RuntimeError("ORS Directions response did not contain route geometry")
             summary = routes[0].get("summary", {})
             distance = summary.get("distance")
+            duration = summary.get("duration")
             if not isinstance(distance, (int, float)) or distance <= 0:
                 raise RuntimeError("ORS Directions response has invalid distance")
+            if not isinstance(duration, (int, float)) or duration <= 0:
+                raise RuntimeError("ORS Directions response has invalid duration")
             way_points = routes[0].get("way_points")
             if not isinstance(way_points, list) or len(way_points) != len(points):
                 raise RuntimeError("ORS Directions response did not contain one way_points index per input waypoint")
@@ -256,7 +259,7 @@ def call_directions(points, key, avoid_ferries=True):
                 "geometry": routes[0]["geometry"],
                 "wayPoints": way_points,
                 "distanceMeters": round(distance, 1),
-                "durationSeconds": round(summary.get("duration", 0), 1),
+                "durationSeconds": round(duration, 1),
                 "waypointCount": len(points)
             }
         except urllib.error.HTTPError as e:
@@ -332,6 +335,7 @@ def split_waypoint_legs(points, result):
     if len(indices) != len(points) or indices[0] < 0 or indices[-1] >= len(geometry):
         raise ValueError("waypoint indices do not align with the route geometry")
     legs = []
+    shapes = []
     for i in range(len(points) - 1):
         start_index, end_index = indices[i], indices[i + 1]
         if end_index <= start_index:
@@ -340,12 +344,26 @@ def split_waypoint_legs(points, result):
         distance = measured_polyline_meters(shape)
         if len(shape) < 2 or distance <= 0:
             raise ValueError("a waypoint pair has no usable road geometry")
+        shapes.append((i, shape, distance))
+    total_split_distance = sum(item[2] for item in shapes)
+    route_duration = result.get("durationSeconds")
+    if not isinstance(route_duration, (int, float)) or route_duration <= 0:
+        raise ValueError("Directions durationSeconds must be positive to build timed road legs")
+    if total_split_distance <= 0:
+        raise ValueError("split road geometry has no measurable total distance")
+    for i, shape, distance in shapes:
         legs.append({
             "fromMunicipalityId": points[i]["id"],
             "toMunicipalityId": points[i + 1]["id"],
             "transport": "road",
             "distanceMeters": round(distance, 1),
-            "geometryPolyline6": encode_polyline6(shape)
+            "geometryPolyline6": encode_polyline6(shape),
+            "estimatedDurationSeconds": round(route_duration * distance / total_split_distance, 2),
+            "durationEstimate": {
+                "provider": "openrouteservice",
+                "profile": "driving-car",
+                "method": "route_duration_proportional_to_split_road_distance"
+            }
         })
     return legs
 

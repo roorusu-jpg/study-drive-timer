@@ -46,9 +46,9 @@ function manifest() {
     ],
     legs: [
       { id: 'road-1', fromNodeId: 'TOKYO_STATION', toNodeId: 'visit:A', transport: 'road',
-        geometry: road1, distanceMeters: distance(road1), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture' } },
+        geometry: road1, distanceMeters: distance(road1), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'road-2', fromNodeId: 'visit:A', toNodeId: 'port:A', transport: 'road',
-        geometry: road2, distanceMeters: distance(road2), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture' } },
+        geometry: road2, distanceMeters: distance(road2), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'ship-1', fromNodeId: 'port:A', toNodeId: 'port:B', transport: 'ship',
         shipRouteId: 'synthetic-ferry', geometryType: 'schematic_port_chord', geometry: chord,
         distanceMeters: distance(chord), scheduledDurationSeconds: 1200,
@@ -57,9 +57,9 @@ function manifest() {
         service: { operator: 'Synthetic', direction: 'A to B', validFrom: '2026-01-01', validThrough: '2027-01-01' },
         geometrySource: { provider: 'Synthetic points', accessedOn: '2026-12-18', license: 'Test-only' }, gameVehicleMode: 'ship_mode_not_loaded_aboard', vehicleCarriageUsedByGame: false },
       { id: 'road-3', fromNodeId: 'port:B', toNodeId: 'visit:B', transport: 'road',
-        geometry: road3, distanceMeters: distance(road3), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture' } },
+        geometry: road3, distanceMeters: distance(road3), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } },
       { id: 'road-4', fromNodeId: 'visit:B', toNodeId: 'TOKYO_STATION', transport: 'road',
-        geometry: road4, distanceMeters: distance(road4), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture' } }
+        geometry: road4, distanceMeters: distance(road4), estimatedDurationSeconds: 10, durationEstimate: {provider:'openrouteservice',profile:'driving-car',method:'route_duration_proportional_to_split_road_distance'}, source: { provider: 'test', roadDatasetVersion: 'fixture', license: 'Synthetic test only', licenseUrl: 'https://example.test/license', attribution: 'Synthetic fixture attribution', sourceUrl: 'https://example.test/route', accessedOn: '2026-12-18' } }
     ]
   };
 }

@@ -173,7 +173,7 @@ class NationalRouteTests(unittest.TestCase):
         fingerprint=m.checkpoint_fingerprint(order)
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"checkpoint.json"
-            checkpoint={"schemaVersion":1,"fingerprint":fingerprint,"tasks":{"task-1":{"legs":[1]}}}
+            checkpoint={"schemaVersion":2,"fingerprint":fingerprint,"tasks":{"task-1":{"legs":[1]}}}
             m.save_checkpoint(path,checkpoint)
             loaded=m.load_checkpoint(path,fingerprint)
             self.assertEqual(loaded["tasks"]["task-1"]["legs"],[1])
@@ -191,7 +191,7 @@ class NationalRouteTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"checkpoint.json"
-            checkpoint={"schemaVersion":1,"fingerprint":"test","tasks":{}}
+            checkpoint={"schemaVersion":2,"fingerprint":"test","tasks":{}}
             def interrupted(waypoints,key,avoid_ferries=True):
                 ids=[p["id"] for p in waypoints]
                 if ids == ["A","B","C","D"]:
@@ -243,7 +243,7 @@ class NationalRouteTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"nested"/"checkpoint.json"
-            m.save_checkpoint(path,{"schemaVersion":1,"fingerprint":"x","tasks":{}})
+            m.save_checkpoint(path,{"schemaVersion":2,"fingerprint":"x","tasks":{}})
             self.assertTrue(path.exists())
             self.assertFalse(path.with_suffix(".json.tmp").exists())
 

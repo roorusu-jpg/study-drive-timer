@@ -18,7 +18,9 @@ import { validateNationalRouteManifestV2 } from '../src/nationalRoute/manifest-v
  *               arrivalPortNodeId,toDepartureConnectorId,shipLeg|shipLegs,
  *               fromArrivalConnectorId}]
  */
-export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount = 1727 } = {}) {
+export const DEFAULT_EXCLUDED_MUNICIPALITY_IDS = Object.freeze(['01698', '01700']);
+
+export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount = 1725 } = {}) {
   if (!input || !input.startLocation || !Array.isArray(input.municipalities) ||
       !Array.isArray(input.visitOrder) || !Array.isArray(input.roadLegs) ||
       !Array.isArray(input.roadConnectors) || !Array.isArray(input.transfers) ||
@@ -28,6 +30,13 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
   if (input.status !== 'research_only' && input.status !== 'ready') {
     throw new Error('入力statusはresearch_onlyまたはreadyを指定してください');
   }
+  const excludedMunicipalityIds = input.excludedMunicipalityIds ?? [...DEFAULT_EXCLUDED_MUNICIPALITY_IDS];
+  if (!Array.isArray(excludedMunicipalityIds) ||
+      excludedMunicipalityIds.some(id => typeof id !== 'string' || !id.trim()) ||
+      new Set(excludedMunicipalityIds).size !== excludedMunicipalityIds.length ||
+      DEFAULT_EXCLUDED_MUNICIPALITY_IDS.some(id => !excludedMunicipalityIds.includes(id))) {
+    throw new Error('一般の道路・旅客船ルート対象外となる自治体の除外記録が不足または不正です');
+  }
   const municipalityById = new Map();
   for (const municipality of input.municipalities) {
     if (!municipality || typeof municipality.id !== 'string' || !municipality.id.trim() ||
@@ -35,6 +44,9 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
       throw new Error('自治体IDが空・重複、または出発地点IDと競合しています');
     }
     municipalityById.set(municipality.id, municipality);
+  }
+  if (excludedMunicipalityIds.some(id => municipalityById.has(id))) {
+    throw new Error('対象外自治体が訪問対象に混入しています');
   }
   if (municipalityById.size !== input.municipalities.length ||
       input.visitOrder.length !== municipalityById.size ||
@@ -208,6 +220,7 @@ export function buildNationalRouteManifestV2(input, { expectedMunicipalityCount 
       node.nodeType !== 'port' || usedPorts.has(node.id)),
     legs,
     visitOrder: [...input.visitOrder],
+    excludedMunicipalityIds: [...excludedMunicipalityIds],
     unresolvedTransfers: [],
     unresolvedMunicipalities: [],
     limitations: input.status === 'ready' ? [] : [
